@@ -3,7 +3,20 @@
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
   const config = window.BAKERY_CONFIG || {};
   const STORE = 'anuradha-cakes-site-v1';
-  const image = (name) => `./${String(name).split('/').pop()}`;
+  const IMAGE_BASE = '/anuradhacake/';
+  const image = (name) => `${IMAGE_BASE}${String(name).split('/').pop()}`;
+  const rawImage = (name) => `https://raw.githubusercontent.com/a1codeverse/anuradhacake/main/${String(name).split('/').pop()}`;
+  function attachImageFallbacks(root = document) {
+    $('.js-bakery-image', root).forEach(img => {
+      if (img.dataset.fallbackBound) return;
+      img.dataset.fallbackBound = '1';
+      img.addEventListener('error', () => {
+        if (img.dataset.rawFallback) return;
+        img.dataset.rawFallback = '1';
+        img.src = rawImage(img.dataset.file || img.src);
+      });
+    });
+  }
   const products = [
     { id:'floral', name:'Blush Garden Cake', category:'Celebration Cakes', description:'Soft florals, delicate details and a little romance.', image:image('pink-floral-cake.webp'), tag:'Bestseller' },
     { id:'chocolate', name:'Chocolate Cloud Drip', category:'Premium Cakes', description:'A rich chocolate finish topped with creamy swirls.', image:image('chocolate-drip-cake.webp'), tag:'Chocolate lover' },
@@ -58,7 +71,10 @@
   function showSlide(i){
     slideIndex = (i + slides.length) % slides.length;
     const s = slides[slideIndex];
-    $('#heroImage').style.backgroundImage = `url('${image(s.image)}')`;
+    const heroProbe = new Image();
+    heroProbe.onload = () => { $('#heroImage').style.backgroundImage = `url('${image(s.image)}')`; };
+    heroProbe.onerror = () => { $('#heroImage').style.backgroundImage = `url('${rawImage(s.image)}')`; };
+    heroProbe.src = image(s.image);
     $('#heroEyebrow').textContent = s.eyebrow;
     $('#heroTitle').innerHTML = s.line1 ? `${escapeHtml(s.line1)}<br><em>${escapeHtml(s.line2 || '')}</em>` : (s.seasonal ? escapeHtml(s.title) : s.title);
     $('#heroCopy').textContent = s.copy;
@@ -78,9 +94,10 @@
     const list = allProducts.filter(p => !hidden.has(p.id) && !deleted.has(p.id) && (category==='All' || p.category===category));
     $('#productGrid').innerHTML = list.map(p=>{
       const edit = state.productEdits?.[p.id] || {};
-      return `<article class="product-card"><button class="product-image" data-product="${p.id}" aria-label="Enquire about ${edit.name || p.name}"><img src="${String(edit.image || p.image).split('/').pop()}" alt="${edit.name || p.name}" loading="lazy"><span class="product-tag">${edit.tag || p.tag}</span><span class="product-arrow">↗</span></button><div class="product-meta"><div><p>${edit.category || p.category}</p><h3>${edit.name || p.name}</h3><span>${edit.description || p.description}</span></div><button class="mini-enquire" data-product="${p.id}">Enquire ↗</button></div></article>`;
+      return `<article class="product-card"><button class="product-image" data-product="${p.id}" aria-label="Enquire about ${edit.name || p.name}"><img class="js-bakery-image" data-file="${String(edit.image || p.image).split('/').pop()}" src="${image(edit.image || p.image)}" alt="${edit.name || p.name}" loading="lazy"><span class="product-tag">${edit.tag || p.tag}</span><span class="product-arrow">↗</span></button><div class="product-meta"><div><p>${edit.category || p.category}</p><h3>${edit.name || p.name}</h3><span>${edit.description || p.description}</span></div><button class="mini-enquire" data-product="${p.id}">Enquire ↗</button></div></article>`;
     }).join('') || '<p class="empty-products">A new collection is on its way. Please check back soon.</p>';
-    $$('[data-product]').forEach(el=>el.addEventListener('click',()=>{ const p=[...products, ...JSON.parse(localStorage.getItem('anuradha-cakes-extra-products') || '[]')].find(x=>x.id===el.dataset.product); if(!p)return; $('#customCakeForm').elements.message.value = (state.productEdits?.[p.id]?.name || p.name); $('#studio').scrollIntoView({behavior:'smooth'}); }));
+    attachImageFallbacks($('#productGrid'));
+    $('[data-product]').forEach(el=>el.addEventListener('click',()=>{ const p=[...products, ...JSON.parse(localStorage.getItem('anuradha-cakes-extra-products') || '[]')].find(x=>x.id===el.dataset.product); if(!p)return; $('#customCakeForm').elements.message.value = (state.productEdits?.[p.id]?.name || p.name); $('#studio').scrollIntoView({behavior:'smooth'}); }));
   }
   function showToast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3400); }
   function formData(){ const f=$('#customCakeForm'); return Object.fromEntries(new FormData(f).entries()); }
@@ -103,5 +120,5 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#previewModal').classList.remove('open');$('#previewModal').setAttribute('aria-hidden','true');}});
   $('#whatsappButton').addEventListener('click',()=>openWhatsApp(`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about your cakes and desserts. Please share the menu and ordering details.`));
   $('#year').textContent=new Date().getFullYear();
-  renderProducts(); showSlide(0); resetTimer();
+  renderProducts(); attachImageFallbacks(); showSlide(0); resetTimer();
 })();
