@@ -71,10 +71,16 @@
   function showSlide(i){
     slideIndex = (i + slides.length) % slides.length;
     const s = slides[slideIndex];
-    const heroProbe = new Image();
-    heroProbe.onload = () => { $('#heroImage').style.backgroundImage = `url('${image(s.image)}')`; };
-    heroProbe.onerror = () => { $('#heroImage').style.backgroundImage = `url('${rawImage(s.image)}')`; };
-    heroProbe.src = image(s.image);
+    const heroPhoto = $('#heroImage');
+    heroPhoto.dataset.file = String(s.image).split('/').pop();
+    heroPhoto.dataset.rawFallback = '0';
+    heroPhoto.onerror = () => {
+      if (heroPhoto.dataset.rawFallback !== '1') {
+        heroPhoto.dataset.rawFallback = '1';
+        heroPhoto.src = rawImage(heroPhoto.dataset.file);
+      }
+    };
+    heroPhoto.src = image(s.image);
     $('#heroEyebrow').textContent = s.eyebrow;
     $('#heroTitle').innerHTML = s.line1 ? `${escapeHtml(s.line1)}<br><em>${escapeHtml(s.line2 || '')}</em>` : (s.seasonal ? escapeHtml(s.title) : s.title);
     $('#heroCopy').textContent = s.copy;
