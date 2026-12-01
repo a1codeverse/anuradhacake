@@ -3,7 +3,7 @@
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
   const config = window.BAKERY_CONFIG || {};
   const STORE = 'anuradha-cakes-site-v1';
-  const image = (name) => `assets/${name}`;
+  const image = (name) => `./${String(name).split('/').pop()}`;
   const products = [
     { id:'floral', name:'Blush Garden Cake', category:'Celebration Cakes', description:'Soft florals, delicate details and a little romance.', image:image('pink-floral-cake.webp'), tag:'Bestseller' },
     { id:'chocolate', name:'Chocolate Cloud Drip', category:'Premium Cakes', description:'A rich chocolate finish topped with creamy swirls.', image:image('chocolate-drip-cake.webp'), tag:'Chocolate lover' },
@@ -78,7 +78,7 @@
     const list = allProducts.filter(p => !hidden.has(p.id) && !deleted.has(p.id) && (category==='All' || p.category===category));
     $('#productGrid').innerHTML = list.map(p=>{
       const edit = state.productEdits?.[p.id] || {};
-      return `<article class="product-card"><button class="product-image" data-product="${p.id}" aria-label="Enquire about ${edit.name || p.name}"><img src="${edit.image || p.image}" alt="${edit.name || p.name}" loading="lazy"><span class="product-tag">${edit.tag || p.tag}</span><span class="product-arrow">↗</span></button><div class="product-meta"><div><p>${edit.category || p.category}</p><h3>${edit.name || p.name}</h3><span>${edit.description || p.description}</span></div><button class="mini-enquire" data-product="${p.id}">Enquire ↗</button></div></article>`;
+      return `<article class="product-card"><button class="product-image" data-product="${p.id}" aria-label="Enquire about ${edit.name || p.name}"><img src="${String(edit.image || p.image).split('/').pop()}" alt="${edit.name || p.name}" loading="lazy"><span class="product-tag">${edit.tag || p.tag}</span><span class="product-arrow">↗</span></button><div class="product-meta"><div><p>${edit.category || p.category}</p><h3>${edit.name || p.name}</h3><span>${edit.description || p.description}</span></div><button class="mini-enquire" data-product="${p.id}">Enquire ↗</button></div></article>`;
     }).join('') || '<p class="empty-products">A new collection is on its way. Please check back soon.</p>';
     $$('[data-product]').forEach(el=>el.addEventListener('click',()=>{ const p=[...products, ...JSON.parse(localStorage.getItem('anuradha-cakes-extra-products') || '[]')].find(x=>x.id===el.dataset.product); if(!p)return; $('#customCakeForm').elements.message.value = (state.productEdits?.[p.id]?.name || p.name); $('#studio').scrollIntoView({behavior:'smooth'}); }));
   }
