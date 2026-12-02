@@ -1,7 +1,7 @@
 (() => {
   const STORE='anuradha-cakes-blog-posts-v1',IMAGE_BASE='/anuradhacake/',$=selector=>document.querySelector(selector);
   const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  const imagePath=name=>IMAGE_BASE+String(name||'').split('/').pop();
+  const imagePath=name=>{const src=String(name||'');return src.startsWith('data:image/')?src:IMAGE_BASE+src.split('/').pop();};
   const readPosts=()=>{try{return JSON.parse(localStorage.getItem(STORE))||[]}catch{return[]}};
   const formatDate=value=>{if(!value)return '';const d=new Date(value+'T00:00:00');return Number.isNaN(d.getTime())?value:d.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});};
   const modal=$('#blogReadModal');
