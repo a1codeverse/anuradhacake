@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#fbf5ed"><title>Owner Studio — Anuradha's Cakes</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#fbf5ed"><title>Owner Studio — Anuradha's Cakes</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css?v=20261202-2500"></head>
 <body class="admin-body">
   <header class="admin-header"><a href="index.html" class="admin-back">← View website</a><div class="admin-brand">ANURADHA'S CAKES <span>OWNER STUDIO</span></div><a href="index.html" class="admin-view">Open live preview ↗</a></header>
   <main class="admin-wrap">
@@ -18,9 +18,31 @@
       <div class="admin-form-card"><h3>Create a seasonal banner</h3><form id="addBannerForm" class="admin-form-grid banner-form"><label>Occasion<select name="name" id="seasonName"></select></label><label>Start date<input name="start" type="date"></label><label>End date<input name="end" type="date"></label><label>Hero photograph<select name="image" id="bannerImageSelect"></select></label><label class="wide-field">Banner headline<input name="title" placeholder="e.g. A little sparkle for Diwali"></label><label class="wide-field">Short description<input name="copy" placeholder="One inviting line for customers"></label><button class="button button-dark" type="submit">Save seasonal banner +</button></form></div>
       <div id="adminBannerList" class="admin-banner-list"></div>
     </section>
-    
+
+
+    <section class="admin-section" id="blogManager">
+      <div class="admin-section-head"><div><p class="eyebrow">04 / NOTES FROM THE KITCHEN</p><h2>Blog manager</h2></div><span id="blogCount" class="admin-count">0 posts</span></div>
+      <div class="admin-blog-notice"><strong>Local preview:</strong> Posts are saved in this browser only. To publish across all customers' devices, connect a shared database and owner login.</div>
+      <div class="admin-form-card"><h3 id="blogFormHeading">Write a new blog post</h3>
+        <form id="blogPostForm" class="admin-form-grid admin-blog-form">
+          <input type="hidden" name="postId" id="blogPostId">
+          <label>Blog title<input name="title" id="blogTitle" required maxlength="100" placeholder="e.g. How to choose the perfect birthday cake"></label>
+          <label>Category<select name="category" id="blogCategory"><option>Celebration Ideas</option><option>Baking Tips</option><option>Behind the Scenes</option><option>Flavours & Ingredients</option><option>Recipes & Inspiration</option><option>Bakery Updates</option></select></label>
+          <label>Publish date<input type="date" name="date" id="blogDate" required></label>
+          <label>Author<input name="author" id="blogAuthor" value="Anuradha's Cakes" maxlength="60"></label>
+          <label>Cover photo<select name="image" id="blogImageSelect"></select></label>
+          <label>Post status<select name="status" id="blogStatus"><option value="published">Published</option><option value="draft">Save as draft</option></select></label>
+          <label class="wide-field">Short introduction / excerpt<textarea name="excerpt" id="blogExcerpt" rows="2" maxlength="240" required placeholder="A short preview that appears on the website..."></textarea></label>
+          <label class="wide-field">Full blog content<textarea name="content" id="blogContent" rows="10" required placeholder="Write your blog here. Separate paragraphs with a blank line."></textarea></label>
+          <label class="admin-blog-featured"><input type="checkbox" name="featured" id="blogFeatured"> Feature this post on the website</label>
+          <div class="admin-blog-form-actions wide-field"><button class="button button-dark" type="submit" id="saveBlogButton">Publish blog ↗</button><button class="admin-secondary-button" type="button" id="cancelBlogEdit" hidden>Cancel edit</button></div>
+        </form>
+      </div>
+      <div id="adminBlogList" class="admin-blog-list"></div>
+    </section>
+
     <div class="admin-bottom"><a href="index.html" class="text-link">Back to the website <span>→</span></a><button id="resetDemo" class="reset-button">Reset local demo changes</button></div>
   </main>
   <div class="toast" id="adminToast" role="status"></div>
-  <script src="admin.js"></script>
+  <script src="admin.js?v=20261202-2500"></script>
 </body></html>
