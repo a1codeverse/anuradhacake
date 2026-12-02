@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://esm.sh">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="stylesheet" href="styles.css?v=20261202-2628" />
+  <link rel="stylesheet" href="styles.css?v=20261202-2700" />
 <style>
     /* Keep the original site styling; only anchor the mobile dropdown to its header. */
     @media (max-width: 820px) {
@@ -200,7 +200,43 @@
         <form id="customCakeForm" class="custom-form">
           <div class="form-row"><label>Flavour<select name="flavour" required><option value="">Choose a flavour</option><option>Chocolate</option><option>Vanilla</option><option>Butterscotch</option><option>Red Velvet</option><option>Black Forest</option><option>Fruit</option><option>Other / Discuss with bakery</option></select></label><label>Weight<select name="weight" required><option value="">Select weight</option><option>0.5 kg</option><option>1 kg</option><option>1.5 kg</option><option>2 kg</option><option>3 kg or more</option><option>Need guidance</option></select></label></div>
           <div class="form-row"><label>Shape<select name="shape"><option>Round</option><option>Heart</option><option>Square</option></select></label><label>Finish<select name="finish"><option>Whipped cream</option><option>Buttercream</option><option>Fondant</option><option>Chocolate ganache</option><option>Not sure yet</option></select></label></div>
-          <div class="form-row"><label>Occasion<select name="occasion"><option>Birthday</option><option>Anniversary</option><option>Wedding</option><option>Baby celebration</option><option>Festival</option><option>Just because</option><option>Other</option></select></label><label>Preferred colour<input name="colour" type="text" placeholder="e.g. blush pink, ivory, chocolate"></label></div><div class="form-row"><label>Topping style<select name="topping"><option>Fresh flowers</option><option>Sprinkles</option><option>Chocolate drip</option><option>Fresh fruits</option><option>Elegant pearls</option></select></label><label>Message on cake<input name="message" type="text" maxlength="70" placeholder="What should we write on it?"></label></div>
+          <div class="form-row"><label>Occasion<select name="occasion"><option>Birthday</option><option>Anniversary</option><option>Wedding</option><option>Baby celebration</option><option>Festival</option><option>Just because</option><option>Other</option></select></label><label>Top decoration<select name="topping"><option>Fresh flowers</option><option>Cherry cluster</option><option>Fresh fruits</option><option>Macarons</option><option>Sprinkles</option><option>Chocolate drip</option><option>Elegant pearls</option></select></label></div>
+<fieldset class="cake-option-panel"><legend>Choose your icing colour</legend><p>24 bakery-inspired shades — choose the colour you want on your cake.</p><div class="cake-colour-swatches"><label class="cake-colour-swatch"><input type="radio" name="colour" value="#fff7eb" data-label="Vanilla white" ><i style="--swatch:#fff7eb"></i><span>Vanilla white</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#f2b8ca" data-label="Light pink" checked><i style="--swatch:#f2b8ca"></i><span>Light pink</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#e7a0b4" data-label="Pink" ><i style="--swatch:#e7a0b4"></i><span>Pink</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#d94e86" data-label="Dark pink" ><i style="--swatch:#d94e86"></i><span>Dark pink</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#f3c3a8" data-label="Peach" ><i style="--swatch:#f3c3a8"></i><span>Peach</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#ef8e80" data-label="Coral" ><i style="--swatch:#ef8e80"></i><span>Coral</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#b7a0c7" data-label="Lavender" ><i style="--swatch:#b7a0c7"></i><span>Lavender</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#8e45b6" data-label="Purple" ><i style="--swatch:#8e45b6"></i><span>Purple</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#a5dce9" data-label="Light blue" ><i style="--swatch:#a5dce9"></i><span>Light blue</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#78c7e6" data-label="Sky blue" ><i style="--swatch:#78c7e6"></i><span>Sky blue</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#50b9ad" data-label="Teal" ><i style="--swatch:#50b9ad"></i><span>Teal</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#1f3f70" data-label="Navy" ><i style="--swatch:#1f3f70"></i><span>Navy</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#a7d8bf" data-label="Mint green" ><i style="--swatch:#a7d8bf"></i><span>Mint green</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#4ca66c" data-label="Green" ><i style="--swatch:#4ca66c"></i><span>Green</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#176a3b" data-label="Dark green" ><i style="--swatch:#176a3b"></i><span>Dark green</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#f0d75b" data-label="Yellow" ><i style="--swatch:#f0d75b"></i><span>Yellow</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#eabf38" data-label="Golden yellow" ><i style="--swatch:#eabf38"></i><span>Golden yellow</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#e7a15b" data-label="Orange" ><i style="--swatch:#e7a15b"></i><span>Orange</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#b8434d" data-label="Red" ><i style="--swatch:#b8434d"></i><span>Red</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#741d37" data-label="Wine red" ><i style="--swatch:#741d37"></i><span>Wine red</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#81513d" data-label="Brown" ><i style="--swatch:#81513d"></i><span>Brown</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#d8c4aa" data-label="Beige" ><i style="--swatch:#d8c4aa"></i><span>Beige</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#8b8c91" data-label="Grey" ><i style="--swatch:#8b8c91"></i><span>Grey</span></label>
+<label class="cake-colour-swatch"><input type="radio" name="colour" value="#252326" data-label="Black" ><i style="--swatch:#252326"></i><span>Black</span></label></div></fieldset>
+<div class="form-row"><label>Accent / piping colour<select name="accentColour"><option value="#fff4e8">Cream white</option><option value="#d4ad66">Golden yellow</option><option value="#e7a0b4">Pink</option><option value="#9b1c2d">Red</option><option value="#563024">Chocolate</option></select></label><label>Tier style<select name="tiers"><option>Single tier</option><option>Two tiers</option></select></label></div>
+<div class="form-row"><label>Top border style<select name="topBorder"><option>Classic shell piping</option><option>Pearl border</option><option>Rope piping</option><option>Double piping</option><option>Rosette piping</option><option>No border</option></select></label><label>Side border style<select name="sideBorder"><option>Pearl border</option><option>Classic shell piping</option><option>Rope piping</option><option>Double piping</option><option>Rosette piping</option><option>No border</option></select></label></div>
+<label>Side finish<select name="sideFinish"><option>Smooth buttercream</option><option>Vertical comb lines</option><option>Horizontal ridges</option><option>Scalloped swags</option></select></label>
+<fieldset class="cake-option-panel"><legend>Add extra cake decorations</legend><p>Mix and match details — these appear on the live 3D cake.</p><div class="cake-extra-grid">
+<label><input type="checkbox" name="decorations" value="Bows"><span>🎀 Satin bows</span></label>
+<label><input type="checkbox" name="decorations" value="Cherries"><span>🍒 Cherries</span></label>
+<label><input type="checkbox" name="decorations" value="Gold pearls"><span>✨ Gold pearls</span></label>
+<label><input type="checkbox" name="decorations" value="Sprinkles"><span>🌈 Sprinkles</span></label>
+<label><input type="checkbox" name="decorations" value="Sugar flowers"><span>🌸 Sugar flowers</span></label>
+<label><input type="checkbox" name="decorations" value="Chocolate drip"><span>🍫 Chocolate drip</span></label>
+</div></fieldset>
+<div class="form-row"><label>Message on cake<input name="message" type="text" maxlength="70" placeholder="What should we write on it?"></label></div>
           <label>Additional details<textarea name="notes" rows="3" placeholder="Theme, decoration ideas, size details... "></textarea></label>
           <div class="form-row"><label>Preferred branch<select name="branch"><option>Indore</option><option>Jabalpur</option></select></label><label>Required date<input name="date" type="date"></label></div><div class="form-row"><label>Delivery time<input name="time" type="time" required aria-required="true"></label></div>
           <label class="upload-field">Reference photo <span>(optional)</span><input id="referenceImage" name="referenceImage" type="file" accept="image/*"><small id="fileName">Your reference photo will be noted in the enquiry. Download your customised cake design separately.</small></label>
@@ -291,9 +327,9 @@
 
   <div class="blog-read-modal" id="blogReadModal" hidden><div class="blog-read-backdrop" data-blog-close></div><article class="blog-read-dialog" role="dialog" aria-modal="true" aria-labelledby="blogReadTitle"><button class="blog-read-close" type="button" aria-label="Close article" data-blog-close>×</button><img id="blogReadImage" class="blog-read-image" src="" alt=""><div class="blog-read-body"><p class="eyebrow" id="blogReadMeta"></p><h2 id="blogReadTitle"></h2><p class="blog-read-excerpt" id="blogReadExcerpt"></p><div class="blog-read-copy" id="blogReadCopy"></div></div></article></div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="config.js?v=20261202-2205"></script><script src="app.js?v=20261202-2410"></script>
+  <script src="config.js?v=20261202-2205"></script><script src="app.js?v=20261202-2700"></script>
   <script src="blog.js?v=20261202-2628"></script>
-  <script type="module" src="cake-studio-react.js?v=20261202-2205"></script>
+  <script type="module" src="cake-studio-react.js?v=20261202-2700"></script>
 
   <script>
     // Standalone mobile menu controller: independent of the cake studio and carousel scripts.
