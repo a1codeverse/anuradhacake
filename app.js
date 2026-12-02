@@ -130,7 +130,7 @@
   function formData(){
     const f=$('#customCakeForm'),data=Object.fromEntries(new FormData(f).entries());
     data.decorations=$$('#customCakeForm input[name="decorations"]:checked').map(input=>input.value);
-    data.colourLabel=$('#customCakeForm input[name="colour"]:checked')?.dataset.label||data.colour||'';
+    data.colourLabel=$('#customCakeForm input[name="colour"]:checked')?.dataset.label||'Flavour-matched colour';
     return data;
   }
   function formatPreferredTime(value){
@@ -145,7 +145,7 @@
       `Hello ${config.brandName||"Anuradha's Cakes"}! I'd like to enquire about a custom cake.`,
       `Flavour: ${d.flavour||'Not selected'}`,`Weight: ${d.weight||'Not selected'}`,`Shape: ${d.shape||'Not selected'}`,
       `Finish: ${d.finish||'Not selected'}`,`Topping: ${d.topping||'Not selected'}`,`Tier style: ${d.tiers||'Single tier'}`,
-      `Icing colour: ${d.colourLabel||d.colour||'Not specified'}`,`Accent / piping colour: ${d.accentColour||'Cream white'}`,
+      `Icing colour: ${d.colourLabel||d.colour||'Flavour-matched automatic colour'}`,`Accent / piping colour: ${d.accentColour||'Cream white'}`,
       `Top border: ${d.topBorder||'Classic shell piping'}`,`Side border: ${d.sideBorder||'Pearl border'}`,`Side finish: ${d.sideFinish||'Smooth buttercream'}`,
       `Extra decorations: ${(d.decorations||[]).join(', ')||'None'}`,`Occasion: ${d.occasion||'Not selected'}`,
       `Cake message: ${d.message||'Not specified'}`,`Details: ${d.notes||'None'}`,`Preferred branch: ${d.branch||'Not selected'}`,
