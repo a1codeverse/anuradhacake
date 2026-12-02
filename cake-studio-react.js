@@ -17,7 +17,7 @@ const DEFAULT_DESIGN = {
   sideBorder: "Pearl border",
   sideFinish: "Smooth buttercream",
   decorations: [],
-  topping: "Fresh flowers",
+  topping: "Buttercream roses",
   message: ""
 };
 
@@ -170,26 +170,76 @@ function material(color, options = {}) {
   });
 }
 
-function addFlower(parent, x, z, y, scale = 1, tint = "#c96e86") {
-  const flower = new THREE.Group();
-  const petalMat = material(tint, { roughness: 0.55 });
-  const centreMat = material("#d9ad55", { roughness: 0.4, metalness: 0.12 });
-  for (let i = 0; i < 6; i++) {
-    const a = (Math.PI * 2 * i) / 6;
-    const petal = new THREE.Mesh(new THREE.SphereGeometry(0.105 * scale, 18, 14), petalMat);
-    petal.scale.set(1.0, 0.48, 1.55);
-    petal.position.set(Math.cos(a) * 0.105 * scale, 0.012, Math.sin(a) * 0.105 * scale);
-    petal.rotation.y = -a;
-    petal.castShadow = true;
-    flower.add(petal);
+
+function makeButtercreamPetalGeometry() {
+  const positions=[], indices=[], across=10, along=12;
+  for(let row=0;row<=along;row++){
+    const v=row/along;
+    for(let col=0;col<=across;col++){
+      const u=col/across*2-1, width=.092*(.24+.76*Math.sin(v*Math.PI*.5));
+      positions.push(u*width,.018+.026*Math.sin(v*Math.PI*.82)+.035*u*u*(.35+v*.65),v*.205);
+    }
   }
-  const centre = new THREE.Mesh(new THREE.SphereGeometry(0.07 * scale, 18, 14), centreMat);
-  centre.position.y = 0.035;
-  centre.castShadow = true;
-  flower.add(centre);
-  flower.position.set(x, y, z);
-  parent.add(flower);
+  for(let row=0;row<along;row++)for(let col=0;col<across;col++){
+    const p=row*(across+1)+col,q=p+across+1;
+    indices.push(p,q,p+1,q,q+1,p+1);
+  }
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute("position",new THREE.Float32BufferAttribute(positions,3));
+  geo.setIndex(indices);geo.computeVertexNormals();return geo;
 }
+function addFlower(parent,x,z,y,scale=1,tint="#c96e86"){
+  const flower=new THREE.Group(),petalGeometry=makeButtercreamPetalGeometry(),baseColour=new THREE.Color(tint);
+  const layers=[
+    {count:3,ring:.008,size:.60,lift:.035,light:0,offset:.18},
+    {count:5,ring:.035,size:.83,lift:.018,light:.055,offset:0},
+    {count:7,ring:.070,size:1,lift:0,light:.12,offset:.22}
+  ];
+  layers.forEach(layer=>{
+    const petalMat=material(baseColour.clone().lerp(new THREE.Color("#fff7f0"),layer.light),{roughness:.46,clearcoat:.16});
+    petalMat.side=THREE.DoubleSide;
+    for(let i=0;i<layer.count;i++){
+      const angle=i/layer.count*Math.PI*2+layer.offset;
+      const petal=new THREE.Mesh(petalGeometry,petalMat);
+      petal.position.set(Math.sin(angle)*layer.ring*scale,layer.lift*scale,Math.cos(angle)*layer.ring*scale);
+      petal.rotation.set(-.16,angle,0);petal.scale.setScalar(scale*layer.size);
+      petal.castShadow=true;petal.receiveShadow=true;flower.add(petal);
+    }
+  });
+  const spiral=[];
+  for(let i=0;i<=28;i++){const t=i/28,angle=t*Math.PI*4.2,r=scale*(.030*(1-t)+.004);spiral.push(new THREE.Vector3(Math.cos(angle)*r,scale*(.025+t*.055),Math.sin(angle)*r));}
+  const bud=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spiral),56,.011*scale,8,false),material(tint,{roughness:.42,clearcoat:.18}));
+  bud.castShadow=true;flower.add(bud);flower.position.set(x,y,z);parent.add(flower);
+}
+function addButtercreamLeaf(parent,x,z,y,angle=0,scale=1){
+  const shape=new THREE.Shape();shape.moveTo(0,0);
+  shape.quadraticCurveTo(.075*scale,.055*scale,.205*scale,.17*scale);
+  shape.quadraticCurveTo(.13*scale,.16*scale,.045*scale,.085*scale);
+  shape.quadraticCurveTo(.012*scale,.035*scale,0,0);
+  const geometry=new THREE.ShapeGeometry(shape,16);geometry.rotateX(-Math.PI/2);geometry.computeVertexNormals();
+  const group=new THREE.Group(),mat=material("#66875a",{roughness:.54});mat.side=THREE.DoubleSide;
+  const leaf=new THREE.Mesh(geometry,mat);leaf.castShadow=true;group.add(leaf);
+  const vein=new THREE.CatmullRomCurve3([new THREE.Vector3(0,.008,0),new THREE.Vector3(.035*scale,.009,.065*scale),new THREE.Vector3(.11*scale,.009,.135*scale),new THREE.Vector3(.205*scale,.009,.17*scale)]);
+  group.add(new THREE.Mesh(new THREE.TubeGeometry(vein,16,.0045*scale,5,false),material("#8ea477",{roughness:.6})));
+  group.position.set(x,y,z);group.rotation.y=angle;parent.add(group);
+}
+function addRoseArrangement(parent,radius,topY){
+  const y=topY+.105;
+  addFlower(parent,-radius*.26,radius*.13,y,1.22,"#bd536d");
+  addFlower(parent,radius*.20,-radius*.10,y+.008,1.02,"#e7a0ad");
+  addFlower(parent,radius*.02,radius*.29,y+.012,.78,"#f0c0c5");
+  addButtercreamLeaf(parent,-radius*.40,-radius*.05,topY+.075,-.70,1.12);
+  addButtercreamLeaf(parent,radius*.33,radius*.11,topY+.075,2.35,.92);
+  addButtercreamLeaf(parent,-radius*.08,radius*.40,topY+.075,.55,.82);
+}
+function addHydrangeaCluster(parent,radius,topY){
+  const colours=["#e7a6b6","#f3ccd0","#bda6d6","#fff0e6"];
+  const points=[[-.20,.04],[.02,.11],[.21,.02],[-.10,.26],[.13,.28],[-.28,.30],[.31,.25],[0,.42]];
+  points.forEach(([x,z],i)=>addFlower(parent,x*radius*1.45,z*radius*1.45,topY+.09+(i%2)*.012,.34+(i%3)*.025,colours[i%colours.length]));
+  addButtercreamLeaf(parent,-radius*.38,radius*.18,topY+.065,-.9,.72);
+  addButtercreamLeaf(parent,radius*.34,radius*.24,topY+.065,2.1,.68);
+}
+
 
 function addPearl(parent, x, y, z, size = 0.045, tint = "#fff2df") {
   const pearl = new THREE.Mesh(new THREE.SphereGeometry(size, 14, 12), material(tint, { roughness: 0.22, metalness: 0.08, clearcoat: 0.7 }));
@@ -229,16 +279,15 @@ function addToppings(parent, design, radius, topY) {
   const topping = design.topping || "Fresh flowers";
   const flowerY = topY + 0.10;
 
-  if (topping === "Fresh flowers") {
-    addFlower(parent, -0.46, 0.18, flowerY, 1.2, "#cb7189");
-    addFlower(parent, 0.43, -0.18, flowerY + 0.01, 0.95, "#f0b1ba");
-    addFlower(parent, 0.13, 0.55, flowerY - 0.005, 0.72, "#e8a1ad");
-    for (let i = 0; i < 12; i++) {
-      const a = i * Math.PI * 2 / 12;
-      addPearl(parent, Math.cos(a) * radius * 0.79, topY + 0.075, Math.sin(a) * radius * 0.79, 0.035, "#d4a44f");
-    }
+  if (topping === "Fresh flowers" || topping === "Buttercream roses") { addRoseArrangement(parent,radius,topY); return; }
+  if (topping === "Piped rosettes") {
+    const positions=[[-.30,.12],[.02,.17],[.31,.10],[-.15,.42],[.17,.43]];
+    positions.forEach(([x,z],i)=>addPipedDollop(parent,x*radius,topY+.11,z*radius,i===1?1.16:.92,i%2?"#fff1e9":"#f1c1c7"));
+    addButtercreamLeaf(parent,-radius*.38,radius*.20,topY+.075,-.8,.75);
+    addButtercreamLeaf(parent,radius*.26,radius*.30,topY+.075,2.2,.72);
     return;
   }
+  if (topping === "Hydrangea cluster") { addHydrangeaCluster(parent,radius,topY); return; }
 
   if (topping === "Chocolate drip") {
     addChocolateDrips(parent, radius, topY + 0.04, 0.6, "#4c241c");
@@ -320,14 +369,47 @@ function addPipedDollop(parent, x, y, z, scale = 1, tint = "#fff4e8") {
   const base = new THREE.Mesh(new THREE.SphereGeometry(0.065 * scale, 18, 14), cream);
   base.scale.set(1.12, 0.55, 1.12); base.position.set(x, y + 0.018 * scale, z); base.castShadow = true; parent.add(base);
 }
+
+function addShellPipingBorder(parent,shape,radius,y,tint){
+  const count=shape==="Round"?34:36,points=cakePerimeter(shape,radius,count);
+  const cream=material(tint,{roughness:.42,clearcoat:.2});
+  const groove=material(new THREE.Color(tint).clone().lerp(new THREE.Color("#fffaf5"),.2),{roughness:.48});
+  for(let i=0;i<points.length;i++){
+    const p=points[i],prev=points[(i-1+points.length)%points.length],next=points[(i+1)%points.length];
+    const tangent=next.clone().sub(prev).normalize(),outward=new THREE.Vector3(p.x,0,p.z).normalize(),half=p.distanceTo(next)*.57;
+    const left=p.clone().addScaledVector(tangent,-half),right=p.clone().addScaledVector(tangent,half);
+    left.y=y;right.y=y;const crown=p.clone().addScaledVector(outward,.018);crown.y=y+.062;
+    const archPts=[left,left.clone().lerp(crown,.42),crown,right.clone().lerp(crown,.42),right];
+    const arch=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(archPts),18,.024,8,false),cream);
+    arch.castShadow=true;arch.receiveShadow=true;parent.add(arch);
+    [.27,.50,.73].forEach(ratio=>{
+      const base=left.clone().lerp(right,ratio);base.y=y+.005;
+      const crest=crown.clone().lerp(base,.30);
+      const rib=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([crest,crest.clone().lerp(base,.52),base]),9,.0065,5,false),groove);
+      parent.add(rib);
+    });
+  }
+}
+function addTwistedRopeBorder(parent,shape,radius,y,tint){
+  const points=cakePerimeter(shape,radius,160),path=points.map(p=>new THREE.Vector3(p.x,y,p.z));
+  parent.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path,true),240,.025,8,true),material(tint,{roughness:.46})));
+  [0,Math.PI].forEach(phase=>{
+    const strand=points.map((p,i)=>{
+      const t=i/points.length*Math.PI*2,outward=new THREE.Vector3(p.x,0,p.z).normalize();
+      return new THREE.Vector3(p.x+outward.x*.022*Math.cos(t*12+phase),y+.022*Math.sin(t*12+phase),p.z+outward.z*.022*Math.cos(t*12+phase));
+    });
+    parent.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(strand,true),720,.012,7,true),material(tint,{roughness:.4,clearcoat:.16})));
+  });
+}
 function addPipingBorder(parent,shape,radius,y,style,tint){
   if(!style||style==="No border")return;
   if(style==="Pearl border"){cakePerimeter(shape,radius,64).forEach(p=>addPearl(parent,p.x,y,p.z,.038,tint));return;}
-  if(style==="Rope piping"){addPipingTube(parent,shape,radius,y,.038,tint);addPipingTube(parent,shape,radius,y+.065,.021,tint);return;}
+  if(style==="Rope piping"){addTwistedRopeBorder(parent,shape,radius,y,tint);return;}
   if(style==="Double piping"){addPipingTube(parent,shape,radius,y-.028,.023,tint);addPipingTube(parent,shape,radius,y+.038,.023,tint);return;}
   if(style==="Rosette piping"){cakePerimeter(shape,radius,18).forEach(p=>addPipedDollop(parent,p.x,y,p.z,.68,tint));return;}
-  cakePerimeter(shape,radius,38).forEach(p=>addPipedDollop(parent,p.x,y,p.z,.52,tint));
+  addShellPipingBorder(parent,shape,radius,y,tint);
 }
+
 function addCakeSideFinish(parent,shape,radius,baseY,height,finish,tint){if(!finish||finish==="Smooth buttercream")return;if(finish==="Vertical comb lines"){const geo=new THREE.CylinderGeometry(.012,.012,height*.88,7);cakePerimeter(shape,radius*1.004,42).forEach(p=>{const line=new THREE.Mesh(geo,material(tint,{roughness:.56}));line.position.set(p.x,baseY+height*.5,p.z);line.castShadow=true;parent.add(line);});}else if(finish==="Horizontal ridges"){[.28,.5,.72].forEach(r=>addPipingTube(parent,shape,radius*1.004,baseY+height*r,.018,tint));}}
 function addBow(parent,angle,radius,y,tint){const g=new THREE.Group(),mat=material(tint,{roughness:.28,clearcoat:.82}),loop=new THREE.TorusGeometry(.095,.028,12,28),l=new THREE.Mesh(loop,mat),r=new THREE.Mesh(loop,mat);l.scale.set(1.08,.82,.55);l.position.set(-.105,.015,.012);l.rotation.z=-.3;r.scale.set(1.08,.82,.55);r.position.set(.105,.015,.012);r.rotation.z=.3;const knot=new THREE.Mesh(new THREE.SphereGeometry(.052,18,14),mat);knot.position.z=.045;const tail=new THREE.Shape();tail.moveTo(-.035,0);tail.lineTo(.035,0);tail.lineTo(.045,-.20);tail.lineTo(0,-.15);tail.lineTo(-.045,-.20);tail.closePath();const t1=new THREE.Mesh(new THREE.ShapeGeometry(tail),mat),t2=new THREE.Mesh(new THREE.ShapeGeometry(tail),mat);t1.position.set(-.055,-.04,.025);t2.position.set(.02,-.04,.025);g.add(l,r,knot,t1,t2);g.position.set(Math.sin(angle)*radius,y,Math.cos(angle)*radius);g.rotation.y=angle;g.traverse(o=>{if(o.isMesh)o.castShadow=true;});parent.add(g);}
 function addCherryTopping(parent,radius,topY,count=6){const red=material("#a91e35",{roughness:.23,clearcoat:.72}),stemMat=material("#526d3c",{roughness:.68}),leafMat=material("#6b9250",{roughness:.52}),pts=[[0,0],[-.23,.05],[.23,.04],[-.1,.22],[.13,.24],[-.34,-.16],[.34,-.15],[0,-.23]];for(let i=0;i<Math.min(count,pts.length);i++){const [x,z]=pts[i],g=new THREE.Group(),fruit=new THREE.Mesh(new THREE.SphereGeometry(.092,24,20),red);fruit.scale.set(.91,1.08,.91);fruit.position.y=.025;fruit.castShadow=true;const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,.085,0),new THREE.Vector3(.025,.17,0),new THREE.Vector3(.07,.205,.01)]),stem=new THREE.Mesh(new THREE.TubeGeometry(curve,8,.009,6,false),stemMat),leaf=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),leafMat);leaf.scale.set(1.5,.24,.66);leaf.position.set(.09,.16,.015);g.add(fruit,stem,leaf);g.position.set(x*radius,topY+.035,z*radius);parent.add(g);}}
