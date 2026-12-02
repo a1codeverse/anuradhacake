@@ -153,47 +153,88 @@
     const encodedText=encodeURIComponent(text);
     const webUrl='https://web.whatsapp.com/send?phone='+num+'&text='+encodedText;
     const fallbackUrl='https://wa.me/'+num+'?text='+encodedText;
+    const ua=navigator.userAgent||'';
+    const isAndroid=/Android/i.test(ua);
+    const isIOS=/iPhone|iPad|iPod/i.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+    const isMobile=isAndroid||isIOS;
 
-    // Export the exact form design, including two-tone colour choices.
+    // Build the PNG from the exact current form selections.
     let designFile=null;
     try{
       if(designData && typeof window.exportCakeDesignFile==='function'){
         designFile=window.exportCakeDesignFile(designData);
-      }else{
-        console.warn('3D cake exporter is not ready yet.');
       }
     }catch(error){
       console.error('Cake preview image export failed:',error);
     }
 
+    // Fallback to the visible 3D canvas if the dedicated exporter is not ready.
+    if(!(designFile instanceof File)){
+      try{
+        const canvas=document.querySelector('#modalCakeRoot canvas') || document.querySelector('#liveCakeArt canvas');
+        if(canvas && canvas.width && canvas.height){
+          const dataUrl=canvas.toDataURL('image/png');
+          const binary=atob(dataUrl.split(',')[1]);
+          const bytes=new Uint8Array(binary.length);
+          for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+          designFile=new File([bytes],'Anuradhas-Cakes-Custom-Design.png',{type:'image/png',lastModified:Date.now()});
+        }
+      }catch(error){
+        console.error('Fallback cake canvas export failed:',error);
+      }
+    }
+
     const files=[designFile,referenceFile].filter(file=>file instanceof File);
+    const hasFiles=files.length>0;
+    const shareData={
+      title:"Anuradha's Cakes — Custom cake enquiry",
+      text,
+      files
+    };
+
+    if(isMobile && hasFiles && typeof navigator.share==='function' && typeof navigator.canShare==='function'){
+      try{
+        if(navigator.canShare({files})){
+          // On phones, native file sharing is the only browser-supported way
+          // to pass the actual cake PNG into WhatsApp instead of merely downloading it.
+          const sharePromise=navigator.share(shareData);
+          showToast('Choose WhatsApp in the share panel, then select +91 95224 13550. Your cake image and enquiry text are included.');
+          sharePromise.then(()=>{
+            showToast('Share handed off. Check the WhatsApp conversation and press Send.');
+          }).catch(error=>{
+            if(error && error.name==='AbortError'){
+              showToast('Sharing cancelled. Your cake image was not sent.');
+              return;
+            }
+            console.error('Native WhatsApp file sharing failed:',error);
+            files.forEach(downloadShareFile);
+            const target=isAndroid
+              ? 'intent://send?phone='+num+'&text='+encodedText+'#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url='+encodeURIComponent(fallbackUrl)+';end'
+              : fallbackUrl;
+            showToast('File sharing was not supported here. The image was downloaded; attach it in WhatsApp.');
+            window.location.href=target;
+          });
+          return true;
+        }
+      }catch(error){
+        console.warn('Native file sharing is unavailable:',error);
+      }
+    }
+
+    // Desktop, or a phone/browser without file-share support: keep direct chat,
+    // download the PNG, and ask the user to attach it manually.
     files.forEach(downloadShareFile);
-
-    const ua=navigator.userAgent||'';
-    const isAndroid=/Android/i.test(ua);
-    const isIOS=/iPhone|iPad|iPod/i.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-
-    showToast(files.length
-      ? 'Opening WhatsApp for +91 95224 13550. Cake preview'+(referenceFile?' and reference photo':'')+' downloaded — attach the image file(s) in the chat.'
-      : 'Opening WhatsApp chat for +91 95224 13550.');
-
+    showToast(hasFiles
+      ? 'WhatsApp chat opening. Cake image downloaded — attach it in the chat.'
+      : 'WhatsApp chat opening. The cake preview image could not be generated; please reopen the preview and try again.');
     if(isAndroid){
-      // Android intent launches the installed WhatsApp app and targets this number.
-      // If WhatsApp is unavailable, Chrome uses the encoded browser fallback URL.
       const intentUrl='intent://send?phone='+num+'&text='+encodedText+'#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url='+encodeURIComponent(fallbackUrl)+';end';
       window.location.href=intentUrl;
-      return true;
-    }
-
-    if(isIOS){
-      // WhatsApp recommends its universal click-to-chat URL on iOS.
-      // iOS then opens the installed app directly when universal links are enabled.
+    }else if(isIOS){
       window.location.href=fallbackUrl;
-      return true;
+    }else{
+      window.location.href=webUrl;
     }
-
-    // Desktop users go straight to the matching WhatsApp Web conversation.
-    window.location.href=webUrl;
     return true;
   }
   function previewPhotoFilter(value, flavour, finish){
