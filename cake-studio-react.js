@@ -386,7 +386,7 @@ function CakePreview3D({ variant = "live" }) {
       camera.position.set(0, 2.6, 5.3);
       camera.lookAt(0, 0.95, 0);
 
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -394,6 +394,26 @@ function CakePreview3D({ variant = "live" }) {
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       host.appendChild(renderer.domElement);
+
+      if (variant === "live") {
+        window.exportCakeDesignFile = () => {
+          const canvas = renderer.domElement;
+          if (!canvas || !canvas.width || !canvas.height) {
+            throw new Error("The live 3D cake preview is not ready yet.");
+          }
+          const dataUrl = canvas.toDataURL("image/png");
+          const comma = dataUrl.indexOf(",");
+          if (comma < 0) throw new Error("Could not export the cake preview image.");
+          const binary = atob(dataUrl.slice(comma + 1));
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          return new File(
+            [bytes],
+            "Anuradhas-Cakes-Custom-Design.png",
+            { type: "image/png", lastModified: Date.now() }
+          );
+        };
+      }
 
       scene.add(new THREE.HemisphereLight(0xfff8ee, 0xc29c8b, 2.1));
       scene.add(new THREE.AmbientLight(0xffffff, 0.5));
@@ -464,6 +484,7 @@ function CakePreview3D({ variant = "live" }) {
         }
         controlsRef.current = null;
         sceneRef.current = null;
+        if (variant === "live") delete window.exportCakeDesignFile;
       };
     } catch (error) {
       setSceneError("Your browser could not start the 3D cake preview. Please try a recent Chrome or Edge browser.");
