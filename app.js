@@ -128,8 +128,19 @@
   }
   function showToast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3400); }
   function formData(){ const f=$('#customCakeForm'); return Object.fromEntries(new FormData(f).entries()); }
-  function buildBrief(d){ return [`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about a custom cake.`,`Flavour: ${d.flavour || 'Not selected'}`,`Weight: ${d.weight || 'Not selected'}`,`Shape: ${d.shape || 'Not selected'}`,`Finish: ${d.finish || 'Not selected'}`,`Topping: ${d.topping || 'Not selected'}`,`Occasion: ${d.occasion || 'Not selected'}`,`Colour: ${d.colour || 'Not specified'}`,`Cake message: ${d.message || 'Not specified'}`,`Details: ${d.notes || 'None'}`,`Preferred branch: ${d.branch || 'Not selected'}`,`Required date: ${d.date || 'Not selected'}`,`Reference image: ${d.referenceName || 'Not attached — I can send it in this chat'}`,`Please share availability and final pricing. (This is an enquiry, not a confirmed order.)`].join('\n'); }
-  function openWhatsApp(text){ const num=(config.whatsappNumber||'').replace(/\D/g,''); if(!num){ showToast('WhatsApp number is not configured yet. Add it in config.js.'); return false; } window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`,'_blank','noopener'); return true; }
+  function buildBrief(d){ return [`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about a custom cake.`,`Flavour: ${d.flavour || 'Not selected'}`,`Weight: ${d.weight || 'Not selected'}`,`Shape: ${d.shape || 'Not selected'}`,`Finish: ${d.finish || 'Not selected'}`,`Topping: ${d.topping || 'Not selected'}`,`Occasion: ${d.occasion || 'Not selected'}`,`Colour: ${d.colour || 'Not specified'}`,`Cake message: ${d.message || 'Not specified'}`,`Details: ${d.notes || 'None'}`,`Preferred branch: ${d.branch || 'Not selected'}`,`Required date: ${d.date || 'Not selected'}`,`Reference image to attach in WhatsApp: ${d.referenceName || 'Not provided'}`,`Please share availability and final pricing. (This is an enquiry, not a confirmed order.)`].join('\n'); }
+  function openWhatsApp(text, referenceFile=null){
+    const num=(config.whatsappNumber||'').replace(/\D/g,'');
+    if(!num){showToast('WhatsApp number is not configured yet.');return false;}
+    const chatUrl=`https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+    const chatWindow=window.open(chatUrl,'_blank','noopener');
+    if(referenceFile){
+      showToast(chatWindow
+        ? 'WhatsApp chat opened. Please attach "'+referenceFile.name+'" in the chat before sending.'
+        : 'Please allow the WhatsApp tab, then attach "'+referenceFile.name+'" before sending.');
+    }
+    return !!chatWindow;
+  }
   function previewPhotoFilter(value, flavour, finish){
     const raw = String(value || '').trim().toLowerCase();
     if (raw.includes('pink') || raw.includes('rose')) return 'sepia(.20) saturate(1.45) hue-rotate(292deg) brightness(1.02)';
@@ -189,12 +200,25 @@
   // Product filter
   $$('#categoryTabs button').forEach(b=>b.addEventListener('click',()=>{$$('#categoryTabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderProducts(b.dataset.category);}));
   // Custom cake form
-  $('#referenceImage').addEventListener('change',e=>$('#fileName').textContent=e.target.files[0]?.name || 'Upload an inspiration photo from your device');
+  $('#referenceImage').addEventListener('change',e=>{
+    const file=e.target.files[0];
+    $('#fileName').textContent=file ? 'Selected: '+file.name+' · Attach it in WhatsApp after the chat opens.' : 'Upload an inspiration photo from your device';
+  });
   $('#customCakeForm').addEventListener('input', updatePreview);
   $('#customCakeForm').addEventListener('change', updatePreview);
-  $('#customCakeForm').addEventListener('submit',e=>{e.preventDefault();const d=formData();d.referenceName=$('#referenceImage').files[0]?.name || '';const brief=buildBrief(d);openWhatsApp(brief);});
+  $('#customCakeForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const d=formData();
+    const referenceFile=$('#referenceImage').files[0] || null;
+    d.referenceName=referenceFile?.name || '';
+    const brief=buildBrief(d);
+    openWhatsApp(brief,referenceFile);
+  });
   $('#previewButton').addEventListener('click',()=>{updatePreview();$('#previewModal').classList.add('open');$('#previewModal').setAttribute('aria-hidden','false');});
-  $('#previewSend').addEventListener('click',()=>{if(!lastCustomBrief){lastCustomBrief=buildBrief(formData());}openWhatsApp(lastCustomBrief);});
+  $('#previewSend').addEventListener('click',()=>{
+    if(!lastCustomBrief){lastCustomBrief=buildBrief(formData());}
+    openWhatsApp(lastCustomBrief,$('#referenceImage').files[0] || null);
+  });
   $('#previewModal').addEventListener('click',e=>{if(e.target.id==='previewModal'||e.target.dataset.close){$('#previewModal').classList.remove('open');$('#previewModal').setAttribute('aria-hidden','true');}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#previewModal').classList.remove('open');$('#previewModal').setAttribute('aria-hidden','true');}});
   $('#whatsappButton').addEventListener('click',()=>openWhatsApp(`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about your cakes and desserts. Please share the menu and ordering details.`));
