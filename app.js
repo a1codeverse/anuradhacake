@@ -294,7 +294,7 @@
   // Route header and contact phone links to the native WhatsApp app on phones.
   $$('a[href*="wa.me/"]').forEach(link=>{
     link.addEventListener('click',e=>{
-      if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')){
+      if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'') || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1)){
         e.preventDefault();
         let message="Hello Anuradha's Cakes! I'd like to enquire about your cakes and desserts.";
         try{
