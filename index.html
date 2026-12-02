@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://esm.sh">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="stylesheet" href="styles.css?v=20261202-2235" />
+  <link rel="stylesheet" href="styles.css?v=20261202-2500" />
 <style>
     /* Keep the original site styling; only anchor the mobile dropdown to its header. */
     @media (max-width: 820px) {
@@ -142,6 +142,7 @@
       <a href="#cakes">Our Cakes</a>
       <a href="#studio">Custom Cake Studio</a>
       <a href="#desserts">Desserts</a>
+      <a href="#blogs">Our Journal</a>
       <a class="mobile-nav-only" href="#occasions">Occasions</a>
       <a href="#story">Our Story</a>
       <a href="#locations">Our Locations</a>
@@ -221,6 +222,13 @@
       </div>
     </section>
 
+    <section class="blog-section section-pad" id="blogs">
+      <div class="section-heading blog-section-heading">
+        <div><p class="eyebrow">NOTES FROM OUR KITCHEN</p><h2>Freshly baked <em>stories.</em></h2></div>
+        <p>Little ideas, celebration inspiration and behind-the-scenes moments from Anuradha's Cakes.</p>
+      </div>
+      <div id="blogGrid" class="blog-grid" aria-live="polite"><div class="blog-empty"><span>🍰</span><strong>New stories are in the oven.</strong><p>Visit us again for fresh baking notes and celebration inspiration.</p></div></div>
+    </section>
     <section class="occasion-strip" id="occasions"><div class="occasion-mark">✳</div><div><p class="eyebrow">THE OCCASION COLLECTION</p><h2>For the days you'll <em>always remember.</em></h2><p>Birthdays · Anniversaries · Weddings · Festivals · Just because</p></div><a class="button button-light" href="#studio">Plan something sweet <span>↗</span></a></section>
 
     <section class="story-section section-pad" id="story"><div class="story-image"><img class="js-bakery-image" data-file="vanilla-rosette-cake.jpeg" src="/anuradhacake/vanilla-rosette-cake.jpeg" alt="Hand-decorated vanilla cake with piped rosettes" loading="lazy"><span class="image-side-note">MADE BY HAND. MADE WITH HEART.</span></div><div class="story-copy"><p class="eyebrow">A LITTLE ABOUT US</p><h2>Good things take time.<br><em>Great cakes take love.</em></h2><p>Anuradha's Cakes is all about the joy of making celebrations sweeter. Each creation is prepared with care, finished with thoughtful details and made to be part of your special memories.</p><p>Whether you arrive with a full sketch or just a tiny idea, we're here to help you find the cake that feels just right.</p><a href="#contact" class="text-link">Let's create something together <span>→</span></a></div></section>
@@ -277,11 +285,14 @@
     </section>
   </main>
 
-  <footer class="site-footer"><div class="footer-brand"><img class="js-bakery-image" data-file="anuradhas-cakes-logo.webp" src="/anuradhacake/anuradhas-cakes-logo.webp" alt="Anuradha's Cakes logo"><p>A celebration of flavours.</p></div><div class="footer-links"><a href="#cakes">Our Cakes</a><a href="#studio">Custom Cake Studio</a><a href="#desserts">Desserts</a><a href="#locations">Locations</a><a href="#general-enquiry">Bulk / Enquiry</a></div><div class="footer-end"><span>MADE WITH LOVE, IN EVERY LAYER.</span><span>© <span id="year"></span> ANURADHA'S CAKES</span><a href="admin.html">Owner access ↗</a></div></footer>
+  <footer class="site-footer"><div class="footer-brand"><img class="js-bakery-image" data-file="anuradhas-cakes-logo.webp" src="/anuradhacake/anuradhas-cakes-logo.webp" alt="Anuradha's Cakes logo"><p>A celebration of flavours.</p></div><div class="footer-links"><a href="#cakes">Our Cakes</a><a href="#studio">Custom Cake Studio</a><a href="#desserts">Desserts</a><a href="#blogs">Our Journal</a><a href="#locations">Locations</a><a href="#general-enquiry">Bulk / Enquiry</a></div><div class="footer-end"><span>MADE WITH LOVE, IN EVERY LAYER.</span><span>© <span id="year"></span> ANURADHA'S CAKES</span><a href="admin.html">Owner access ↗</a></div></footer>
 
   <div class="modal-backdrop" id="previewModal" aria-hidden="true"><div class="preview-modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle"><button class="modal-close" data-close="previewModal" aria-label="Close">×</button><p class="eyebrow">YOUR CAKE CONCEPT</p><h2 id="previewTitle">A little preview of your idea</h2><div class="cake3d-root cake3d-modal-root" id="modalCakeRoot"><div class="cake3d-fallback"><img src="/anuradhacake/cake-preview-hq.svg" alt="Cake preview loading"><span>Loading interactive 3D preview…</span></div></div><p class="preview-disclaimer">Rotate the cake, change the design and see your selections update instantly.</p><button class="button button-dark" id="previewSend">Send this brief to the bakery ↗</button></div></div>
+
+  <div class="blog-read-modal" id="blogReadModal" hidden><div class="blog-read-backdrop" data-blog-close></div><article class="blog-read-dialog" role="dialog" aria-modal="true" aria-labelledby="blogReadTitle"><button class="blog-read-close" type="button" aria-label="Close article" data-blog-close>×</button><img id="blogReadImage" class="blog-read-image" src="" alt=""><div class="blog-read-body"><p class="eyebrow" id="blogReadMeta"></p><h2 id="blogReadTitle"></h2><p class="blog-read-excerpt" id="blogReadExcerpt"></p><div class="blog-read-copy" id="blogReadCopy"></div></div></article></div>
   <div class="toast" id="toast" role="status"></div>
   <script src="config.js?v=20261202-2205"></script><script src="app.js?v=20261202-2410"></script>
+  <script src="blog.js?v=20261202-2500"></script>
   <script type="module" src="cake-studio-react.js?v=20261202-2205"></script>
 
   <script>
