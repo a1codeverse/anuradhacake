@@ -291,13 +291,12 @@
   $('#previewModal').addEventListener('click',e=>{if(e.target.id==='previewModal'||e.target.dataset.close){$('#previewModal').classList.remove('open');$('#previewModal').setAttribute('aria-hidden','true');}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#previewModal').classList.remove('open');$('#previewModal').setAttribute('aria-hidden','true');}});
   $('#whatsappButton').addEventListener('click',()=>openWhatsApp(`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about your cakes and desserts. Please share the menu and ordering details.`));
-  // Route the header/contact phone links to the native WhatsApp app on phones,
-  // instead of letting the browser keep the visitor on WhatsApp Web.
-  $('a[href*="wa.me/"]').forEach(link=>{
+  // Route header and contact phone links to the native WhatsApp app on phones.
+  $$('a[href*="wa.me/"]').forEach(link=>{
     link.addEventListener('click',e=>{
       if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')){
         e.preventDefault();
-        let message=\`Hello \${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about your cakes and desserts.\`;
+        let message="Hello Anuradha's Cakes! I'd like to enquire about your cakes and desserts.";
         try{
           const linkUrl=new URL(link.href);
           message=linkUrl.searchParams.get('text') || message;
