@@ -12,7 +12,111 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://esm.sh">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="stylesheet" href="styles.css?v=20261202-2350" />
+  <link rel="stylesheet" href="styles.css?v=20261202-2235" />
+<style>
+    /* Keep the original site styling; only anchor the mobile dropdown to its header. */
+    @media (max-width: 820px) {
+      header.site-header {
+        position: relative !important;
+        top: auto !important;
+        z-index: 1000 !important;
+      }
+      header.site-header .menu-toggle {
+        display: flex !important;
+        width: 46px;
+        height: 46px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 8px;
+        border: 0;
+        background: transparent;
+        position: relative;
+        z-index: 1002;
+        touch-action: manipulation;
+      }
+      header.site-header .menu-toggle span {
+        display: block;
+        width: 25px;
+        height: 2px;
+        border-radius: 3px;
+        background: #8b111d;
+        transition: transform .2s ease, opacity .2s ease;
+      }
+      header.site-header .main-nav {
+        position: absolute !important;
+        top: 100% !important;
+        left: 0 !important;
+        right: 0 !important;
+        width: 100%;
+        max-height: calc(100vh - 64px);
+        overflow-y: auto;
+        z-index: 1001;
+        display: none !important;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0;
+        padding: 16px 7% 24px;
+        background: #fffef9;
+        border-top: 1px solid rgba(110,23,40,.08);
+        box-shadow: 0 18px 28px rgba(42,24,22,.14);
+      }
+      header.site-header .main-nav.open {
+        display: flex !important;
+      }
+      header.site-header .main-nav > a:not(.nav-order) {
+        display: block;
+        width: 100%;
+        padding: 11px 0;
+        border-bottom: 1px solid rgba(110,23,40,.08);
+        font-size: 12px;
+      }
+      header.site-header .main-nav > a.mobile-nav-only {
+        display: block;
+      }
+      header.site-header .main-nav > .nav-order {
+        display: flex;
+        width: 100%;
+        margin-top: 14px;
+        padding: 14px 16px;
+        justify-content: space-between;
+      }
+      header.site-header .menu-toggle[aria-expanded="true"] span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+      }
+      header.site-header .menu-toggle[aria-expanded="true"] span:nth-child(2) {
+        opacity: 0;
+      }
+      header.site-header .menu-toggle[aria-expanded="true"] span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+      }
+    }
+    .intro-sweet-doodles {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 11px;
+      margin-top: 20px;
+      min-height: 46px;
+    }
+    .intro-sweet-doodles span {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(190,145,130,.22);
+      border-radius: 50%;
+      background: linear-gradient(145deg,#fffaf6,#f6e7df);
+      box-shadow: 0 7px 18px rgba(91,57,47,.07);
+      font-size: 23px;
+      line-height: 1;
+    }
+    #general-enquiry-form-card { scroll-margin-top: 82px; }
+    @media (prefers-reduced-motion: reduce) {
+      header.site-header .menu-toggle span { transition: none; }
+    }
+  </style>
   <script type="importmap">
   {
     "imports": {
@@ -45,7 +149,33 @@
       <a href="#general-enquiry-form-card">General Enquiry Form</a>
       <a class="nav-order" href="https://wa.me/919522413550?text=Hello%20Anuradha%27s%20Cakes!%20I%27d%20like%20to%20place%20an%20order." target="_blank" rel="noopener">Order on WhatsApp <span>↗</span></a>
     </nav>
+
   </header>
+  <script>
+    (() => {
+      const toggle = document.getElementById('menuToggle');
+      const nav = document.getElementById('mainNav');
+      if (!toggle || !nav) return;
+      const setOpen = (open) => {
+        nav.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+        toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+      };
+      toggle.addEventListener('click', (event) => {
+        event.stopPropagation();
+        setOpen(!nav.classList.contains('open'));
+      });
+      nav.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => setOpen(false));
+      });
+      document.addEventListener('click', (event) => {
+        if (!event.target.closest('.site-header')) setOpen(false);
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') setOpen(false);
+      });
+    })();
+  </script>
 
   <main>
     <section class="hero" id="home" aria-label="Featured collections">
@@ -175,7 +305,7 @@
 
   <div class="modal-backdrop" id="previewModal" aria-hidden="true"><div class="preview-modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle"><button class="modal-close" data-close="previewModal" aria-label="Close">×</button><p class="eyebrow">YOUR CAKE CONCEPT</p><h2 id="previewTitle">A little preview of your idea</h2><div class="cake3d-root cake3d-modal-root" id="modalCakeRoot"><div class="cake3d-fallback"><img src="/anuradhacake/cake-preview-hq.svg" alt="Cake preview loading"><span>Loading interactive 3D preview…</span></div></div><p class="preview-disclaimer">Rotate the cake, change the design and see your selections update instantly.</p><button class="button button-dark" id="previewSend">Send this brief to the bakery ↗</button></div></div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="config.js?v=20261202-2205"></script><script src="app.js?v=20261202-2350"></script>
+  <script src="config.js?v=20261202-2205"></script><script src="app.js?v=20261202-2235"></script>
   <script type="module" src="cake-studio-react.js?v=20261202-2205"></script>
 </body>
 </html>
