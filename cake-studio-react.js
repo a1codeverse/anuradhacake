@@ -396,7 +396,25 @@ function CakePreview3D({ variant = "live" }) {
       host.appendChild(renderer.domElement);
 
       if (variant === "live") {
-        window.exportCakeDesignFile = () => {
+        window.exportCakeDesignFile = (designOverride = null) => {
+          if (designOverride && scene && camera) {
+            if (cakeRef.current) {
+              scene.remove(cakeRef.current);
+              disposeObject(cakeRef.current);
+            }
+            const exportCake = buildCake(designOverride);
+            exportCake.traverse((child) => {
+              if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+              }
+            });
+            scene.add(exportCake);
+            cakeRef.current = exportCake;
+          }
+          if (controls) controls.update();
+          renderer.render(scene, camera);
+
           const canvas = renderer.domElement;
           if (!canvas || !canvas.width || !canvas.height) {
             throw new Error("The live 3D cake preview is not ready yet.");
