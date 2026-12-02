@@ -158,7 +158,7 @@
     const isIOS=/iPhone|iPad|iPod/i.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
     const isMobile=isAndroid||isIOS;
 
-    // Build the PNG from the exact current form selections.
+    // Generate the cake preview PNG from the exact current form selections.
     let designFile=null;
     try{
       if(designData && typeof window.exportCakeDesignFile==='function'){
@@ -168,8 +168,8 @@
       console.error('Cake preview image export failed:',error);
     }
 
-    // Fallback to the visible 3D canvas if the dedicated exporter is not ready.
-    if(!(designFile instanceof File)){
+    // If the Three.js exporter is not ready, capture the visible preview canvas.
+    if(!(designFile instanceof File) || designFile.size===0){
       try{
         const canvas=document.querySelector('#modalCakeRoot canvas') || document.querySelector('#liveCakeArt canvas');
         if(canvas && canvas.width && canvas.height){
@@ -184,68 +184,78 @@
       }
     }
 
-    const files=[designFile,referenceFile].filter(file=>file instanceof File && file.size>0);
-    const hasFiles=files.length>0;
+    // IMPORTANT: send exactly one image to WhatsApp. Some Android share targets
+    // drop every attachment when multiple images and text are shared together.
+    // The custom cake preview takes priority over the optional inspiration photo.
+    const shareFile=(designFile instanceof File && designFile.size>0)
+      ? designFile
+      : ((referenceFile instanceof File && referenceFile.size>0) ? referenceFile : null);
 
-    if(isMobile && hasFiles && typeof navigator.share==='function' && typeof navigator.canShare==='function'){
+    if(isMobile && shareFile && typeof navigator.share==='function' && typeof navigator.canShare==='function'){
+      const oneFile=[shareFile];
       try{
-        // Prefer sharing both images. If the phone rejects multiple attachments,
-        // retry with the generated cake preview PNG as the essential attachment.
-        let shareFiles=files;
-        if(!navigator.canShare({files:shareFiles}) && designFile instanceof File && navigator.canShare({files:[designFile]})){
-          shareFiles=[designFile];
-        }
-        if(navigator.canShare({files:shareFiles})){
-          const shareData={
-            title:"Anuradha's Cakes — Custom cake enquiry",
-            text,
-            files:shareFiles
-          };
-          const sharePromise=navigator.share(shareData);
-          const attachmentLabel=shareFiles.includes(designFile)
-            ? 'Your custom cake preview image and enquiry text are included.'
-            : 'Your uploaded reference photo and enquiry text are included.';
-          showToast('Choose WhatsApp, then choose the bakery chat (+91 95224 13550). '+attachmentLabel);
+        if(navigator.canShare({files:oneFile})){
+          let sharePromise;
+          if(isIOS){
+            // WebKit may ignore files when text is included in the same share payload.
+            // Copy the order brief separately, then share the image file on its own.
+            try{
+              if(navigator.clipboard && navigator.clipboard.writeText){
+                navigator.clipboard.writeText(text).catch(error=>console.warn('Order text clipboard copy failed:',error));
+              }
+            }catch(error){
+              console.warn('Order text clipboard copy unavailable:',error);
+            }
+            sharePromise=navigator.share({
+              title:"Anuradha's Cakes — Custom cake preview",
+              files:oneFile
+            });
+            showToast('Cake image is ready to share. Choose WhatsApp and the bakery chat. Order text has been copied; paste it as the caption.');
+          }else{
+            // Android: one image + text avoids WhatsApp's multi-image MIME-type issue.
+            sharePromise=navigator.share({
+              title:"Anuradha's Cakes — Custom cake enquiry",
+              text,
+              files:oneFile
+            });
+            showToast('Choose WhatsApp, then choose +91 95224 13550. One cake-preview image and your enquiry text are included.');
+          }
           sharePromise.then(()=>{
-            showToast('WhatsApp share opened. Check the selected bakery chat and press Send.');
+            showToast('WhatsApp share opened. Check that the cake image is attached before pressing Send.');
           }).catch(error=>{
             if(error && error.name==='AbortError'){
               showToast('Sharing cancelled. Nothing was sent to WhatsApp.');
               return;
             }
-            console.error('Native WhatsApp file sharing failed:',error);
-            files.forEach(downloadShareFile);
-            const target=isAndroid
+            console.error('Native WhatsApp image sharing failed:',error);
+            downloadShareFile(shareFile);
+            showToast('Image sharing was not supported. Cake preview downloaded; attach it in WhatsApp.');
+            window.location.href=isAndroid
               ? 'intent://send?phone='+num+'&text='+encodedText+'#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url='+encodeURIComponent(fallbackUrl)+';end'
               : fallbackUrl;
-            showToast('Phone sharing is unavailable. Cake image downloaded; attach it in WhatsApp.');
-            window.location.href=target;
           });
           return true;
         }
       }catch(error){
-        console.warn('Native file sharing is unavailable:',error);
+        console.warn('Native image sharing is unavailable:',error);
       }
     }
 
-    // Desktop, or a phone/browser without file-share support: keep direct chat,
-    // download the PNG, and ask the user to attach it manually.
-    files.forEach(downloadShareFile);
-    showToast(hasFiles
-      ? 'WhatsApp chat opening. Cake image downloaded — attach it in the chat.'
-      : 'WhatsApp chat opening. The cake preview image could not be generated; please reopen the preview and try again.');
+    // Desktop or unsupported phone browsers: download one cake PNG and open chat.
+    if(shareFile) downloadShareFile(shareFile);
+    showToast(shareFile
+      ? 'Cake preview downloaded. WhatsApp chat opening — attach the PNG before sending.'
+      : 'Cake preview image could not be generated. Reopen the 3D preview and try again.');
     const openDirectChat=()=>{
       if(isAndroid){
-        const intentUrl='intent://send?phone='+num+'&text='+encodedText+'#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url='+encodeURIComponent(fallbackUrl)+';end';
-        window.location.href=intentUrl;
+        window.location.href='intent://send?phone='+num+'&text='+encodedText+'#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url='+encodeURIComponent(fallbackUrl)+';end';
       }else if(isIOS){
         window.location.href=fallbackUrl;
       }else{
         window.location.href=webUrl;
       }
     };
-    // Let the browser start the image download before leaving the page.
-    if(files.length) window.setTimeout(openDirectChat,650);
+    if(shareFile) window.setTimeout(openDirectChat,650);
     else openDirectChat();
     return true;
   }
