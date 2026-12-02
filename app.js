@@ -133,12 +133,38 @@
     const num=(config.whatsappNumber||'').replace(/\D/g,'');
     if(!num){showToast('WhatsApp number is not configured yet.');return false;}
     const chatUrl=`https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+
+    // When the browser supports file sharing, pass the actual selected File
+    // to the native share sheet. The customer chooses WhatsApp there.
+    if(referenceFile && typeof navigator.share==='function' && typeof navigator.canShare==='function'){
+      const shareData={
+        title:"Anuradha's Cakes — Custom cake enquiry",
+        text,
+        files:[referenceFile]
+      };
+      try{
+        if(navigator.canShare(shareData)){
+          const shareResult=navigator.share(shareData);
+          showToast('Select WhatsApp in the share panel to send the photo and cake details together.');
+          shareResult.catch(error=>{
+            if(error && error.name!=='AbortError'){
+              showToast('Photo share was not completed. Open WhatsApp and attach the selected photo manually.');
+            }
+          });
+          return true;
+        }
+      }catch(error){
+        // Continue to the text-only WhatsApp fallback below.
+      }
+    }
+
+    // Fallback for browsers without file-sharing support.
     const chatWindow=window.open(chatUrl,'_blank');
     if(chatWindow) chatWindow.opener=null;
     if(referenceFile){
       showToast(chatWindow
-        ? 'WhatsApp chat opened. Please attach "'+referenceFile.name+'" in the chat before sending.'
-        : 'Please allow the WhatsApp tab, then attach "'+referenceFile.name+'" before sending.');
+        ? 'WhatsApp chat opened with your details. Tap + / paperclip and attach "'+referenceFile.name+'".'
+        : 'Allow the WhatsApp tab, then attach "'+referenceFile.name+'" using + / paperclip.');
     }
     return !!chatWindow;
   }
@@ -203,7 +229,7 @@
   // Custom cake form
   $('#referenceImage').addEventListener('change',e=>{
     const file=e.target.files[0];
-    $('#fileName').textContent=file ? 'Selected: '+file.name+' · Attach it in WhatsApp after the chat opens.' : 'Upload an inspiration photo from your device';
+    $('#fileName').textContent=file ? 'Selected: '+file.name+' · Photo will be shared with your cake details when supported.' : 'Upload an inspiration photo from your device';
   });
   $('#customCakeForm').addEventListener('input', updatePreview);
   $('#customCakeForm').addEventListener('change', updatePreview);
