@@ -241,9 +241,7 @@
       if(node) node.textContent=value;
     });
   }
-  // Navigation
-  $('#menuToggle').addEventListener('click',()=>{const on=$('#mainNav').classList.toggle('open');$('#menuToggle').setAttribute('aria-expanded',String(on));});
-  $$('#mainNav a').forEach(a=>a.addEventListener('click',()=>{$('#mainNav').classList.remove('open');$('#menuToggle').setAttribute('aria-expanded','false');}));
+  // Mobile navigation is isolated in index.html so other page scripts cannot block it.
   // Slider controls
   $('#heroPrev').addEventListener('click',()=>{showSlide(slideIndex-1);resetTimer();}); $('#heroNext').addEventListener('click',()=>{showSlide(slideIndex+1);resetTimer();});
   const heroSection = $('.hero');
