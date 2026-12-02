@@ -21,3 +21,46 @@
 .admin-blog-actions button.danger{color:#9d3d42}
 @media(max-width:760px){.admin-blog-list{grid-template-columns:1fr}}
 @media(max-width:420px){.admin-blog-item img{width:64px;height:64px}.admin-blog-item-main strong{font-size:18px}}
+
+
+/* Owner Studio quick access and visible blog editor */
+.admin-quick-actions{
+  display:grid;
+  grid-template-columns:minmax(0,1.5fr) repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:0 0 32px;
+}
+.admin-quick-actions>a{
+  min-width:0;
+  display:flex;
+  align-items:center;
+  gap:9px;
+  padding:13px 15px;
+  border:1px solid #e8d8ce;
+  background:#fffaf5;
+  color:#80564d;
+  font-size:9px;
+  letter-spacing:.04em;
+}
+.admin-quick-actions>a.admin-quick-blog{
+  background:#8b111d;
+  color:#fff8f2;
+  justify-content:space-between;
+  padding:14px 17px;
+}
+.admin-quick-blog>span:first-child{font-size:23px}
+.admin-quick-blog>span:nth-child(2){display:flex;flex:1;flex-direction:column;gap:2px}
+.admin-quick-blog strong{font:600 20px/1 var(--serif);letter-spacing:0}
+.admin-quick-blog small{font:400 9px/1.4 var(--sans);letter-spacing:.02em;color:#f5dcd4}
+.admin-quick-blog>b{font-size:17px}
+.admin-quick-actions>a:not(.admin-quick-blog):hover{background:#f4e9e1}
+.admin-section#blogManager{scroll-margin-top:20px}
+@media(max-width:760px){
+  .admin-quick-actions{grid-template-columns:1fr 1fr;gap:8px}
+  .admin-quick-actions>a.admin-quick-blog{grid-column:1/-1}
+  .admin-quick-actions>a{padding:12px;font-size:8px}
+}
+@media(max-width:420px){
+  .admin-quick-actions{grid-template-columns:1fr}
+  .admin-quick-actions>a.admin-quick-blog{grid-column:auto}
+}
