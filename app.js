@@ -149,27 +149,61 @@
   }
 
   function openWhatsApp(text, referenceFile=null, designData=null){
-    // Confirmed bakery WhatsApp destination (India country code +91).
     const num='919522413550';
-    const chatUrl=`https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+    const encodedText=encodeURIComponent(text);
+    const mobileUrl='whatsapp://send?phone='+num+'&text='+encodedText;
+    const webUrl='https://web.whatsapp.com/send?phone='+num+'&text='+encodedText;
+    const fallbackUrl='https://wa.me/'+num+'?text='+encodedText;
 
-    // Prepare local image downloads first. A normal website cannot attach files
-    // to a WhatsApp conversation automatically.
+    // Export the exact form design, including two-tone colour choices.
     let designFile=null;
     try{
       if(typeof window.exportCakeDesignFile==='function'){
         designFile=window.exportCakeDesignFile(designData);
+      }else{
+        console.warn('3D cake exporter is not ready yet.');
       }
-    }catch(error){ console.error('Cake preview image export failed:',error); }
+    }catch(error){
+      console.error('Cake preview image export failed:',error);
+    }
+
     const files=[designFile,referenceFile].filter(file=>file instanceof File);
     files.forEach(downloadShareFile);
 
-    // Use the universal wa.me URL in the same tab: mobile devices can hand it
-    // to the WhatsApp app; desktop browsers can open WhatsApp Web.
+    const ua=navigator.userAgent||'';
+    const isAndroid=/Android/i.test(ua);
+    const isIOS=/iPhone|iPad|iPod/i.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+
     showToast(files.length
       ? 'Opening WhatsApp for +91 95224 13550. Cake preview'+(referenceFile?' and reference photo':'')+' downloaded — attach the image file(s) in the chat.'
       : 'Opening WhatsApp chat for +91 95224 13550.');
-    window.location.href=chatUrl;
+
+    if(isAndroid){
+      // Android intent launches the installed WhatsApp app and targets this number.
+      // If WhatsApp is unavailable, Chrome uses the encoded browser fallback URL.
+      const intentUrl='intent://send?phone='+num+'&text='+encodedText+'#Intent;scheme=whatsapp;S.browser_fallback_url='+encodeURIComponent(fallbackUrl)+';end';
+      window.location.href=intentUrl;
+      return true;
+    }
+
+    if(isIOS){
+      // iOS custom URL scheme opens WhatsApp directly. Fall back to the web link
+      // only when the browser stays foregrounded (the app did not open).
+      let appOpened=false;
+      const markAppOpened=()=>{ if(document.visibilityState==='hidden') appOpened=true; };
+      document.addEventListener('visibilitychange',markAppOpened,{once:true});
+      window.location.href=mobileUrl;
+      window.setTimeout(()=>{
+        document.removeEventListener('visibilitychange',markAppOpened);
+        if(!appOpened && document.visibilityState!=='hidden'){
+          window.location.href=fallbackUrl;
+        }
+      },1400);
+      return true;
+    }
+
+    // Desktop users go straight to the matching WhatsApp Web conversation.
+    window.location.href=webUrl;
     return true;
   }
   function previewPhotoFilter(value, flavour, finish){
@@ -239,6 +273,7 @@
   $('#customCakeForm').addEventListener('change', updatePreview);
   $('#customCakeForm').addEventListener('submit',e=>{
     e.preventDefault();
+    updatePreview();
     const d=formData();
     const referenceFile=$('#referenceImage').files[0] || null;
     d.referenceName=referenceFile?.name || '';
@@ -247,8 +282,11 @@
   });
   $('#previewButton').addEventListener('click',()=>{updatePreview();$('#previewModal').classList.add('open');$('#previewModal').setAttribute('aria-hidden','false');});
   $('#previewSend').addEventListener('click',()=>{
-    if(!lastCustomBrief){lastCustomBrief=buildBrief(formData());}
-    openWhatsApp(lastCustomBrief,$('#referenceImage').files[0] || null,formData());
+    updatePreview();
+    const d=formData();
+    const referenceFile=$('#referenceImage').files[0] || null;
+    d.referenceName=referenceFile?.name || '';
+    openWhatsApp(buildBrief(d),referenceFile,d);
   });
   $('#previewModal').addEventListener('click',e=>{if(e.target.id==='previewModal'||e.target.dataset.close){$('#previewModal').classList.remove('open');$('#previewModal').setAttribute('aria-hidden','true');}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#previewModal').classList.remove('open');$('#previewModal').setAttribute('aria-hidden','true');}});
