@@ -127,15 +127,33 @@
     $$('[data-product]').forEach(el=>el.addEventListener('click',()=>{ const p=[...products, ...JSON.parse(localStorage.getItem('anuradha-cakes-extra-products') || '[]')].find(x=>x.id===el.dataset.product); if(!p)return; $('#customCakeForm').elements.message.value = (state.productEdits?.[p.id]?.name || p.name); $('#studio').scrollIntoView({behavior:'smooth'}); }));
   }
   function showToast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3400); }
-  function formData(){ const f=$('#customCakeForm'); return Object.fromEntries(new FormData(f).entries()); }
+  function formData(){
+    const f=$('#customCakeForm'),data=Object.fromEntries(new FormData(f).entries());
+    data.decorations=$$('#customCakeForm input[name="decorations"]:checked').map(input=>input.value);
+    data.colourLabel=$('#customCakeForm input[name="colour"]:checked')?.dataset.label||data.colour||'';
+    return data;
+  }
   function formatPreferredTime(value){
     if(!value) return 'Flexible / To be discussed';
     const [hourText,minute='00']=String(value).split(':');
     const hour=Number(hourText);
     if(!Number.isFinite(hour)) return value;
-    return `${hour%12 || 12}:${minute} ${hour>=12?'PM':'AM'}`;
+    return `${hour%12||12}:${minute} ${hour>=12?'PM':'AM'}`;
   }
-  function buildBrief(d){ return [`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about a custom cake.`,`Flavour: ${d.flavour || 'Not selected'}`,`Weight: ${d.weight || 'Not selected'}`,`Shape: ${d.shape || 'Not selected'}`,`Finish: ${d.finish || 'Not selected'}`,`Topping: ${d.topping || 'Not selected'}`,`Occasion: ${d.occasion || 'Not selected'}`,`Colour: ${d.colour || 'Not specified'}`,`Cake message: ${d.message || 'Not specified'}`,`Details: ${d.notes || 'None'}`,`Preferred branch: ${d.branch || 'Not selected'}`,`Required date: ${d.date || 'Not selected'}`,`Delivery time: ${d.time ? formatPreferredTime(d.time) : 'Flexible / To be discussed'}`,`Reference photo uploaded on website: ${d.referenceName ? 'Yes ('+d.referenceName+')' : 'No'}`,`Please share availability and final pricing. (This is an enquiry, not a confirmed order.)`].join('\n'); }
+  function buildBrief(d){
+    return [
+      `Hello ${config.brandName||"Anuradha's Cakes"}! I'd like to enquire about a custom cake.`,
+      `Flavour: ${d.flavour||'Not selected'}`,`Weight: ${d.weight||'Not selected'}`,`Shape: ${d.shape||'Not selected'}`,
+      `Finish: ${d.finish||'Not selected'}`,`Topping: ${d.topping||'Not selected'}`,`Tier style: ${d.tiers||'Single tier'}`,
+      `Icing colour: ${d.colourLabel||d.colour||'Not specified'}`,`Accent / piping colour: ${d.accentColour||'Cream white'}`,
+      `Top border: ${d.topBorder||'Classic shell piping'}`,`Side border: ${d.sideBorder||'Pearl border'}`,`Side finish: ${d.sideFinish||'Smooth buttercream'}`,
+      `Extra decorations: ${(d.decorations||[]).join(', ')||'None'}`,`Occasion: ${d.occasion||'Not selected'}`,
+      `Cake message: ${d.message||'Not specified'}`,`Details: ${d.notes||'None'}`,`Preferred branch: ${d.branch||'Not selected'}`,
+      `Required date: ${d.date||'Not selected'}`,`Delivery time: ${d.time?formatPreferredTime(d.time):'Flexible / To be discussed'}`,
+      `Reference photo uploaded on website: ${d.referenceName?'Yes ('+d.referenceName+')':'No'}`,
+      `Please share availability and final pricing. (This is an enquiry, not a confirmed order.)`
+    ].join('\n');
+  }
   function downloadShareFile(file){
     const url=URL.createObjectURL(file);
     const link=document.createElement('a');
@@ -226,6 +244,12 @@
         occasion:d.occasion || 'Birthday',
         colour:d.colour || '',
         topping:d.topping || 'Fresh flowers',
+        accentColour:d.accentColour || '#fff4e8',
+        tiers:d.tiers || 'Single tier',
+        topBorder:d.topBorder || 'Classic shell piping',
+        sideBorder:d.sideBorder || 'Pearl border',
+        sideFinish:d.sideFinish || 'Smooth buttercream',
+        decorations:d.decorations || [],
         message:d.message || ''
       }
     }));
