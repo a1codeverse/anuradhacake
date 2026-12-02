@@ -33,7 +33,7 @@
     </a>
     <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
     <nav class="main-nav" id="mainNav">
-      <a href="#home">Home</a><a href="#cakes">Our Cakes</a><a href="#studio">Custom Cake Studio</a><a href="#desserts">Desserts</a><a href="#story">Our Story</a><a href="#locations">Our Locations</a><a href="#contact">Contact</a>
+      <a href="#home">Home</a><a href="#cakes">Our Cakes</a><a href="#studio">Custom Cake Studio</a><a href="#desserts">Desserts</a><a href="#story">Our Story</a><a href="#locations">Our Locations</a><a href="#contact">Contact</a><a href="#general-enquiry">Bulk / Enquiry</a>
       <a class="nav-order" href="https://wa.me/919522413550?text=Hello%20Anuradha%27s%20Cakes!%20I%27d%20like%20to%20place%20an%20order." target="_blank" rel="noopener">Order on WhatsApp <span>↗</span></a>
     </nav>
   </header>
@@ -115,9 +115,53 @@
     </div></section>
 
     <section class="contact-section section-pad" id="contact"><div class="contact-heading"><p class="eyebrow">LET'S MAKE IT OFFICIAL</p><h2>Something sweet<br>starts <em>right here.</em></h2><p>Have a date, a design or just a craving in mind? Tell us a little about it. We'll take it from there.</p></div><div class="contact-panel"><div class="contact-line"><span>01</span><div><small>FOR CAKE ORDERS & ENQUIRIES</small><h3>Let's talk cake.</h3></div></div><button class="button button-dark full-button" id="whatsappButton">Chat on WhatsApp <span>↗</span></button><p class="contact-small">WhatsApp: <a href="https://wa.me/919522413550" target="_blank" rel="noopener">+91 95224 13550</a> · Custom cake enquiries welcome.</p><div class="contact-divider"></div><div class="contact-line"><span>02</span><div><small>FOR CUSTOM CREATIONS</small><h3>Start in the Cake Studio.</h3></div></div><a class="button button-outline full-button" href="#studio">Build your cake brief <span>↗</span></a></div></section>
+
+    <section class="general-enquiry-section section-pad" id="general-enquiry">
+      <div class="general-enquiry-copy">
+        <p class="eyebrow">LET'S PLAN SOMETHING SWEET</p>
+        <h2>Questions, celebrations or <em>big orders.</em></h2>
+        <p>Use this form for menu and pricing questions, event enquiries, party orders, corporate gifting or bulk cake and dessert requirements.</p>
+        <div class="general-enquiry-points">
+          <div><span>01</span><p><strong>General enquiry</strong><small>Ask about flavours, availability, pricing or our menu.</small></p></div>
+          <div><span>02</span><p><strong>Bulk & event orders</strong><small>Share your quantity, event date and preferred branch.</small></p></div>
+          <div><span>03</span><p><strong>Direct WhatsApp response</strong><small>Your filled details open in the bakery's WhatsApp chat.</small></p></div>
+        </div>
+      </div>
+      <div class="general-enquiry-card">
+        <div class="general-enquiry-card-head">
+          <div><p class="eyebrow">GENERAL ENQUIRY / BULK ORDER</p><h3>Tell us what you need.</h3></div>
+          <span class="enquiry-card-mark">✳</span>
+        </div>
+        <form id="generalEnquiryForm" class="general-enquiry-form">
+          <div class="general-form-row">
+            <label>Full name<input type="text" name="customerName" placeholder="Your name" autocomplete="name" required></label>
+            <label>Mobile number<input type="tel" name="customerPhone" placeholder="+91 mobile number" inputmode="tel" autocomplete="tel" pattern="[0-9+() -]{8,18}" title="Enter a valid contact number" required></label>
+          </div>
+          <label>Email address <span class="field-optional">(optional)</span><input type="email" name="customerEmail" placeholder="you@example.com" autocomplete="email"></label>
+          <div class="general-form-row">
+            <label>Enquiry type<select name="enquiryType" id="generalEnquiryType" required><option value="General enquiry">General enquiry</option><option value="Bulk order">Bulk order / Event order</option></select></label>
+            <label>Interested in<select name="productInterest" required><option value="">Choose one</option><option>Cakes</option><option>Customised cakes</option><option>Cupcakes</option><option>Desserts & brownies</option><option>Gift hampers</option><option>Mixed order</option><option>Other</option></select></label>
+          </div>
+          <div class="bulk-order-fields" id="bulkOrderFields" hidden>
+            <div class="general-form-row">
+              <label>Approx. quantity<input type="number" name="bulkQuantity" id="bulkQuantity" min="1" step="1" placeholder="e.g. 50"></label>
+              <label>Event / required date<input type="date" name="eventDate" id="bulkEventDate"></label>
+            </div>
+            <label>Event or occasion<input type="text" name="eventName" placeholder="e.g. Birthday party, wedding, office event"></label>
+          </div>
+          <div class="general-form-row">
+            <label>Preferred branch<select name="preferredBranch" required><option>Indore</option><option>Jabalpur</option></select></label>
+            <label>Preferred contact time<select name="contactTime"><option value="Any time">Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
+          </div>
+          <label>How can we help?<textarea name="enquiryMessage" rows="4" placeholder="Share your question, order requirements, delivery area or any details..." required></textarea></label>
+          <button class="button button-dark general-enquiry-submit" type="submit">Send enquiry on WhatsApp <span>↗</span></button>
+          <p class="general-enquiry-footnote">This is an enquiry only. Your order is confirmed after the bakery responds.</p>
+        </form>
+      </div>
+    </section>
   </main>
 
-  <footer class="site-footer"><div class="footer-brand"><img class="js-bakery-image" data-file="anuradhas-cakes-logo.webp" src="/anuradhacake/anuradhas-cakes-logo.webp" alt="Anuradha's Cakes logo"><p>A celebration of flavours.</p></div><div class="footer-links"><a href="#cakes">Our Cakes</a><a href="#studio">Custom Cake Studio</a><a href="#desserts">Desserts</a><a href="#locations">Locations</a></div><div class="footer-end"><span>MADE WITH LOVE, IN EVERY LAYER.</span><span>© <span id="year"></span> ANURADHA'S CAKES</span><a href="admin.html">Owner access ↗</a></div></footer>
+  <footer class="site-footer"><div class="footer-brand"><img class="js-bakery-image" data-file="anuradhas-cakes-logo.webp" src="/anuradhacake/anuradhas-cakes-logo.webp" alt="Anuradha's Cakes logo"><p>A celebration of flavours.</p></div><div class="footer-links"><a href="#cakes">Our Cakes</a><a href="#studio">Custom Cake Studio</a><a href="#desserts">Desserts</a><a href="#locations">Locations</a><a href="#general-enquiry">Bulk / Enquiry</a></div><div class="footer-end"><span>MADE WITH LOVE, IN EVERY LAYER.</span><span>© <span id="year"></span> ANURADHA'S CAKES</span><a href="admin.html">Owner access ↗</a></div></footer>
 
   <div class="modal-backdrop" id="previewModal" aria-hidden="true"><div class="preview-modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle"><button class="modal-close" data-close="previewModal" aria-label="Close">×</button><p class="eyebrow">YOUR CAKE CONCEPT</p><h2 id="previewTitle">A little preview of your idea</h2><div class="cake3d-root cake3d-modal-root" id="modalCakeRoot"><div class="cake3d-fallback"><img src="/anuradhacake/cake-preview-hq.svg" alt="Cake preview loading"><span>Loading interactive 3D preview…</span></div></div><p class="preview-disclaimer">Rotate the cake, change the design and see your selections update instantly.</p><button class="button button-dark" id="previewSend">Send this brief to the bakery ↗</button></div></div>
   <div class="toast" id="toast" role="status"></div>
