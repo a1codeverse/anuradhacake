@@ -91,7 +91,12 @@
     $('#heroDots').innerHTML = slides.map((_,n)=>`<button class="hero-dot ${n===slideIndex?'active':''}" aria-label="Go to slide ${n+1}" data-slide="${n}"></button>`).join('');
     $$('.hero-dot').forEach(b => b.addEventListener('click',()=>{showSlide(Number(b.dataset.slide)); resetTimer();}));
   }
-  function resetTimer(){ clearInterval(slideTimer); slideTimer = setInterval(()=>showSlide(slideIndex+1),6500); }
+  function pauseTimer(){ clearInterval(slideTimer); slideTimer = undefined; }
+  function resetTimer(){
+    pauseTimer();
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
+    slideTimer = setInterval(()=>{ if(document.visibilityState === 'visible') showSlide(slideIndex+1); },4800);
+  }
   function renderProducts(category='All'){
     const hidden = new Set(state.hidden || []);
     const extras = JSON.parse(localStorage.getItem('anuradha-cakes-extra-products') || '[]');
@@ -109,16 +114,81 @@
   function formData(){ const f=$('#customCakeForm'); return Object.fromEntries(new FormData(f).entries()); }
   function buildBrief(d){ return [`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about a custom cake.`,`Flavour: ${d.flavour || 'Not selected'}`,`Weight: ${d.weight || 'Not selected'}`,`Shape: ${d.shape || 'Not selected'}`,`Finish: ${d.finish || 'Not selected'}`,`Occasion: ${d.occasion || 'Not selected'}`,`Colour: ${d.colour || 'Not specified'}`,`Cake message: ${d.message || 'Not specified'}`,`Details: ${d.notes || 'None'}`,`Preferred branch: ${d.branch || 'Not selected'}`,`Required date: ${d.date || 'Not selected'}`,`Reference image: ${d.referenceName || 'Not attached — I can send it in this chat'}`,`Please share availability and final pricing. (This is an enquiry, not a confirmed order.)`].join('\n'); }
   function openWhatsApp(text){ const num=(config.whatsappNumber||'').replace(/\D/g,''); if(!num){ showToast('WhatsApp number is not configured yet. Add it in config.js.'); return false; } window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`,'_blank','noopener'); return true; }
-  function updatePreview(){ const d=formData(); d.referenceName=$('#referenceImage').files[0]?.name || ''; lastCustomBrief=buildBrief(d); const cake=$('#cakePreview'); const colour=d.colour?.toLowerCase()||'blush pink'; const colourMap={pink:'#d98ba1', 'blush pink':'#d98ba1', red:'#b84d52', blue:'#8eb7d7', yellow:'#e6c66c', white:'#f4eee5', ivory:'#eee2cc', purple:'#a78ab7', green:'#9ab99b', chocolate:'#6b3b30'}; let chosen=colourMap[colour] || (colour.includes('blue')?'#8eb7d7':colour.includes('pink')?'#d98ba1':colour.includes('purple')?'#a78ab7':colour.includes('green')?'#9ab99b':colour.includes('chocolate')?'#6b3b30':'#d99caf'); cake.style.setProperty('--cake-colour',chosen); const cakeShape=$('.preview-cake',cake); cakeShape.style.borderRadius=d.shape==='Square'?'4px 4px 2px 2px':d.shape==='Heart'?'48% 48% 12px 12px':'12px 12px 7px 7px'; cakeShape.style.width=(d.weight==='2 kg'?'230px':d.weight==='3 kg or more'?'245px':d.weight==='0.5 kg'?'170px':'205px'); $('.preview-topper',cake).textContent=d.occasion==='Anniversary'?'♡':d.occasion==='Birthday'?'✦':'✳'; $('.preview-base',cake).textContent=d.message || 'made with love'; }
+  function previewColour(value, flavour){
+    const raw = String(value || '').trim().toLowerCase();
+    if (/^#[0-9a-f]{3,8}$/i.test(raw) || /^(rgb|hsl)a?\\(/i.test(raw)) return raw;
+    const named = {
+      pink:'#d98ba1','blush pink':'#d98ba1',red:'#b84d52',blue:'#8eb7d7',yellow:'#e6c66c',
+      white:'#f4eee5',ivory:'#eee2cc',purple:'#a78ab7',lavender:'#b7a0cb',green:'#9ab99b',
+      'sage green':'#9ab99b',chocolate:'#6b3b30',brown:'#80523d',black:'#49302c',orange:'#e9a15d'
+    };
+    if (named[raw]) return named[raw];
+    if (raw.includes('blue')) return '#8eb7d7';
+    if (raw.includes('pink')) return '#d98ba1';
+    if (raw.includes('purple') || raw.includes('lavender')) return '#a78ab7';
+    if (raw.includes('green')) return '#9ab99b';
+    if (raw.includes('chocolate') || raw.includes('brown')) return '#6b3b30';
+    if (raw.includes('yellow') || raw.includes('gold')) return '#e6c66c';
+    if (raw.includes('white') || raw.includes('ivory')) return '#f4eee5';
+    if (String(flavour || '').toLowerCase().includes('chocolate')) return '#8a5944';
+    if (String(flavour || '').toLowerCase().includes('red velvet')) return '#b84d52';
+    return '#d99caf';
+  }
+  function updatePreview(){
+    const d = formData();
+    d.referenceName = $('#referenceImage').files[0]?.name || '';
+    lastCustomBrief = buildBrief(d);
+    const colour = previewColour(d.colour, d.flavour);
+    const icing = d.finish === 'Chocolate ganache' ? '#6b3b30' : d.finish === 'Fondant' ? '#f2e8d8' : d.finish === 'Buttercream' ? '#fff7ed' : '#fffaf2';
+    const sizeMap = {'0.5 kg':{width:165,height:86},'1 kg':{width:195,height:101},'1.5 kg':{width:215,height:111},'2 kg':{width:230,height:118},'3 kg or more':{width:245,height:125}};
+    const size = sizeMap[d.weight] || {width:195,height:101};
+    const shape = d.shape || 'Round';
+    const decorationMap = {'Fresh flowers':'✿','Sprinkles':'✦','Chocolate drip':'▾','Fresh fruits':'🍓','Elegant pearls':'•'};
+    const topper = decorationMap[d.topping] || (d.occasion === 'Anniversary' ? '♡' : '✿');
+    const message = d.message || 'made with love';
+    ['#cakePreview','#liveCakeArt'].forEach(selector => {
+      const target = $(selector);
+      if (!target) return;
+      target.style.setProperty('--cake-colour', colour);
+      target.style.setProperty('--icing-colour', icing);
+      target.dataset.shape = shape.toLowerCase();
+      const cakeShape = $('.preview-cake', target);
+      if (cakeShape) {
+        cakeShape.style.width = size.width + 'px';
+        cakeShape.style.height = size.height + 'px';
+        cakeShape.dataset.shape = shape.toLowerCase();
+      }
+      const topperEl = $('.preview-topper', target);
+      if (topperEl) topperEl.textContent = topper;
+      const base = $('.preview-base', target);
+      if (base) base.textContent = d.weight ? d.weight + ' · ' + shape : 'Choose your cake size';
+      const messageEl = $('.preview-message', target);
+      if (messageEl) messageEl.textContent = message;
+    });
+    const flavourLabel = $('#liveCakeFlavour');
+    const finishLabel = $('#liveCakeFinish');
+    const shapeLabel = $('#liveCakeShape');
+    if (flavourLabel) flavourLabel.textContent = d.flavour || 'Choose flavour';
+    if (finishLabel) finishLabel.textContent = d.finish || 'Choose finish';
+    if (shapeLabel) shapeLabel.textContent = shape;
+  }
   // Navigation
   $('#menuToggle').addEventListener('click',()=>{const on=$('#mainNav').classList.toggle('open');$('#menuToggle').setAttribute('aria-expanded',String(on));});
   $$('#mainNav a').forEach(a=>a.addEventListener('click',()=>{$('#mainNav').classList.remove('open');$('#menuToggle').setAttribute('aria-expanded','false');}));
   // Slider controls
   $('#heroPrev').addEventListener('click',()=>{showSlide(slideIndex-1);resetTimer();}); $('#heroNext').addEventListener('click',()=>{showSlide(slideIndex+1);resetTimer();});
+  const heroSection = $('.hero');
+  heroSection.addEventListener('mouseenter', pauseTimer);
+  heroSection.addEventListener('mouseleave', resetTimer);
+  heroSection.addEventListener('focusin', pauseTimer);
+  heroSection.addEventListener('focusout', e=>{ if(!heroSection.contains(e.relatedTarget)) resetTimer(); });
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState === 'visible') resetTimer(); else pauseTimer(); });
   // Product filter
   $$('#categoryTabs button').forEach(b=>b.addEventListener('click',()=>{$$('#categoryTabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderProducts(b.dataset.category);}));
   // Custom cake form
   $('#referenceImage').addEventListener('change',e=>$('#fileName').textContent=e.target.files[0]?.name || 'Upload an inspiration photo from your device');
+  $('#customCakeForm').addEventListener('input', updatePreview);
+  $('#customCakeForm').addEventListener('change', updatePreview);
   $('#customCakeForm').addEventListener('submit',e=>{e.preventDefault();const d=formData();d.referenceName=$('#referenceImage').files[0]?.name || '';const brief=buildBrief(d);openWhatsApp(brief);});
   $('#previewButton').addEventListener('click',()=>{updatePreview();$('#previewModal').classList.add('open');$('#previewModal').setAttribute('aria-hidden','false');});
   $('#previewSend').addEventListener('click',()=>{if(!lastCustomBrief){lastCustomBrief=buildBrief(formData());}openWhatsApp(lastCustomBrief);});
@@ -126,5 +196,5 @@
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#previewModal').classList.remove('open');$('#previewModal').setAttribute('aria-hidden','true');}});
   $('#whatsappButton').addEventListener('click',()=>openWhatsApp(`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about your cakes and desserts. Please share the menu and ordering details.`));
   $('#year').textContent=new Date().getFullYear();
-  renderProducts(); attachImageFallbacks(); showSlide(0); resetTimer();
+  renderProducts(); attachImageFallbacks(); updatePreview(); showSlide(0); resetTimer();
 })();
