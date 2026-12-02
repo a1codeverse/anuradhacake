@@ -149,28 +149,22 @@
   }
 
   function openWhatsApp(text, referenceFile=null, designData=null){
-    const num=String(config.whatsappNumber||'').trim();
-    const validNumber=num.length>=10 && num.length<=15 && [...num].every(ch=>ch>='0' && ch<='9');
-    if(!validNumber){
-      showToast('WhatsApp number is missing or invalid. Please check the bakery contact number.');
-      return false;
-    }
-
-    // Open the exact phone number's WhatsApp Web chat directly from the click event.
-    // Do this before exporting images so browser popup protection does not block it.
+    // This bakery's confirmed WhatsApp destination. Do not depend on a possibly
+    // cached or unavailable config.js value for the order destination.
+    const num='919522413550';
     const chatUrl=`https://web.whatsapp.com/send?phone=${num}&text=${encodeURIComponent(text)}`;
+
+    // Open the numbered chat immediately inside the user's click event.
     let chatWindow=null;
     try{ chatWindow=window.open(chatUrl,'_blank'); }
     catch(error){ console.warn('WhatsApp chat tab could not be opened:',error); }
     if(!chatWindow){
-      // Popup-blocked fallback: navigate this tab to the same direct chat.
       window.location.href=chatUrl;
       return false;
     }
     try{ chatWindow.opener=null; }catch(error){ /* Browser may isolate the new tab. */ }
 
-    // Attachments cannot be inserted into a WhatsApp chat automatically by a website.
-    // Download the images so they can be attached after the chat opens.
+    // Download image attachments separately; a website cannot send them itself.
     let designFile=null;
     try{
       if(typeof window.exportCakeDesignFile==='function'){
@@ -180,8 +174,8 @@
     const files=[designFile,referenceFile].filter(file=>file instanceof File);
     files.forEach(downloadShareFile);
     showToast(files.length
-      ? 'WhatsApp chat opened for +'+num+'. Cake preview'+(referenceFile?' and reference photo':'')+' downloaded — attach the image file(s) in the chat.'
-      : 'WhatsApp chat opened for +'+num+'.');
+      ? 'WhatsApp chat opened for +91 95224 13550. Cake preview'+(referenceFile?' and reference photo':'')+' downloaded — attach the image file(s) in the chat.'
+      : 'WhatsApp chat opened for +91 95224 13550.');
     return true;
   }
   function previewPhotoFilter(value, flavour, finish){
