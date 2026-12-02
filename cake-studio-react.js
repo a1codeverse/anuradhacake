@@ -456,7 +456,7 @@ function buildCake(design) {
   }
 
   addToppings(group,design,visualRadius,visualTopY+.08);
-  if(isBlackForest&&!hasCustomColour){addCherryTopping(group,visualRadius,visualTopY,5);const flakeMat=material("#3a211d",{roughness:.42});for(let i=0;i<14;i++){const a=i*2.399963,r=visualRadius*(.18+(i%4)*.12),curl=new THREE.Mesh(new THREE.CylinderGeometry(.012,.022,.12+(i%3)*.025,6),flakeMat);curl.position.set(Math.cos(a)*r,visualTopY+.18,Math.sin(a)*r);curl.rotation.set(.45,a,.25);group.add(curl);}}
+  if(isBlackForest){addCherryTopping(group,visualRadius,visualTopY,5);const flakeMat=material("#3a211d",{roughness:.42});for(let i=0;i<14;i++){const a=i*2.399963,r=visualRadius*(.18+(i%4)*.12),curl=new THREE.Mesh(new THREE.CylinderGeometry(.012,.022,.12+(i%3)*.025,6),flakeMat);curl.position.set(Math.cos(a)*r,visualTopY+.18,Math.sin(a)*r);curl.rotation.set(.45,a,.25);group.add(curl);}}
   const extras=Array.isArray(design.decorations)?design.decorations:[];
   if(extras.includes("Bows")){const bowColour=accentColour==="#fff4e8"?"#d9879c":accentColour,n=design.tiers==="Two tiers"?6:5;for(let i=0;i<n;i++)addBow(group,i/n*Math.PI*2,radius*1.01,baseY+bodyHeight*.56,bowColour);}
   if(extras.includes("Cherries")&&design.topping!=="Cherry cluster")addCherryTopping(group,visualRadius,visualTopY,7);
