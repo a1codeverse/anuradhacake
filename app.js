@@ -151,7 +151,6 @@
   function openWhatsApp(text, referenceFile=null, designData=null){
     const num='919522413550';
     const encodedText=encodeURIComponent(text);
-    const mobileUrl='whatsapp://send?phone='+num+'&text='+encodedText;
     const webUrl='https://web.whatsapp.com/send?phone='+num+'&text='+encodedText;
     const fallbackUrl='https://wa.me/'+num+'?text='+encodedText;
 
@@ -187,18 +186,9 @@
     }
 
     if(isIOS){
-      // iOS custom URL scheme opens WhatsApp directly. Fall back to the web link
-      // only when the browser stays foregrounded (the app did not open).
-      let appOpened=false;
-      const markAppOpened=()=>{ if(document.visibilityState==='hidden') appOpened=true; };
-      document.addEventListener('visibilitychange',markAppOpened,{once:true});
-      window.location.href=mobileUrl;
-      window.setTimeout(()=>{
-        document.removeEventListener('visibilitychange',markAppOpened);
-        if(!appOpened && document.visibilityState!=='hidden'){
-          window.location.href=fallbackUrl;
-        }
-      },1400);
+      // WhatsApp recommends its universal click-to-chat URL on iOS.
+      // iOS then opens the installed app directly when universal links are enabled.
+      window.location.href=fallbackUrl;
       return true;
     }
 
