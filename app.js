@@ -135,7 +135,7 @@
     if(!Number.isFinite(hour)) return value;
     return `${hour%12 || 12}:${minute} ${hour>=12?'PM':'AM'}`;
   }
-  function buildBrief(d){ return [`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about a custom cake.`,`Flavour: ${d.flavour || 'Not selected'}`,`Weight: ${d.weight || 'Not selected'}`,`Shape: ${d.shape || 'Not selected'}`,`Finish: ${d.finish || 'Not selected'}`,`Topping: ${d.topping || 'Not selected'}`,`Occasion: ${d.occasion || 'Not selected'}`,`Colour: ${d.colour || 'Not specified'}`,`Cake message: ${d.message || 'Not specified'}`,`Details: ${d.notes || 'None'}`,`Preferred branch: ${d.branch || 'Not selected'}`,`Required date: ${d.date || 'Not selected'}`,`Delivery time: ${d.time ? formatPreferredTime(d.time) : 'Flexible / To be discussed'}`,`Reference image to attach in WhatsApp: ${d.referenceName || 'Not provided'}`,`Please share availability and final pricing. (This is an enquiry, not a confirmed order.)`].join('\n'); }
+  function buildBrief(d){ return [`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about a custom cake.`,`Flavour: ${d.flavour || 'Not selected'}`,`Weight: ${d.weight || 'Not selected'}`,`Shape: ${d.shape || 'Not selected'}`,`Finish: ${d.finish || 'Not selected'}`,`Topping: ${d.topping || 'Not selected'}`,`Occasion: ${d.occasion || 'Not selected'}`,`Colour: ${d.colour || 'Not specified'}`,`Cake message: ${d.message || 'Not specified'}`,`Details: ${d.notes || 'None'}`,`Preferred branch: ${d.branch || 'Not selected'}`,`Required date: ${d.date || 'Not selected'}`,`Delivery time: ${d.time ? formatPreferredTime(d.time) : 'Flexible / To be discussed'}`,`Reference photo uploaded on website: ${d.referenceName ? 'Yes ('+d.referenceName+')' : 'No'}`,`Please share availability and final pricing. (This is an enquiry, not a confirmed order.)`].join('\n'); }
   function downloadShareFile(file){
     const url=URL.createObjectURL(file);
     const link=document.createElement('a');
@@ -148,24 +148,31 @@
     window.setTimeout(()=>URL.revokeObjectURL(url),15000);
   }
 
-  function openWhatsApp(text, referenceFile=null, designData=null){
+  function openWhatsApp(text){
+    // Send only the customer's filled order details to the unsaved bakery number.
     const num='919522413550';
     const chatUrl='https://wa.me/'+num+'?text='+encodeURIComponent(text);
+    showToast('Opening WhatsApp chat for +91 95224 13550 with your cake enquiry.');
+    window.location.href=chatUrl;
+    return true;
+  }
 
-    // Export the exact custom cake shown by the 3D designer.
+  function downloadCustomCakeDesign(){
+    updatePreview();
+    const design=formData();
     let designFile=null;
     try{
-      if(designData && typeof window.exportCakeDesignFile==='function'){
-        designFile=window.exportCakeDesignFile(designData);
+      if(typeof window.exportCakeDesignFile==='function'){
+        designFile=window.exportCakeDesignFile(design);
       }
     }catch(error){
-      console.error('Cake preview PNG export failed:',error);
+      console.error('Custom cake image export failed:',error);
     }
 
-    // Fallback: capture the live Three.js canvas if the export helper is unavailable.
+    // Use the visible 3D canvas as a fallback if the exporter is not ready.
     if(!(designFile instanceof File) || designFile.size===0){
       try{
-        const canvas=document.querySelector('#modalCakeRoot canvas') || document.querySelector('#liveCakeArt canvas');
+        const canvas=document.querySelector('#liveCakeArt canvas') || document.querySelector('#modalCakeRoot canvas');
         if(canvas && canvas.width>0 && canvas.height>0){
           const dataUrl=canvas.toDataURL('image/png');
           const encoded=dataUrl.split(',')[1];
@@ -177,29 +184,16 @@
           }
         }
       }catch(error){
-        console.error('Cake canvas fallback export failed:',error);
+        console.error('Custom cake canvas download failed:',error);
       }
     }
 
-    // Save both pictures locally. The direct WhatsApp click-to-chat link can
-    // prefill text for an unsaved number, but cannot attach local image files.
-    const files=[designFile,referenceFile].filter(file=>file instanceof File && file.size>0);
-    files.forEach((file)=>{
-      try{ downloadShareFile(file); }
-      catch(error){ console.error('Cake order image download failed:',error); }
-    });
-
-    if(files.length===2){
-      showToast('Direct WhatsApp chat opening. Both photos downloaded — attach the cake design and reference photo in the chat.');
-    }else if(files.length===1){
-      showToast('Direct WhatsApp chat opening. One photo downloaded — attach it in the chat.');
-    }else{
-      showToast('Direct WhatsApp chat opening with your order details. Cake preview could not be exported.');
+    if(!(designFile instanceof File) || designFile.size===0){
+      showToast('Your 3D cake preview is still loading. Please try Download again in a moment.');
+      return false;
     }
-
-    // Official click-to-chat URL opens this exact number even when the customer
-    // has not saved it. Use the same universal link on Android, iPhone and desktop.
-    window.location.href=chatUrl;
+    downloadShareFile(designFile);
+    showToast('Your customised cake design has been downloaded as a PNG.');
     return true;
   }
   function previewPhotoFilter(value, flavour, finish){
@@ -269,20 +263,19 @@
   $('#customCakeForm').addEventListener('change', updatePreview);
   $('#customCakeForm').addEventListener('submit',e=>{
     e.preventDefault();
-    updatePreview();
     const d=formData();
     const referenceFile=$('#referenceImage').files[0] || null;
     d.referenceName=referenceFile?.name || '';
     const brief=buildBrief(d);
-    openWhatsApp(brief,referenceFile,d);
+    openWhatsApp(brief);
   });
   $('#previewButton').addEventListener('click',()=>{updatePreview();$('#previewModal').classList.add('open');$('#previewModal').setAttribute('aria-hidden','false');});
+  $('#downloadCakeDesign').addEventListener('click',downloadCustomCakeDesign);
   $('#previewSend').addEventListener('click',()=>{
-    updatePreview();
     const d=formData();
     const referenceFile=$('#referenceImage').files[0] || null;
     d.referenceName=referenceFile?.name || '';
-    openWhatsApp(buildBrief(d),referenceFile,d);
+    openWhatsApp(buildBrief(d));
   });
   $('#previewModal').addEventListener('click',e=>{if(e.target.id==='previewModal'||e.target.dataset.close){$('#previewModal').classList.remove('open');$('#previewModal').setAttribute('aria-hidden','true');}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#previewModal').classList.remove('open');$('#previewModal').setAttribute('aria-hidden','true');}});
