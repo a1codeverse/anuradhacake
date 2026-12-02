@@ -282,7 +282,7 @@ function buildCake(design) {
   const flavourName = String(design.flavour || "").toLowerCase();
   const isBlackForest = flavourName.includes("black forest");
   const colourParts = String(design.colour || "")
-    .split(/\\s*(?:\\+|&|\\/|,|\\band\\b)\\s*/i)
+    .split(/\s*(?:\+|&|\/|,|\band\b)\s*/i)
     .map((part) => part.trim())
     .filter(Boolean);
   const hasCustomColour = colourParts.length > 0;
