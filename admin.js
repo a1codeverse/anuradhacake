@@ -43,23 +43,159 @@
   $('#addProductForm').addEventListener('submit',e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target).entries());const id='extra-'+Date.now();const extra=JSON.parse(localStorage.getItem('anuradha-cakes-extra-products')||'[]');extra.push({...d,image:d.image,id,tag:'Just added'});localStorage.setItem('anuradha-cakes-extra-products',JSON.stringify(extra));renderProducts();bindImageFallbacks();toast('Product added to the collection in this browser.');e.target.reset();});
   $('#addBannerForm').addEventListener('submit',e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target).entries());const preset=presets.find(p=>p[0]===d.name);state.seasonal=state.seasonal||[];state.seasonal.push({name:d.name,title:d.title||preset[1],eyebrow:'SEASONAL COLLECTION',copy:d.copy||'Celebrate the season with something sweet.',image:d.image||preset[2],start:d.start,end:d.end,enabled:true});save(state);renderBanners();e.target.reset();bindImageFallbacks();toast('Banner saved. It will lead the homepage slider during its active dates.');});
 
-  // Blog manager: local browser preview; a shared backend is required for public sync.
+  // Blog manager: upload a cover image, compress it, and save the post in this browser.
   const BLOG_STORE='anuradha-cakes-blog-posts-v1';
   const readBlogPosts=()=>{try{return JSON.parse(localStorage.getItem(BLOG_STORE))||[]}catch{return[]}};
   const saveBlogPosts=posts=>localStorage.setItem(BLOG_STORE,JSON.stringify(posts));
-  const blogForm=$('#blogPostForm'),blogDate=$('#blogDate');populate($('#blogImageSelect'));
+  const blogForm=$('#blogPostForm'),blogDate=$('#blogDate'),blogCoverInput=$('#blogCoverUpload');
+  const blogCoverPreview=$('#blogCoverPreview'),blogCoverHint=$('#blogCoverHint');
+  let selectedBlogCover='',editingBlogImage='';
   const todayLocal=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-  const resetBlogForm=()=>{blogForm.reset();$('#blogPostId').value='';$('#blogAuthor').value="Anuradha's Cakes";blogDate.value=todayLocal();$('#blogFormHeading').textContent='Write a new blog post';$('#saveBlogButton').textContent='Publish blog ↗';$('#cancelBlogEdit').hidden=true;};
   const blogEscape=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-  function renderAdminBlogs(){
-    const posts=readBlogPosts().sort((a,b)=>(b.date||'').localeCompare(a.date||''));$('#blogCount').textContent=posts.length+' '+(posts.length===1?'post':'posts');
-    $('#adminBlogList').innerHTML=posts.length?posts.map(post=>`<article class="admin-blog-item ${post.status==='draft'?'is-draft':''}"><img src="${imagePath(post.image)}" alt=""><div class="admin-blog-item-main"><strong>${blogEscape(post.title)}</strong><small>${blogEscape(post.category)} · ${blogEscape(post.date)} · ${post.status==='published'?'Published':'Draft'}</small></div><div class="admin-blog-actions"><button type="button" data-blog-edit="${blogEscape(post.id)}">Edit</button><button type="button" data-blog-toggle="${blogEscape(post.id)}">${post.status==='published'?'Unpublish':'Publish'}</button><button type="button" class="danger" data-blog-delete="${blogEscape(post.id)}">Delete</button></div></article>`).join(''):'<p class="admin-empty">No blog posts yet. Write your first story above.</p>';
-    $('[data-blog-edit]').forEach(button=>button.addEventListener('click',()=>{const post=readBlogPosts().find(item=>item.id===button.dataset.blogEdit);if(!post)return;$('#blogPostId').value=post.id;$('#blogTitle').value=post.title||'';$('#blogCategory').value=post.category||'Celebration Ideas';$('#blogDate').value=post.date||todayLocal();$('#blogAuthor').value=post.author||"Anuradha's Cakes";$('#blogImageSelect').value=post.image||images[0];$('#blogStatus').value=post.status||'draft';$('#blogExcerpt').value=post.excerpt||'';$('#blogContent').value=post.content||'';$('#blogFeatured').checked=!!post.featured;$('#blogFormHeading').textContent='Edit blog post';$('#saveBlogButton').textContent='Save blog changes';$('#cancelBlogEdit').hidden=false;blogForm.scrollIntoView({behavior:'smooth',block:'center'});}));
-    $('[data-blog-toggle]').forEach(button=>button.addEventListener('click',()=>{const posts=readBlogPosts(),post=posts.find(item=>item.id===button.dataset.blogToggle);if(!post)return;post.status=post.status==='published'?'draft':'published';saveBlogPosts(posts);renderAdminBlogs();toast(post.status==='published'?'Blog published in this browser preview.':'Blog moved to drafts.');}));
-    $('[data-blog-delete]').forEach(button=>button.addEventListener('click',()=>{if(!confirm('Delete this blog post from this browser?'))return;saveBlogPosts(readBlogPosts().filter(item=>item.id!==button.dataset.blogDelete));renderAdminBlogs();toast('Blog post deleted.');}));
+  const blogImageSource=value=>{
+    const src=String(value||'');
+    return src.startsWith('data:image/')?src:imagePath(src);
+  };
+  function compressBlogCover(file){
+    return new Promise((resolve,reject)=>{
+      if(!file||!file.type||!file.type.startsWith('image/')){reject(new Error('Please choose an image file.'));return;}
+      const reader=new FileReader();
+      reader.onerror=()=>reject(new Error('Could not read this image. Please try another photo.'));
+      reader.onload=()=>{
+        const source=new Image();
+        source.onerror=()=>reject(new Error('This image format could not be opened. Please use JPG, PNG or WebP.'));
+        source.onload=()=>{
+          const maxSide=1280,scale=Math.min(1,maxSide/Math.max(source.naturalWidth,source.naturalHeight));
+          const canvas=document.createElement('canvas');
+          canvas.width=Math.max(1,Math.round(source.naturalWidth*scale));
+          canvas.height=Math.max(1,Math.round(source.naturalHeight*scale));
+          const context=canvas.getContext('2d');
+          if(!context){reject(new Error('Image processing is not available in this browser.'));return;}
+          context.fillStyle='#fff';
+          context.fillRect(0,0,canvas.width,canvas.height);
+          context.drawImage(source,0,0,canvas.width,canvas.height);
+          let data=canvas.toDataURL('image/webp',0.78);
+          if(!data.startsWith('data:image/webp'))data=canvas.toDataURL('image/jpeg',0.80);
+          resolve(data);
+        };
+        source.src=String(reader.result||'');
+      };
+      reader.readAsDataURL(file);
+    });
   }
-  blogForm.addEventListener('submit',event=>{event.preventDefault();const data=Object.fromEntries(new FormData(blogForm).entries()),posts=readBlogPosts(),id=data.postId||('blog-'+Date.now()),existing=posts.find(post=>post.id===id);const post={id,title:data.title.trim(),category:data.category,date:data.date,author:(data.author||"Anuradha's Cakes").trim(),image:data.image,excerpt:data.excerpt.trim(),content:data.content.trim(),status:data.status||'draft',featured:$('#blogFeatured').checked,createdAt:existing?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()};saveBlogPosts(existing?posts.map(item=>item.id===id?post:item):[post,...posts]);renderAdminBlogs();resetBlogForm();toast(post.status==='published'?'Blog published in this browser preview.':'Draft saved in this browser.');});
-  $('#cancelBlogEdit').addEventListener('click',resetBlogForm);resetBlogForm();renderAdminBlogs();
+  function showBlogCoverPreview(src,message){
+    if(src){
+      blogCoverPreview.src=src;
+      blogCoverPreview.hidden=false;
+    }else{
+      blogCoverPreview.removeAttribute('src');
+      blogCoverPreview.hidden=true;
+    }
+    blogCoverHint.textContent=message;
+  }
+  blogCoverInput.addEventListener('change',async()=>{
+    const file=blogCoverInput.files&&blogCoverInput.files[0];
+    selectedBlogCover='';
+    if(!file){
+      showBlogCoverPreview(editingBlogImage?blogImageSource(editingBlogImage):'',
+        editingBlogImage?'Current cover photo will be kept unless you upload a replacement.':'Choose a photo from your device.');
+      return;
+    }
+    blogCoverHint.textContent='Preparing and compressing your cover photo…';
+    try{
+      selectedBlogCover=await compressBlogCover(file);
+      const size=Math.max(1,Math.round(selectedBlogCover.length*0.75/1024));
+      showBlogCoverPreview(selectedBlogCover,`Selected: ${file.name} · Optimised to about ${size} KB`);
+    }catch(error){
+      blogCoverInput.value='';
+      selectedBlogCover='';
+      showBlogCoverPreview(editingBlogImage?blogImageSource(editingBlogImage):'',error.message||'Could not prepare this image.');
+      toast(error.message||'Could not prepare this cover photo.');
+    }
+  });
+  const resetBlogForm=()=>{
+    blogForm.reset();
+    $('#blogPostId').value='';
+    $('#blogAuthor').value="Anuradha's Cakes";
+    blogDate.value=todayLocal();
+    selectedBlogCover='';
+    editingBlogImage='';
+    blogCoverInput.value='';
+    showBlogCoverPreview('','Choose a photo from your device. JPG, PNG and WebP are supported.');
+    $('#blogFormHeading').textContent='Write a new blog post';
+    $('#saveBlogButton').textContent='Publish blog ↗';
+    $('#cancelBlogEdit').hidden=true;
+  };
+  function renderAdminBlogs(){
+    const posts=readBlogPosts().sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+    $('#blogCount').textContent=posts.length+' '+(posts.length===1?'post':'posts');
+    $('#adminBlogList').innerHTML=posts.length?posts.map(post=>`<article class="admin-blog-item ${post.status==='draft'?'is-draft':''}"><img src="${blogEscape(blogImageSource(post.image))}" alt=""><div class="admin-blog-item-main"><strong>${blogEscape(post.title)}</strong><small>${blogEscape(post.category)} · ${blogEscape(post.date)} · ${post.status==='published'?'Published':'Draft'}</small></div><div class="admin-blog-actions"><button type="button" data-blog-edit="${blogEscape(post.id)}">Edit</button><button type="button" data-blog-toggle="${blogEscape(post.id)}">${post.status==='published'?'Unpublish':'Publish'}</button><button type="button" class="danger" data-blog-delete="${blogEscape(post.id)}">Delete</button></div></article>`).join(''):'<p class="admin-empty">No blog posts yet. Write your first story above.</p>';
+    $$('[data-blog-edit]').forEach(button=>button.addEventListener('click',()=>{
+      const post=readBlogPosts().find(item=>item.id===button.dataset.blogEdit);
+      if(!post)return;
+      $('#blogPostId').value=post.id;
+      $('#blogTitle').value=post.title||'';
+      $('#blogCategory').value=post.category||'Celebration Ideas';
+      $('#blogDate').value=post.date||todayLocal();
+      $('#blogAuthor').value=post.author||"Anuradha's Cakes";
+      $('#blogStatus').value=post.status||'draft';
+      $('#blogExcerpt').value=post.excerpt||'';
+      $('#blogContent').value=post.content||'';
+      $('#blogFeatured').checked=!!post.featured;
+      selectedBlogCover='';
+      editingBlogImage=post.image||'';
+      blogCoverInput.value='';
+      showBlogCoverPreview(editingBlogImage?blogImageSource(editingBlogImage):'',
+        editingBlogImage?'Current cover photo. Choose another image above to replace it.':'No cover photo uploaded yet.');
+      $('#blogFormHeading').textContent='Edit blog post';
+      $('#saveBlogButton').textContent='Save blog changes';
+      $('#cancelBlogEdit').hidden=false;
+      blogForm.scrollIntoView({behavior:'smooth',block:'center'});
+    }));
+    $$('[data-blog-toggle]').forEach(button=>button.addEventListener('click',()=>{
+      const posts=readBlogPosts(),post=posts.find(item=>item.id===button.dataset.blogToggle);
+      if(!post)return;
+      post.status=post.status==='published'?'draft':'published';
+      try{saveBlogPosts(posts);renderAdminBlogs();toast(post.status==='published'?'Blog published in this browser preview.':'Blog moved to drafts.');}
+      catch(error){toast('Browser storage is full. Remove an old photo or post and try again.');}
+    }));
+    $$('[data-blog-delete]').forEach(button=>button.addEventListener('click',()=>{
+      if(!confirm('Delete this blog post from this browser?'))return;
+      saveBlogPosts(readBlogPosts().filter(item=>item.id!==button.dataset.blogDelete));
+      renderAdminBlogs();
+      toast('Blog post deleted.');
+    }));
+  }
+  blogForm.addEventListener('submit',event=>{
+    event.preventDefault();
+    const data=Object.fromEntries(new FormData(blogForm).entries());
+    const posts=readBlogPosts(),id=data.postId||('blog-'+Date.now());
+    const existing=posts.find(post=>post.id===id);
+    const cover=selectedBlogCover||editingBlogImage||existing?.image||'';
+    if(!cover){
+      toast('Please upload a cover photo before saving this blog.');
+      blogCoverInput.focus();
+      return;
+    }
+    const post={
+      id,title:data.title.trim(),category:data.category,date:data.date,
+      author:(data.author||"Anuradha's Cakes").trim(),image:cover,
+      excerpt:data.excerpt.trim(),content:data.content.trim(),
+      status:data.status||'draft',featured:$('#blogFeatured').checked,
+      createdAt:existing?.createdAt||new Date().toISOString(),updatedAt:new Date().toISOString()
+    };
+    try{
+      saveBlogPosts(existing?posts.map(item=>item.id===id?post:item):[post,...posts]);
+      renderAdminBlogs();
+      resetBlogForm();
+      toast(post.status==='published'?'Blog saved and published in this browser preview.':'Blog draft saved in this browser.');
+    }catch(error){
+      toast('Browser storage is full. Try a smaller cover photo or remove older blog posts.');
+    }
+  });
+  $('#cancelBlogEdit').addEventListener('click',resetBlogForm);
+  resetBlogForm();
+  renderAdminBlogs();
 
   $('#resetDemo').addEventListener('click',()=>{if(!confirm('Reset local product and banner changes in this browser?'))return;localStorage.removeItem(STORE);localStorage.removeItem('anuradha-cakes-extra-products');state=read();renderProducts();renderBanners();renderPermanentBanners();bindImageFallbacks();bindImageFallbacks();toast('Local preview changes reset.');});
   function $$(s){return [...document.querySelectorAll(s)]}
