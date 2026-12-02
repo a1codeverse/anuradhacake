@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://esm.sh">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="stylesheet" href="styles.css?v=20261202-1605" />
+  <link rel="stylesheet" href="styles.css?v=20261202-2015" />
   <script type="importmap">
   {
     "imports": {
@@ -34,7 +34,7 @@
     <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
     <nav class="main-nav" id="mainNav">
       <a href="#home">Home</a><a href="#cakes">Our Cakes</a><a href="#studio">Custom Cake Studio</a><a href="#desserts">Desserts</a><a href="#story">Our Story</a><a href="#locations">Our Locations</a><a href="#contact">Contact</a>
-      <a class="nav-order" href="https://wa.me/919522413550?text=Hello%20Anuradha%27s%20Cakes!%20I%27d%20like%20to%20place%20an%20order." target="_blank" rel="noopener">Order on WhatsApp <span>↗</span></a>
+      <a class="nav-order" href="https://api.whatsapp.com/send?phone=919522413550&text=Hello%20Anuradha%27s%20Cakes!%20I%27d%20like%20to%20place%20an%20order." target="_blank" rel="noopener">Order on WhatsApp <span>↗</span></a>
     </nav>
   </header>
 
@@ -85,7 +85,7 @@
           <div class="form-row"><label>Shape<select name="shape"><option>Round</option><option>Heart</option><option>Square</option></select></label><label>Finish<select name="finish"><option>Whipped cream</option><option>Buttercream</option><option>Fondant</option><option>Chocolate ganache</option><option>Not sure yet</option></select></label></div>
           <div class="form-row"><label>Occasion<select name="occasion"><option>Birthday</option><option>Anniversary</option><option>Wedding</option><option>Baby celebration</option><option>Festival</option><option>Just because</option><option>Other</option></select></label><label>Preferred colour<input name="colour" type="text" placeholder="e.g. blush pink, ivory, chocolate"></label></div><div class="form-row"><label>Topping style<select name="topping"><option>Fresh flowers</option><option>Sprinkles</option><option>Chocolate drip</option><option>Fresh fruits</option><option>Elegant pearls</option></select></label><label>Message on cake<input name="message" type="text" maxlength="70" placeholder="What should we write on it?"></label></div>
           <label>Additional details<textarea name="notes" rows="3" placeholder="Theme, decoration ideas, size details... "></textarea></label>
-          <div class="form-row"><label>Preferred branch<select name="branch"><option>Indore</option><option>Jabalpur</option></select></label><label>Required date<input name="date" type="date"></label></div><div class="form-row"><label>Delivery time<input name="time" type="time" required></label></div>
+          <div class="form-row"><label>Preferred branch<select name="branch"><option>Indore</option><option>Jabalpur</option></select></label><label>Required date<input name="date" type="date"></label></div><div class="form-row"><label>Delivery time<input name="time" type="time" required aria-required="true"></label></div>
           <label class="upload-field">Reference photo <span>(optional)</span><input id="referenceImage" name="referenceImage" type="file" accept="image/*"><small id="fileName">Your cake preview and reference photo will be shared as image files where supported. Otherwise download and attach both in WhatsApp.</small></label>
           <div class="studio-actions"><button class="button button-dark" type="submit">Send my cake brief <span>↗</span></button><button class="button button-soft" type="button" id="previewButton">Preview my concept</button></div>
           <p class="form-footnote">Choose your preferred date and time. The bakery will confirm availability and final pricing.</p>
@@ -114,14 +114,14 @@
       <article class="location-card location-featured"><span class="location-number">02</span><p class="eyebrow">OUR BRANCH</p><h3>Jabalpur</h3><p>1880, Prem Nagar, Near Madan Mahal,<br>Shakti Nagar, Jabalpur, Madhya Pradesh.</p><a href="https://www.google.com/maps/search/?api=1&query=1880%20Prem%20Nagar%20Near%20Madan%20Mahal%20Shakti%20Nagar%20Jabalpur%20Madhya%20Pradesh" target="_blank" rel="noopener" class="text-link">Get directions <span>↗</span></a></article>
     </div></section>
 
-    <section class="contact-section section-pad" id="contact"><div class="contact-heading"><p class="eyebrow">LET'S MAKE IT OFFICIAL</p><h2>Something sweet<br>starts <em>right here.</em></h2><p>Have a date, a design or just a craving in mind? Tell us a little about it. We'll take it from there.</p></div><div class="contact-panel"><div class="contact-line"><span>01</span><div><small>FOR CAKE ORDERS & ENQUIRIES</small><h3>Let's talk cake.</h3></div></div><button class="button button-dark full-button" id="whatsappButton">Chat on WhatsApp <span>↗</span></button><p class="contact-small">WhatsApp: <a href="https://wa.me/919522413550" target="_blank" rel="noopener">+91 95224 13550</a> · Custom cake enquiries welcome.</p><div class="contact-divider"></div><div class="contact-line"><span>02</span><div><small>FOR CUSTOM CREATIONS</small><h3>Start in the Cake Studio.</h3></div></div><a class="button button-outline full-button" href="#studio">Build your cake brief <span>↗</span></a></div></section>
+    <section class="contact-section section-pad" id="contact"><div class="contact-heading"><p class="eyebrow">LET'S MAKE IT OFFICIAL</p><h2>Something sweet<br>starts <em>right here.</em></h2><p>Have a date, a design or just a craving in mind? Tell us a little about it. We'll take it from there.</p></div><div class="contact-panel"><div class="contact-line"><span>01</span><div><small>FOR CAKE ORDERS & ENQUIRIES</small><h3>Let's talk cake.</h3></div></div><button class="button button-dark full-button" id="whatsappButton">Chat on WhatsApp <span>↗</span></button><p class="contact-small">WhatsApp: <a href="https://api.whatsapp.com/send?phone=919522413550" target="_blank" rel="noopener">+91 95224 13550</a> · Custom cake enquiries welcome.</p><div class="contact-divider"></div><div class="contact-line"><span>02</span><div><small>FOR CUSTOM CREATIONS</small><h3>Start in the Cake Studio.</h3></div></div><a class="button button-outline full-button" href="#studio">Build your cake brief <span>↗</span></a></div></section>
   </main>
 
   <footer class="site-footer"><div class="footer-brand"><img class="js-bakery-image" data-file="anuradhas-cakes-logo.webp" src="/anuradhacake/anuradhas-cakes-logo.webp" alt="Anuradha's Cakes logo"><p>A celebration of flavours.</p></div><div class="footer-links"><a href="#cakes">Our Cakes</a><a href="#studio">Custom Cake Studio</a><a href="#desserts">Desserts</a><a href="#locations">Locations</a></div><div class="footer-end"><span>MADE WITH LOVE, IN EVERY LAYER.</span><span>© <span id="year"></span> ANURADHA'S CAKES</span><a href="admin.html">Owner access ↗</a></div></footer>
 
   <div class="modal-backdrop" id="previewModal" aria-hidden="true"><div class="preview-modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle"><button class="modal-close" data-close="previewModal" aria-label="Close">×</button><p class="eyebrow">YOUR CAKE CONCEPT</p><h2 id="previewTitle">A little preview of your idea</h2><div class="cake3d-root cake3d-modal-root" id="modalCakeRoot"><div class="cake3d-fallback"><img src="/anuradhacake/cake-preview-hq.svg" alt="Cake preview loading"><span>Loading interactive 3D preview…</span></div></div><p class="preview-disclaimer">Rotate the cake, change the design and see your selections update instantly.</p><button class="button button-dark" id="previewSend">Send this brief to the bakery ↗</button></div></div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="config.js?v=20261202-1605"></script><script src="app.js?v=20261202-1755"></script>
-  <script type="module" src="cake-studio-react.js?v=20261202-1745"></script>
+  <script src="config.js?v=20261202-2015"></script><script src="app.js?v=20261202-2015"></script>
+  <script type="module" src="cake-studio-react.js?v=20261202-2015"></script>
 </body>
 </html>
