@@ -313,3 +313,22 @@
 @media(prefers-reduced-motion:reduce){
   .hero-image,.preview-cake{transition:none!important}
 }
+
+
+/* Force latest visual fixes over earlier responsive/sticky declarations. */
+header.site-header{
+  position:static!important;
+  top:auto!important;
+  z-index:auto!important;
+}
+.studio-photo img.studio-photo-backdrop{
+  display:none!important;
+  visibility:hidden!important;
+  opacity:0!important;
+}
+.studio-photo{
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 38%,#fffaf5 0,rgba(255,250,245,.2) 56%),
+    linear-gradient(145deg,#f8eee6 0%,#f0dfd5 58%,#ead2c8 100%)!important;
+}
