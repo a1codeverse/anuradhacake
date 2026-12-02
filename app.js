@@ -42,11 +42,11 @@
     { name:'Almond Tea Cake', image:'dry-fruit-tea-cake.jpeg' }
   ];
   const defaultSlides = [
-    { eyebrow:'FOR THE LOVE OF FOREVER', title:'A little romance<br><em>in every layer.</em>', copy:'Thoughtful anniversary cakes, dressed for the moments worth remembering.', image:'floral-celebration-cake.jpeg', link:'#studio', cta:'Create an anniversary cake' },
-    { eyebrow:'YOUR IDEA, OUR ICING', title:'Your dream cake.<br><em>Your kind of magic.</em>', copy:'Choose your flavour, shape, colours and little details. We will help make it yours.', image:'half-chocolate-vanilla-cake.jpeg', link:'#studio', cta:'Open the Cake Studio' },
-    { eyebrow:'THE SWEET SIDE OF LIFE', title:'Cakes, treats<br><em>and happy little things.</em>', copy:'Explore handcrafted cakes, brownies, donuts and thoughtful gift hampers.', image:'chocolate-drip-cake.webp', link:'#desserts', cta:'Explore the collection' },
-    { eyebrow:'FOR THE EVERYDAY MOMENTS', title:'Make today<br><em>a little sweeter.</em>', copy:'Because you do not need a big reason to share something delicious.', image:'pink-floral-cake.webp', link:'#cakes', cta:'Find your favourite' },
-    { eyebrow:'BIRTHDAY MAGIC STARTS HERE', title:'Make a wish.<br><em>We will make the cake.</em>', copy:'Playful themes, favourite flavours and personal details for their special day.', image:'pokemon-theme-cake.jpeg', link:'#studio', cta:'Design a birthday cake' }
+    { eyebrow:'CLASSIC CELEBRATIONS', title:'A classic made<br><em>for every celebration.</em>', copy:'Elegant rosettes, soft vanilla layers and thoughtful finishing touches.', image:'vanilla-rosette-cake.jpeg', position:'center 48%', link:'#cakes', cta:'Explore celebration cakes' },
+    { eyebrow:'TWO FLAVOURS, ONE MOMENT', title:'A little choice<br><em>for every sweet tooth.</em>', copy:'Beautifully balanced flavours for the people who cannot pick just one.', image:'half-chocolate-vanilla-cake.jpeg', position:'center 48%', link:'#cakes', cta:'Find your favourite' },
+    { eyebrow:'MADE FOR CHOCOLATE LOVERS', title:'A little chocolate<br><em>goes a long way.</em>', copy:'Rich chocolate, creamy swirls and a glossy drip for the sweetest celebrations.', image:'chocolate-drip-cake.webp', position:'center 50%', link:'#cakes', cta:'Explore chocolate cakes' },
+    { eyebrow:'FLOWERS, COLOUR & JOY', title:'A little beauty<br><em>in every detail.</em>', copy:'Delicate floral touches and soft colours, made for memorable moments.', image:'pink-floral-cake.webp', position:'center 48%', link:'#studio', cta:'Create a floral cake' },
+    { eyebrow:'SWEET MOMENTS TO SHARE', title:'Make a wish.<br><em>We will make it sweeter.</em>', copy:'Fresh cream, pretty details and a cake that makes the whole table smile.', image:'white-cherry-cake.jpeg', position:'center 48%', link:'#studio', cta:'Design your cake' }
   ];
   const seasonalPresets = [
     { name:'Diwali', title:'A little sparkle for Diwali', eyebrow:'FESTIVE COLLECTION', copy:'Celebrate the festival of lights with thoughtfully made treats and gifting.', image:'celebration-hamper.jpeg' },
@@ -76,6 +76,7 @@
     const requestedFile = String(s.image).split('/').pop();
     const imageToken = ++bannerTransitionToken;
     heroPhoto.dataset.file = requestedFile;
+    heroPhoto.style.objectPosition = s.position || 'center 50%';
     heroPhoto.dataset.rawFallback = '0';
     heroPhoto.onerror = () => {
       if (heroPhoto.dataset.rawFallback !== '1') {
@@ -110,7 +111,7 @@
   function resetTimer(){
     pauseTimer();
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
-    slideTimer = setInterval(()=>{ if(document.visibilityState === 'visible') showSlide(slideIndex+1); },3600);
+    slideTimer = setInterval(()=>{ if(document.visibilityState === 'visible') showSlide(slideIndex+1); },3400);
   }
   function renderProducts(category='All'){
     const hidden = new Set(state.hidden || []);
@@ -129,62 +130,61 @@
   function formData(){ const f=$('#customCakeForm'); return Object.fromEntries(new FormData(f).entries()); }
   function buildBrief(d){ return [`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about a custom cake.`,`Flavour: ${d.flavour || 'Not selected'}`,`Weight: ${d.weight || 'Not selected'}`,`Shape: ${d.shape || 'Not selected'}`,`Finish: ${d.finish || 'Not selected'}`,`Topping: ${d.topping || 'Not selected'}`,`Occasion: ${d.occasion || 'Not selected'}`,`Colour: ${d.colour || 'Not specified'}`,`Cake message: ${d.message || 'Not specified'}`,`Details: ${d.notes || 'None'}`,`Preferred branch: ${d.branch || 'Not selected'}`,`Required date: ${d.date || 'Not selected'}`,`Reference image: ${d.referenceName || 'Not attached — I can send it in this chat'}`,`Please share availability and final pricing. (This is an enquiry, not a confirmed order.)`].join('\n'); }
   function openWhatsApp(text){ const num=(config.whatsappNumber||'').replace(/\D/g,''); if(!num){ showToast('WhatsApp number is not configured yet. Add it in config.js.'); return false; } window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`,'_blank','noopener'); return true; }
-  function previewColour(value, flavour){
+  function previewPhotoFilter(value, flavour, finish){
     const raw = String(value || '').trim().toLowerCase();
-    if (/^#[0-9a-f]{3,8}$/i.test(raw) || /^(rgb|hsl)a?\(/i.test(raw)) return raw;
-    const named = {
-      pink:'#d98ba1','blush pink':'#d98ba1',red:'#b84d52',blue:'#8eb7d7',yellow:'#e6c66c',
-      white:'#f4eee5',ivory:'#eee2cc',purple:'#a78ab7',lavender:'#b7a0cb',green:'#9ab99b',
-      'sage green':'#9ab99b',chocolate:'#6b3b30',brown:'#80523d',black:'#49302c',orange:'#e9a15d'
-    };
-    if (named[raw]) return named[raw];
-    if (raw.includes('blue')) return '#8eb7d7';
-    if (raw.includes('pink')) return '#d98ba1';
-    if (raw.includes('purple') || raw.includes('lavender')) return '#a78ab7';
-    if (raw.includes('green')) return '#9ab99b';
-    if (raw.includes('chocolate') || raw.includes('brown')) return '#6b3b30';
-    if (raw.includes('yellow') || raw.includes('gold')) return '#e6c66c';
-    if (raw.includes('white') || raw.includes('ivory')) return '#f4eee5';
-    if (String(flavour || '').toLowerCase().includes('chocolate')) return '#8a5944';
-    if (String(flavour || '').toLowerCase().includes('red velvet')) return '#b84d52';
-    return '#d99caf';
+    if (raw.includes('pink') || raw.includes('rose')) return 'sepia(.20) saturate(1.45) hue-rotate(292deg) brightness(1.02)';
+    if (raw.includes('red')) return 'sepia(.38) saturate(1.55) hue-rotate(318deg) brightness(.99)';
+    if (raw.includes('blue')) return 'sepia(.22) saturate(1.45) hue-rotate(165deg)';
+    if (raw.includes('purple') || raw.includes('lavender')) return 'sepia(.25) saturate(1.4) hue-rotate(228deg)';
+    if (raw.includes('green') || raw.includes('sage')) return 'sepia(.32) saturate(1.35) hue-rotate(55deg)';
+    if (raw.includes('yellow') || raw.includes('gold')) return 'sepia(.36) saturate(1.35) hue-rotate(4deg)';
+    if (raw.includes('chocolate') || raw.includes('brown')) return 'sepia(.7) saturate(1.2) brightness(.78)';
+    if (raw.includes('black')) return 'grayscale(.12) brightness(.78) contrast(1.06)';
+    if (raw.includes('white') || raw.includes('ivory')) return 'brightness(1.04) saturate(.78)';
+    if (String(flavour || '').toLowerCase().includes('chocolate') || finish === 'Chocolate ganache') return 'sepia(.58) saturate(1.12) brightness(.84)';
+    if (String(flavour || '').toLowerCase().includes('red velvet')) return 'sepia(.3) saturate(1.35) hue-rotate(320deg)';
+    return 'none';
   }
   function updatePreview(){
     const d = formData();
     d.referenceName = $('#referenceImage').files[0]?.name || '';
     lastCustomBrief = buildBrief(d);
-    const colour = previewColour(d.colour, d.flavour);
-    const icing = d.finish === 'Chocolate ganache' ? '#6b3b30' : d.finish === 'Fondant' ? '#f2e8d8' : d.finish === 'Buttercream' ? '#fff7ed' : '#fffaf2';
-    const sizeMap = {'0.5 kg':{width:190,height:112},'1 kg':{width:230,height:135},'1.5 kg':{width:260,height:150},'2 kg':{width:285,height:165},'3 kg or more':{width:310,height:175}};
-    const size = sizeMap[d.weight] || {width:195,height:101};
+
     const shape = d.shape || 'Round';
-    const decorationMap = {'Fresh flowers':'✿','Sprinkles':'✦','Chocolate drip':'▾','Fresh fruits':'🍓','Elegant pearls':'•'};
-    const topper = decorationMap[d.topping] || (d.occasion === 'Anniversary' ? '♡' : '✿');
+    const photoFilter = previewPhotoFilter(d.colour,d.flavour,d.finish);
+    const scaleMap = {'0.5 kg':.78,'1 kg':.88,'1.5 kg':.96,'2 kg':1.03,'3 kg or more':1.1};
+    const scale = scaleMap[d.weight] || .88;
+    const toppingMap = {
+      'Fresh flowers':'✿',
+      'Sprinkles':'✦  ·  ✧  ·  ✦',
+      'Chocolate drip':'🍫',
+      'Fresh fruits':'🍓',
+      'Elegant pearls':'●  ·  ●'
+    };
+    const topping = toppingMap[d.topping] || '✿';
     const message = d.message || 'made with love';
+
     ['#cakePreview','#liveCakeArt'].forEach(selector => {
       const target = $(selector);
       if (!target) return;
-      target.style.setProperty('--cake-colour', colour);
-      target.style.setProperty('--icing-colour', icing);
       target.dataset.shape = shape.toLowerCase();
-      const cakeShape = $('.preview-cake', target);
-      if (cakeShape) {
-        const previewScale = target.id === 'cakePreview' ? 0.78 : 1;
-        cakeShape.style.width = Math.round(size.width * previewScale) + 'px';
-        cakeShape.style.height = Math.round(size.height * previewScale) + 'px';
-        cakeShape.dataset.shape = shape.toLowerCase();
-        cakeShape.dataset.topping = String(d.topping || '').toLowerCase();
+      target.dataset.topping = String(d.topping || '').toLowerCase();
+      target.dataset.finish = String(d.finish || '').toLowerCase();
+
+      const photo = $('.cake-preview-photo',target);
+      if (photo) {
+        photo.dataset.shape = shape.toLowerCase();
+        photo.style.filter = photoFilter;
+        photo.style.transform = 'scale(' + scale + ')';
       }
-      const topperEl = $('.preview-topper', target);
-      if (topperEl) topperEl.textContent = topper;
-      const base = $('.preview-base', target);
-      if (base) {
-        base.textContent = d.weight ? d.weight + ' · ' + shape : 'Choose your cake size';
-        base.style.width = Math.min(size.width + (target.id === 'cakePreview' ? 42 : 76), target.id === 'cakePreview' ? 310 : 370) + 'px';
-      }
-      const messageEl = $('.preview-message', target);
+      const toppingEl = $('.cake-photo-topping',target);
+      if (toppingEl) toppingEl.textContent = topping;
+      const messageEl = $('.cake-photo-message',target);
       if (messageEl) messageEl.textContent = message;
+      const spec = $('.cake-preview-spec',target);
+      if (spec) spec.textContent = (d.weight || '1 kg') + ' · ' + shape;
     });
+
     const flavourLabel = $('#liveCakeFlavour');
     const finishLabel = $('#liveCakeFinish');
     const shapeLabel = $('#liveCakeShape');
