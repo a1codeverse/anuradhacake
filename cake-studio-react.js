@@ -63,6 +63,18 @@ function cakeColourFromDesign(design) {
   return "#e7a0b4";
 }
 
+
+function cakeFlavourPalette(flavour) {
+  const name = String(flavour || "").toLowerCase();
+  if (name.includes("black forest")) return { sponge: "#4b2924", icing: "#fff0e2" };
+  if (name.includes("chocolate")) return { sponge: "#5b342b", icing: "#684133" };
+  if (name.includes("red velvet")) return { sponge: "#a73746", icing: "#fff0e7" };
+  if (name.includes("butterscotch")) return { sponge: "#bf8741", icing: "#efc46d" };
+  if (name.includes("fruit")) return { sponge: "#d9b876", icing: "#fff5e7" };
+  if (name.includes("vanilla")) return { sponge: "#e8d7b9", icing: "#fff4e8" };
+  return { sponge: "#e8d7b9", icing: "#fff4e8" };
+}
+
 function makeHeartShape() {
   const shape = new THREE.Shape();
   shape.moveTo(0, -0.95);
@@ -96,13 +108,55 @@ function makeFootprintGeometry(shape, radius, thickness) {
   return new THREE.CylinderGeometry(radius, radius * 0.985, thickness, 96, 1);
 }
 
+
+const surfaceBumpMapCache = Object.create(null);
+
+function getSurfaceBumpMap(kind = "frosting") {
+  if (surfaceBumpMapCache[kind]) return surfaceBumpMapCache[kind];
+  if (typeof document === "undefined") return null;
+  try {
+    const canvas = document.createElement("canvas");
+    canvas.width = 128;
+    canvas.height = 128;
+    const context = canvas.getContext("2d");
+    if (!context) return null;
+    const image = context.createImageData(128, 128);
+    const amplitude = kind === "sponge" ? 19 : 10;
+    for (let y = 0; y < 128; y++) {
+      for (let x = 0; x < 128; x++) {
+        const index = (y * 128 + x) * 4;
+        const wave = Math.sin(x * 0.31 + Math.sin(y * 0.13) * 2) * Math.cos(y * 0.27);
+        const grain = Math.sin((x * 17 + y * 29) * 0.17) * 0.35;
+        const value = Math.max(0, Math.min(255, Math.round(128 + amplitude * (wave + grain))));
+        image.data[index] = value;
+        image.data[index + 1] = value;
+        image.data[index + 2] = value;
+        image.data[index + 3] = 255;
+      }
+    }
+    context.putImageData(image, 0, 0);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    texture.repeat.set(kind === "sponge" ? 4 : 3, 2);
+    surfaceBumpMapCache[kind] = texture;
+    return texture;
+  } catch (error) {
+    console.warn("Cake surface texture could not be created; using smooth materials.", error);
+    return null;
+  }
+}
+
 function material(color, options = {}) {
+  const bumpMap = options.texture ? getSurfaceBumpMap(options.texture) : null;
   return new THREE.MeshPhysicalMaterial({
     color,
     roughness: options.roughness ?? 0.7,
     metalness: options.metalness ?? 0,
     clearcoat: options.clearcoat ?? 0.12,
-    clearcoatRoughness: 0.55
+    clearcoatRoughness: 0.55,
+    bumpMap: bumpMap || null,
+    bumpScale: options.bumpScale ?? (options.texture === "sponge" ? 0.028 : 0.014)
   });
 }
 
@@ -307,32 +361,38 @@ function buildCake(design) {
   const topY = baseY + bodyHeight;
   const flavourName = String(design.flavour || "").toLowerCase();
   const isBlackForest = flavourName.includes("black forest");
+  const flavourPalette = cakeFlavourPalette(design.flavour);
   const colourParts = String(design.colour || "")
     .split(/\s*(?:\+|&|\/|,|\band\b)\s*/i)
     .map((part) => part.trim())
     .filter(Boolean);
   const hasCustomColour = colourParts.length > 0;
-  const primaryColourDesign = { ...design, colour: colourParts[0] || "" };
-  const secondaryColourDesign = colourParts[1] ? { ...design, colour: colourParts[1] } : null;
-  const cakeColor = cakeColourFromDesign(primaryColourDesign);
-  const secondaryColour = secondaryColourDesign ? cakeColourFromDesign(secondaryColourDesign) : null;
-  let icingColour = cakeColor;
-  if (design.finish === "Fondant") icingColour = cakeColor;
-  if (design.finish === "Chocolate ganache") icingColour = "#563024";
-  if (design.finish === "Whipped cream" && !hasCustomColour && (flavourName === "vanilla" || isBlackForest)) icingColour = "#fff4e8";
-  if (design.finish === "Buttercream" && !hasCustomColour && isBlackForest) icingColour = "#fff0e2";
-  // A second selected colour is rendered on the icing so two-tone selections
-  // remain visible in both the live preview and the exported WhatsApp image.
-  if (secondaryColour) icingColour = secondaryColour;
+  const customIcingColour = hasCustomColour
+    ? cakeColourFromDesign({ ...design, colour: colourParts[0] })
+    : null;
+  const secondaryColour = colourParts[1]
+    ? cakeColourFromDesign({ ...design, colour: colourParts[1] })
+    : null;
 
-  const bodyColour = isBlackForest && !hasCustomColour ? "#4b2924" : cakeColor;
+  // The sponge always reflects its selected flavour. The colour palette changes
+  // the outer icing independently, so choosing Chocolate then Pink icing shows both.
+  const cakeColor = flavourPalette.sponge;
+  let icingColour = flavourPalette.icing;
+  if (design.finish === "Chocolate ganache") icingColour = "#563024";
+  if (customIcingColour) icingColour = customIcingColour;
+  if (secondaryColour) icingColour = secondaryColour;
+  const bodyColour = cakeColor;
   const cakeMat = material(bodyColour, {
-    roughness: design.finish === "Fondant" ? 0.38 : 0.72,
-    clearcoat: design.finish === "Fondant" ? 0.3 : 0.12
+    roughness: design.finish === "Fondant" ? 0.48 : 0.76,
+    clearcoat: design.finish === "Fondant" ? 0.24 : 0.08,
+    texture: "sponge",
+    bumpScale: 0.022
   });
   const icingMat = material(icingColour, {
-    roughness: design.finish === "Fondant" ? 0.38 : 0.58,
-    clearcoat: design.finish === "Fondant" ? 0.3 : 0.22
+    roughness: design.finish === "Fondant" ? 0.34 : 0.52,
+    clearcoat: design.finish === "Fondant" ? 0.38 : 0.3,
+    texture: "frosting",
+    bumpScale: 0.012
   });
   const plateMat = material("#f3ece4", { roughness: 0.3, metalness: 0.08, clearcoat: 0.4 });
   const goldMat = material("#c6a169", { roughness: 0.32, metalness: 0.55 });
@@ -351,6 +411,15 @@ function buildCake(design) {
   body.castShadow = true;
   body.receiveShadow = true;
   group.add(body);
+  if (shape === "Round") {
+    const fillingMat = material("#fff0dc", { roughness: 0.62, clearcoat: 0.16 });
+    [0.34, 0.69].forEach((ratio) => {
+      const filling = new THREE.Mesh(new THREE.TorusGeometry(radius * 1.001, 0.022, 8, 96), fillingMat);
+      filling.rotation.x = Math.PI / 2;
+      filling.position.y = baseY + bodyHeight * ratio;
+      group.add(filling);
+    });
+  }
 
   const top = new THREE.Mesh(makeFootprintGeometry(shape, radius * 1.015, 0.13), icingMat);
   top.position.y = topY + 0.015;
@@ -391,7 +460,7 @@ function buildCake(design) {
   const extras=Array.isArray(design.decorations)?design.decorations:[];
   if(extras.includes("Bows")){const bowColour=accentColour==="#fff4e8"?"#d9879c":accentColour,n=design.tiers==="Two tiers"?6:5;for(let i=0;i<n;i++)addBow(group,i/n*Math.PI*2,radius*1.01,baseY+bodyHeight*.56,bowColour);}
   if(extras.includes("Cherries")&&design.topping!=="Cherry cluster")addCherryTopping(group,visualRadius,visualTopY,7);
-  if(extras.includes("Gold pearls")){getCakePerimeter(shape,visualRadius*.86,52).forEach(p=>addPearl(group,p.x,visualTopY+.12,p.z,.043,"#d1a34f"));cakeTiers.forEach(t=>getCakePerimeter(shape,t.radius*1.012,44).forEach(p=>addPearl(group,p.x,t.baseY+t.height*.54,p.z,.032,"#d1a34f")));}
+  if(extras.includes("Gold pearls")){cakePerimeter(shape,visualRadius*.86,52).forEach(p=>addPearl(group,p.x,visualTopY+.12,p.z,.043,"#d1a34f"));cakeTiers.forEach(t=>cakePerimeter(shape,t.radius*1.012,44).forEach(p=>addPearl(group,p.x,t.baseY+t.height*.54,p.z,.032,"#d1a34f")));}
   if(extras.includes("Sprinkles")&&design.topping!=="Sprinkles")addSprinkleTopping(group,visualRadius,visualTopY+.08);
   if(extras.includes("Sugar flowers")){addFlower(group,-visualRadius*.2,visualRadius*.08,visualTopY+.12,.92,"#e49cae");addFlower(group,visualRadius*.18,-visualRadius*.18,visualTopY+.12,.72,"#d98ca5");addFlower(group,visualRadius*.02,visualRadius*.26,visualTopY+.13,.62,"#f1c0c4");}
   if(extras.includes("Chocolate drip")&&design.topping!=="Chocolate drip")addChocolateDrips(group,visualRadius,visualTopY+.04,.6,"#4c241c");
@@ -447,10 +516,10 @@ function CakePreview3D({ variant = "live" }) {
       camera.lookAt(0, 0.95, 0);
 
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.9));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.15;
+      renderer.toneMappingExposure = 1.2;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       host.appendChild(renderer.domElement);
@@ -458,10 +527,6 @@ function CakePreview3D({ variant = "live" }) {
       if (variant === "live") {
         window.exportCakeDesignFile = (designOverride = null) => {
           if (designOverride && scene && camera) {
-            if (cakeRef.current) {
-              scene.remove(cakeRef.current);
-              disposeObject(cakeRef.current);
-            }
             const exportCake = buildCake(designOverride);
             exportCake.traverse((child) => {
               if (child.isMesh) {
@@ -469,8 +534,13 @@ function CakePreview3D({ variant = "live" }) {
                 child.receiveShadow = true;
               }
             });
+            const previousCake = cakeRef.current;
             scene.add(exportCake);
             cakeRef.current = exportCake;
+            if (previousCake) {
+              scene.remove(previousCake);
+              disposeObject(previousCake);
+            }
           }
           if (controls) controls.update();
           renderer.render(scene, camera);
@@ -499,7 +569,7 @@ function CakePreview3D({ variant = "live" }) {
       const keyLight = new THREE.DirectionalLight(0xfff1df, 3.1);
       keyLight.position.set(-3.5, 6, 4.5);
       keyLight.castShadow = true;
-      keyLight.shadow.mapSize.set(1024, 1024);
+      keyLight.shadow.mapSize.set(1536, 1536);
       keyLight.shadow.camera.left = -4;
       keyLight.shadow.camera.right = 4;
       keyLight.shadow.camera.top = 5;
@@ -578,19 +648,28 @@ function CakePreview3D({ variant = "live" }) {
   useEffect(() => {
     const scene = sceneRef.current;
     if (!scene) return;
-    if (cakeRef.current) {
-      scene.remove(cakeRef.current);
-      disposeObject(cakeRef.current);
+    let cake;
+    try {
+      cake = buildCake(design);
+      cake.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+        }
+      });
+    } catch (error) {
+      console.error("Could not rebuild custom cake preview:", error);
+      setSceneError("This decoration could not be previewed. Your previous cake design is still shown.");
+      return;
     }
-    const cake = buildCake(design);
-    cake.traverse((child) => {
-      if (child.isMesh) {
-        child.castShadow = true;
-        child.receiveShadow = true;
-      }
-    });
+    const previousCake = cakeRef.current;
     scene.add(cake);
     cakeRef.current = cake;
+    if (previousCake) {
+      scene.remove(previousCake);
+      disposeObject(previousCake);
+    }
+    setSceneError("");
   }, [design]);
 
   return h("div", { className: "cake3d-widget " + (variant === "modal" ? "cake3d-widget-modal" : "") },
