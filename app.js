@@ -61,6 +61,7 @@
   let state = readState();
   let slideIndex = 0;
   let slideTimer;
+  let bannerTransitionToken = 0;
   let lastCustomBrief = '';
   const today = new Date();
   const localDate = (d) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; };
@@ -72,7 +73,9 @@
     slideIndex = (i + slides.length) % slides.length;
     const s = slides[slideIndex];
     const heroPhoto = $('#heroImage');
-    heroPhoto.dataset.file = String(s.image).split('/').pop();
+    const requestedFile = String(s.image).split('/').pop();
+    const imageToken = ++bannerTransitionToken;
+    heroPhoto.dataset.file = requestedFile;
     heroPhoto.dataset.rawFallback = '0';
     heroPhoto.onerror = () => {
       if (heroPhoto.dataset.rawFallback !== '1') {
@@ -80,7 +83,19 @@
         heroPhoto.src = rawImage(heroPhoto.dataset.file);
       }
     };
-    heroPhoto.src = image(s.image);
+    heroPhoto.classList.add('is-changing');
+    const incomingPhoto = new Image();
+    incomingPhoto.onload = () => {
+      if (imageToken !== bannerTransitionToken) return;
+      heroPhoto.src = incomingPhoto.src;
+      requestAnimationFrame(() => heroPhoto.classList.remove('is-changing'));
+    };
+    incomingPhoto.onerror = () => {
+      if (imageToken !== bannerTransitionToken) return;
+      heroPhoto.src = image(requestedFile);
+      requestAnimationFrame(() => heroPhoto.classList.remove('is-changing'));
+    };
+    incomingPhoto.src = image(requestedFile);
     $('#heroEyebrow').textContent = s.eyebrow;
     $('#heroTitle').innerHTML = s.line1 ? `${escapeHtml(s.line1)}<br><em>${escapeHtml(s.line2 || '')}</em>` : (s.seasonal ? escapeHtml(s.title) : s.title);
     $('#heroCopy').textContent = s.copy;
@@ -95,7 +110,7 @@
   function resetTimer(){
     pauseTimer();
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
-    slideTimer = setInterval(()=>{ if(document.visibilityState === 'visible') showSlide(slideIndex+1); },4800);
+    slideTimer = setInterval(()=>{ if(document.visibilityState === 'visible') showSlide(slideIndex+1); },3600);
   }
   function renderProducts(category='All'){
     const hidden = new Set(state.hidden || []);
@@ -140,7 +155,7 @@
     lastCustomBrief = buildBrief(d);
     const colour = previewColour(d.colour, d.flavour);
     const icing = d.finish === 'Chocolate ganache' ? '#6b3b30' : d.finish === 'Fondant' ? '#f2e8d8' : d.finish === 'Buttercream' ? '#fff7ed' : '#fffaf2';
-    const sizeMap = {'0.5 kg':{width:165,height:86},'1 kg':{width:195,height:101},'1.5 kg':{width:215,height:111},'2 kg':{width:230,height:118},'3 kg or more':{width:245,height:125}};
+    const sizeMap = {'0.5 kg':{width:190,height:112},'1 kg':{width:230,height:135},'1.5 kg':{width:260,height:150},'2 kg':{width:285,height:165},'3 kg or more':{width:310,height:175}};
     const size = sizeMap[d.weight] || {width:195,height:101};
     const shape = d.shape || 'Round';
     const decorationMap = {'Fresh flowers':'✿','Sprinkles':'✦','Chocolate drip':'▾','Fresh fruits':'🍓','Elegant pearls':'•'};
@@ -154,15 +169,19 @@
       target.dataset.shape = shape.toLowerCase();
       const cakeShape = $('.preview-cake', target);
       if (cakeShape) {
-        cakeShape.style.width = size.width + 'px';
-        cakeShape.style.height = size.height + 'px';
+        const previewScale = target.id === 'cakePreview' ? 0.78 : 1;
+        cakeShape.style.width = Math.round(size.width * previewScale) + 'px';
+        cakeShape.style.height = Math.round(size.height * previewScale) + 'px';
         cakeShape.dataset.shape = shape.toLowerCase();
         cakeShape.dataset.topping = String(d.topping || '').toLowerCase();
       }
       const topperEl = $('.preview-topper', target);
       if (topperEl) topperEl.textContent = topper;
       const base = $('.preview-base', target);
-      if (base) base.textContent = d.weight ? d.weight + ' · ' + shape : 'Choose your cake size';
+      if (base) {
+        base.textContent = d.weight ? d.weight + ' · ' + shape : 'Choose your cake size';
+        base.style.width = Math.min(size.width + (target.id === 'cakePreview' ? 42 : 76), target.id === 'cakePreview' ? 310 : 370) + 'px';
+      }
       const messageEl = $('.preview-message', target);
       if (messageEl) messageEl.textContent = message;
     });
