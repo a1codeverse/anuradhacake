@@ -133,7 +133,8 @@
     const num=(config.whatsappNumber||'').replace(/\D/g,'');
     if(!num){showToast('WhatsApp number is not configured yet.');return false;}
     const chatUrl=`https://wa.me/${num}?text=${encodeURIComponent(text)}`;
-    const chatWindow=window.open(chatUrl,'_blank','noopener');
+    const chatWindow=window.open(chatUrl,'_blank');
+    if(chatWindow) chatWindow.opener=null;
     if(referenceFile){
       showToast(chatWindow
         ? 'WhatsApp chat opened. Please attach "'+referenceFile.name+'" in the chat before sending.'
