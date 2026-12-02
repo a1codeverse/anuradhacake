@@ -150,25 +150,19 @@
 
   function openWhatsApp(text, referenceFile=null, designData=null){
     const num='919522413550';
-    const encodedText=encodeURIComponent(text);
-    const webUrl='https://web.whatsapp.com/send?phone='+num+'&text='+encodedText;
-    const fallbackUrl='https://wa.me/'+num+'?text='+encodedText;
-    const ua=navigator.userAgent||'';
-    const isAndroid=/Android/i.test(ua);
-    const isIOS=/iPhone|iPad|iPod/i.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-    const isMobile=isAndroid||isIOS;
+    const chatUrl='https://wa.me/'+num+'?text='+encodeURIComponent(text);
 
-    // Create the customised cake photo from the current form values.
+    // Export the exact custom cake shown by the 3D designer.
     let designFile=null;
     try{
       if(designData && typeof window.exportCakeDesignFile==='function'){
         designFile=window.exportCakeDesignFile(designData);
       }
     }catch(error){
-      console.error('Cake preview image export failed:',error);
+      console.error('Cake preview PNG export failed:',error);
     }
 
-    // Canvas fallback: still make a PNG if the dedicated 3D exporter is unavailable.
+    // Fallback: capture the live Three.js canvas if the export helper is unavailable.
     if(!(designFile instanceof File) || designFile.size===0){
       try{
         const canvas=document.querySelector('#modalCakeRoot canvas') || document.querySelector('#liveCakeArt canvas');
@@ -187,67 +181,25 @@
       }
     }
 
-    // Keep BOTH requested images: (1) the customised 3D cake and
-    // (2) the customer's uploaded reference photo.
+    // Save both pictures locally. The direct WhatsApp click-to-chat link can
+    // prefill text for an unsaved number, but cannot attach local image files.
     const files=[designFile,referenceFile].filter(file=>file instanceof File && file.size>0);
-    const hasDesignImage=files.includes(designFile);
-    const hasReferenceImage=files.includes(referenceFile);
+    files.forEach((file)=>{
+      try{ downloadShareFile(file); }
+      catch(error){ console.error('Cake order image download failed:',error); }
+    });
 
-    const openDirectChat=()=>{
-      if(isAndroid){
-        window.location.href='intent://send?phone='+num+'&text='+encodedText+'#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url='+encodeURIComponent(fallbackUrl)+';end';
-      }else if(isIOS){
-        window.location.href=fallbackUrl;
-      }else{
-        window.location.href=webUrl;
-      }
-    };
-
-    const fallbackToChat=(message)=>{
-      files.forEach(downloadShareFile);
-      showToast(message || 'Both photos downloaded. Opening WhatsApp chat; attach the photos before sending.');
-      window.setTimeout(openDirectChat,files.length ? 600 : 0);
-    };
-
-    // File attachments cannot be placed into a preselected WhatsApp chat by a
-    // wa.me URL. Mobile browsers must use their native share sheet for files.
-    // Pass BOTH images and the full text in one share operation.
-    if(isMobile && files.length && typeof navigator.share==='function' && typeof navigator.canShare==='function'){
-      try{
-        if(navigator.canShare({files})){
-          const pendingShare=navigator.share({
-            title:"Anuradha's Cakes — Custom cake enquiry",
-            text,
-            files
-          });
-          showToast(
-            'Choose WhatsApp in the share panel, then choose +91 95224 13550. '+
-            (hasDesignImage && hasReferenceImage
-              ? 'Both cake photos and all order details are included.'
-              : hasDesignImage
-                ? 'The customised cake photo and order details are included.'
-                : 'The uploaded reference photo and order details are included.')
-          );
-          pendingShare.then(()=>{
-            showToast('WhatsApp received the share. Check that both photos and the text are attached, then press Send.');
-          }).catch(error=>{
-            console.error('WhatsApp file share did not complete:',error);
-            fallbackToChat(
-              'The image share did not complete. Both available photos have been downloaded; WhatsApp chat is opening so you can attach them.'
-            );
-          });
-          return true;
-        }
-      }catch(error){
-        console.error('WhatsApp file share could not start:',error);
-      }
+    if(files.length===2){
+      showToast('Direct WhatsApp chat opening. Both photos downloaded — attach the cake design and reference photo in the chat.');
+    }else if(files.length===1){
+      showToast('Direct WhatsApp chat opening. One photo downloaded — attach it in the chat.');
+    }else{
+      showToast('Direct WhatsApp chat opening with your order details. Cake preview could not be exported.');
     }
 
-    // Unsupported browsers and desktop: download both photos and open the
-    // prefilled direct chat. The user can attach both downloads there.
-    fallbackToChat(files.length
-      ? 'Both available photos downloaded. Opening direct WhatsApp chat; attach both before sending.'
-      : 'Cake preview could not be generated. Opening WhatsApp chat with your order details.');
+    // Official click-to-chat URL opens this exact number even when the customer
+    // has not saved it. Use the same universal link on Android, iPhone and desktop.
+    window.location.href=chatUrl;
     return true;
   }
   function previewPhotoFilter(value, flavour, finish){
