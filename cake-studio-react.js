@@ -23,7 +23,10 @@ function readDesignFromForm() {
 }
 
 function cakeColourFromDesign(design) {
-  const raw = String(design.colour || "").trim().toLowerCase();
+  const rawInput = String(design.colour || "").trim().toLowerCase();
+  // For compound colours such as "Black + white", use the first colour as
+  // the cake body colour. The second colour is applied to the icing below.
+  const raw = rawInput.split(/\\s*(?:\\+|&|\\/|,|\\band\\b)\\s*/i).filter(Boolean)[0] || rawInput;
   const named = {
     pink: "#e7a0b4", "blush pink": "#e7a0b4", rose: "#d9879c",
     red: "#b8434d", blue: "#8fb8d7", yellow: "#e8c86f",
@@ -278,13 +281,23 @@ function buildCake(design) {
   const topY = baseY + bodyHeight;
   const flavourName = String(design.flavour || "").toLowerCase();
   const isBlackForest = flavourName.includes("black forest");
-  const cakeColor = cakeColourFromDesign(design);
-  const hasCustomColour = Boolean(String(design.colour || "").trim());
+  const colourParts = String(design.colour || "")
+    .split(/\\s*(?:\\+|&|\\/|,|\\band\\b)\\s*/i)
+    .map((part) => part.trim())
+    .filter(Boolean);
+  const hasCustomColour = colourParts.length > 0;
+  const primaryColourDesign = { ...design, colour: colourParts[0] || "" };
+  const secondaryColourDesign = colourParts[1] ? { ...design, colour: colourParts[1] } : null;
+  const cakeColor = cakeColourFromDesign(primaryColourDesign);
+  const secondaryColour = secondaryColourDesign ? cakeColourFromDesign(secondaryColourDesign) : null;
   let icingColour = cakeColor;
   if (design.finish === "Fondant") icingColour = cakeColor;
   if (design.finish === "Chocolate ganache") icingColour = "#563024";
   if (design.finish === "Whipped cream" && !hasCustomColour && (flavourName === "vanilla" || isBlackForest)) icingColour = "#fff4e8";
   if (design.finish === "Buttercream" && !hasCustomColour && isBlackForest) icingColour = "#fff0e2";
+  // A second selected colour is rendered on the icing so two-tone selections
+  // remain visible in both the live preview and the exported WhatsApp image.
+  if (secondaryColour) icingColour = secondaryColour;
 
   const bodyColour = isBlackForest && !hasCustomColour ? "#4b2924" : cakeColor;
   const cakeMat = material(bodyColour, {
