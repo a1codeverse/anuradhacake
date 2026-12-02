@@ -26,7 +26,7 @@ function cakeColourFromDesign(design) {
   const rawInput = String(design.colour || "").trim().toLowerCase();
   // For compound colours such as "Black + white", use the first colour as
   // the cake body colour. The second colour is applied to the icing below.
-  const raw = rawInput.split(/\\s*(?:\\+|&|\\/|,|\\band\\b)\\s*/i).filter(Boolean)[0] || rawInput;
+  const raw = rawInput.split(/\s*(?:\+|&|\/|,|\band\b)\s*/i)[0] || rawInput;
   const named = {
     pink: "#e7a0b4", "blush pink": "#e7a0b4", rose: "#d9879c",
     red: "#b8434d", blue: "#8fb8d7", yellow: "#e8c86f",
