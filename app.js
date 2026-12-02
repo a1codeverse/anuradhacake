@@ -146,53 +146,34 @@
     return 'none';
   }
   function updatePreview(){
-    const d = formData();
-    d.referenceName = $('#referenceImage').files[0]?.name || '';
-    lastCustomBrief = buildBrief(d);
+    const d=formData();
+    d.referenceName=$('#referenceImage').files[0]?.name || '';
+    lastCustomBrief=buildBrief(d);
 
-    const shape = d.shape || 'Round';
-    const photoFilter = previewPhotoFilter(d.colour,d.flavour,d.finish);
-    const scaleMap = {'0.5 kg':.78,'1 kg':.88,'1.5 kg':.96,'2 kg':1.03,'3 kg or more':1.1};
-    const scale = scaleMap[d.weight] || .88;
-    const toppingMap = {
-      'Fresh flowers':'✿',
-      'Sprinkles':'✦  ·  ✧  ·  ✦',
-      'Chocolate drip':'🍫',
-      'Fresh fruits':'🍓',
-      'Elegant pearls':'●  ·  ●'
-    };
-    const topping = toppingMap[d.topping] || '✿';
-    const message = d.message || 'made with love';
-
-    ['#cakePreview','#liveCakeArt'].forEach(selector => {
-      const target = $(selector);
-      if (!target) return;
-      target.dataset.shape = shape.toLowerCase();
-      target.dataset.topping = String(d.topping || '').toLowerCase();
-      target.dataset.finish = String(d.finish || '').toLowerCase();
-
-      const photo = $('.cake-preview-photo',target);
-      if (photo) {
-        photo.dataset.shape = shape.toLowerCase();
-        photo.style.filter = photoFilter;
-        photo.style.transform = 'scale(' + scale + ')';
+    // React + Three.js listen for this event and rebuild the interactive 3D cake.
+    window.dispatchEvent(new CustomEvent('cake-design:update', {
+      detail: {
+        flavour:d.flavour || 'Vanilla',
+        weight:d.weight || '1 kg',
+        shape:d.shape || 'Round',
+        finish:d.finish || 'Whipped cream',
+        occasion:d.occasion || 'Birthday',
+        colour:d.colour || '',
+        topping:d.topping || 'Fresh flowers',
+        message:d.message || ''
       }
-      const toppingEl = $('.cake-photo-topping',target);
-      if (toppingEl) toppingEl.textContent = topping;
-      const messageEl = $('.cake-photo-message',target);
-      if (messageEl) messageEl.textContent = message;
-      const spec = $('.cake-preview-spec',target);
-      if (spec) spec.textContent = (d.weight || '1 kg') + ' · ' + shape;
-    });
+    }));
 
-    const flavourLabel = $('#liveCakeFlavour');
-    const finishLabel = $('#liveCakeFinish');
-    const shapeLabel = $('#liveCakeShape');
-    const toppingLabel = $('#liveCakeTopping');
-    if (flavourLabel) flavourLabel.textContent = d.flavour || 'Choose flavour';
-    if (finishLabel) finishLabel.textContent = d.finish || 'Choose finish';
-    if (shapeLabel) shapeLabel.textContent = shape;
-    if (toppingLabel) toppingLabel.textContent = d.topping || 'Choose topping';
+    const labels={
+      '#liveCakeFlavour':d.flavour || 'Choose flavour',
+      '#liveCakeFinish':d.finish || 'Choose finish',
+      '#liveCakeShape':d.shape || 'Round',
+      '#liveCakeTopping':d.topping || 'Choose topping'
+    };
+    Object.entries(labels).forEach(([selector,value])=>{
+      const node=$(selector);
+      if(node) node.textContent=value;
+    });
   }
   // Navigation
   $('#menuToggle').addEventListener('click',()=>{const on=$('#mainNav').classList.toggle('open');$('#menuToggle').setAttribute('aria-expanded',String(on));});
