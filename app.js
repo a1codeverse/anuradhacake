@@ -7,7 +7,7 @@
   const image = (name) => `${IMAGE_BASE}${String(name).split('/').pop()}`;
   const rawImage = (name) => `https://raw.githubusercontent.com/a1codeverse/anuradhacake/main/${String(name).split('/').pop()}`;
   function attachImageFallbacks(root = document) {
-    $('.js-bakery-image', root).forEach(img => {
+    $$('.js-bakery-image', root).forEach(img => {
       if (img.dataset.fallbackBound) return;
       img.dataset.fallbackBound = '1';
       img.addEventListener('error', () => {
@@ -103,7 +103,7 @@
       return `<article class="product-card"><button class="product-image" data-product="${p.id}" aria-label="Enquire about ${edit.name || p.name}"><img class="js-bakery-image" data-file="${String(edit.image || p.image).split('/').pop()}" src="${image(edit.image || p.image)}" alt="${edit.name || p.name}" loading="lazy"><span class="product-tag">${edit.tag || p.tag}</span><span class="product-arrow">↗</span></button><div class="product-meta"><div><p>${edit.category || p.category}</p><h3>${edit.name || p.name}</h3><span>${edit.description || p.description}</span></div><button class="mini-enquire" data-product="${p.id}">Enquire ↗</button></div></article>`;
     }).join('') || '<p class="empty-products">A new collection is on its way. Please check back soon.</p>';
     attachImageFallbacks($('#productGrid'));
-    $('[data-product]').forEach(el=>el.addEventListener('click',()=>{ const p=[...products, ...JSON.parse(localStorage.getItem('anuradha-cakes-extra-products') || '[]')].find(x=>x.id===el.dataset.product); if(!p)return; $('#customCakeForm').elements.message.value = (state.productEdits?.[p.id]?.name || p.name); $('#studio').scrollIntoView({behavior:'smooth'}); }));
+    $$('[data-product]').forEach(el=>el.addEventListener('click',()=>{ const p=[...products, ...JSON.parse(localStorage.getItem('anuradha-cakes-extra-products') || '[]')].find(x=>x.id===el.dataset.product); if(!p)return; $('#customCakeForm').elements.message.value = (state.productEdits?.[p.id]?.name || p.name); $('#studio').scrollIntoView({behavior:'smooth'}); }));
   }
   function showToast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3400); }
   function formData(){ const f=$('#customCakeForm'); return Object.fromEntries(new FormData(f).entries()); }
