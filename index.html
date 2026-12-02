@@ -12,7 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="preconnect" href="https://esm.sh">
   <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="stylesheet" href="styles.css?v=20261202-2235" />
+  <link rel="stylesheet" href="styles.css?v=20261202-2350" />
   <script type="importmap">
   {
     "imports": {
@@ -31,9 +31,18 @@
     <a class="brand" href="#top" aria-label="Anuradha's Cakes home">
       <img class="js-bakery-image" data-file="anuradhas-cakes-logo.webp" src="/anuradhacake/anuradhas-cakes-logo.webp" alt="Anuradha's Cakes logo" />
     </a>
-    <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false"><span></span><span></span></button>
+    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-controls="mainNav" aria-expanded="false"><span></span><span></span><span></span></button>
     <nav class="main-nav" id="mainNav">
-      <a href="#home">Home</a><a href="#cakes">Our Cakes</a><a href="#studio">Custom Cake Studio</a><a href="#desserts">Desserts</a><a href="#story">Our Story</a><a href="#locations">Our Locations</a><a href="#contact">Contact</a><a href="#general-enquiry">Bulk / Enquiry</a>
+      <a href="#home">Home</a>
+      <a class="mobile-nav-only" href="#welcome">Welcome</a>
+      <a href="#cakes">Our Cakes</a>
+      <a href="#studio">Custom Cake Studio</a>
+      <a href="#desserts">Desserts</a>
+      <a class="mobile-nav-only" href="#occasions">Occasions</a>
+      <a href="#story">Our Story</a>
+      <a href="#locations">Our Locations</a>
+      <a href="#contact">Contact</a>
+      <a href="#general-enquiry-form-card">General Enquiry Form</a>
       <a class="nav-order" href="https://wa.me/919522413550?text=Hello%20Anuradha%27s%20Cakes!%20I%27d%20like%20to%20place%20an%20order." target="_blank" rel="noopener">Order on WhatsApp <span>↗</span></a>
     </nav>
   </header>
@@ -52,7 +61,7 @@
       <div class="hero-note">ANURADHA'S CAKES <span>·</span> A CELEBRATION OF FLAVOURS</div>
     </section>
 
-    <section class="intro-section section-pad">
+    <section class="intro-section section-pad" id="welcome">
       <div class="intro-content">
         <div class="intro-kicker">A SWEET HELLO FROM OUR KITCHEN</div>
         <div class="intro-copy">
@@ -60,6 +69,7 @@
           <p>From intimate moments to once-in-a-lifetime celebrations, we make cakes that feel personal, look beautiful and bring everyone a little closer.</p>
           <a href="#story" class="text-link">Get to know us <span>→</span></a>
         </div>
+        <div class="intro-sweet-doodles" aria-hidden="true"><span>🧁</span><span>🍪</span><span>🍰</span><span>🍓</span><span>🍩</span></div>
       </div>
       <div class="intro-visual" aria-hidden="true">
         <div class="intro-visual-halo"></div>
@@ -105,7 +115,7 @@
       </div>
     </section>
 
-    <section class="occasion-strip"><div class="occasion-mark">✳</div><div><p class="eyebrow">THE OCCASION COLLECTION</p><h2>For the days you'll <em>always remember.</em></h2><p>Birthdays · Anniversaries · Weddings · Festivals · Just because</p></div><a class="button button-light" href="#studio">Plan something sweet <span>↗</span></a></section>
+    <section class="occasion-strip" id="occasions"><div class="occasion-mark">✳</div><div><p class="eyebrow">THE OCCASION COLLECTION</p><h2>For the days you'll <em>always remember.</em></h2><p>Birthdays · Anniversaries · Weddings · Festivals · Just because</p></div><a class="button button-light" href="#studio">Plan something sweet <span>↗</span></a></section>
 
     <section class="story-section section-pad" id="story"><div class="story-image"><img class="js-bakery-image" data-file="vanilla-rosette-cake.jpeg" src="/anuradhacake/vanilla-rosette-cake.jpeg" alt="Hand-decorated vanilla cake with piped rosettes" loading="lazy"><span class="image-side-note">MADE BY HAND. MADE WITH HEART.</span></div><div class="story-copy"><p class="eyebrow">A LITTLE ABOUT US</p><h2>Good things take time.<br><em>Great cakes take love.</em></h2><p>Anuradha's Cakes is all about the joy of making celebrations sweeter. Each creation is prepared with care, finished with thoughtful details and made to be part of your special memories.</p><p>Whether you arrive with a full sketch or just a tiny idea, we're here to help you find the cake that feels just right.</p><a href="#contact" class="text-link">Let's create something together <span>→</span></a></div></section>
 
@@ -127,7 +137,7 @@
           <div><span>03</span><p><strong>Direct WhatsApp response</strong><small>Your filled details open in the bakery's WhatsApp chat.</small></p></div>
         </div>
       </div>
-      <div class="general-enquiry-card">
+      <div class="general-enquiry-card" id="general-enquiry-form-card">
         <div class="general-enquiry-card-head">
           <div><p class="eyebrow">GENERAL ENQUIRY / BULK ORDER</p><h3>Tell us what you need.</h3></div>
           <span class="enquiry-card-mark">✳</span>
@@ -165,7 +175,7 @@
 
   <div class="modal-backdrop" id="previewModal" aria-hidden="true"><div class="preview-modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle"><button class="modal-close" data-close="previewModal" aria-label="Close">×</button><p class="eyebrow">YOUR CAKE CONCEPT</p><h2 id="previewTitle">A little preview of your idea</h2><div class="cake3d-root cake3d-modal-root" id="modalCakeRoot"><div class="cake3d-fallback"><img src="/anuradhacake/cake-preview-hq.svg" alt="Cake preview loading"><span>Loading interactive 3D preview…</span></div></div><p class="preview-disclaimer">Rotate the cake, change the design and see your selections update instantly.</p><button class="button button-dark" id="previewSend">Send this brief to the bakery ↗</button></div></div>
   <div class="toast" id="toast" role="status"></div>
-  <script src="config.js?v=20261202-2205"></script><script src="app.js?v=20261202-2235"></script>
+  <script src="config.js?v=20261202-2205"></script><script src="app.js?v=20261202-2350"></script>
   <script type="module" src="cake-studio-react.js?v=20261202-2205"></script>
 </body>
 </html>
