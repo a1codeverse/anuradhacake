@@ -1060,3 +1060,6 @@ header.site-header{
 .cake-extra-grid span{font-size:10px;letter-spacing:0;text-transform:none}
 .custom-form select[name="topping"],.custom-form select[name="topBorder"],.custom-form select[name="sideBorder"],.custom-form select[name="sideFinish"],.custom-form select[name="tiers"]{min-height:43px}
 @media(max-width:600px){.cake-option-panel{padding:12px 9px}.cake-colour-swatches{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 5px}.cake-colour-swatch{padding:7px 2px 6px}.cake-colour-swatch i{width:27px;height:27px}.cake-colour-swatch span{font-size:7px}.cake-extra-grid{gap:6px}.cake-extra-grid label{padding:9px 7px;font-size:9px!important}.cake-extra-grid span{font-size:9px}}
+
+.cake-colour-auto i{background:linear-gradient(135deg,#fff4e8 0%,#bf8741 34%,#a73746 68%,#5b342b 100%)!important}
+.cake-colour-auto:has(input:checked) span{color:var(--wine);font-weight:800}
