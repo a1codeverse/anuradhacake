@@ -980,3 +980,64 @@ header.site-header{
     color:var(--wine);
   }
 }
+
+
+/* Highly visible cake category filters */
+.category-tabs{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  border-bottom:0;
+  margin:0 0 30px;
+  padding:5px 1px 10px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  scrollbar-width:thin;
+  scrollbar-color:#d9b8ae transparent;
+  -webkit-overflow-scrolling:touch;
+}
+.category-tabs button{
+  flex:0 0 auto;
+  min-height:48px;
+  padding:12px 19px;
+  border:1px solid #e8d5cb;
+  border-bottom:2px solid #dfc4b9;
+  border-radius:7px;
+  background:#f7e9e2;
+  color:#775d55;
+  font-size:13px;
+  font-weight:600;
+  letter-spacing:.035em;
+  line-height:1.2;
+  white-space:nowrap;
+  transition:background .2s,color .2s,border-color .2s,transform .2s;
+}
+.category-tabs button:hover{
+  background:#f0dcd2;
+  border-color:#cfaaa0;
+  color:#7c1a2b;
+}
+.category-tabs button.active{
+  background:#8b111d;
+  border-color:#8b111d;
+  border-bottom:2px solid #68101a;
+  color:#fff8f2;
+  font-weight:700;
+  box-shadow:0 6px 15px rgba(139,17,29,.16);
+}
+@media(max-width:600px){
+  .category-tabs{
+    gap:10px;
+    margin-right:-6%;
+    padding:4px 6% 9px 0;
+    scroll-snap-type:x proximity;
+  }
+  .category-tabs button{
+    scroll-snap-align:start;
+    min-height:50px;
+    padding:13px 16px;
+    border-radius:8px;
+    font-size:13px;
+    letter-spacing:.025em;
+  }
+}
