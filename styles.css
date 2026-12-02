@@ -1041,3 +1041,22 @@ header.site-header{
     letter-spacing:.025em;
   }
 }
+
+/* Detailed cake decorator controls */
+.cake-option-panel{min-width:0;margin:2px 0;padding:14px;border:1px solid #e4d1c7;background:rgba(255,251,247,.78)}
+.cake-option-panel legend{padding:0 8px;color:var(--wine);font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.cake-option-panel>p{margin:0 0 12px;color:#927b72;font-size:10px;line-height:1.55}
+.cake-colour-swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px 7px}
+.cake-colour-swatch{position:relative;display:flex!important;min-width:0;flex-direction:column!important;align-items:center;justify-content:flex-start;gap:5px!important;padding:7px 3px 6px;border:1px solid transparent;border-radius:7px;background:#fffaf6;color:#735b52!important;cursor:pointer;text-align:center}
+.cake-colour-swatch input{position:absolute;width:1px!important;height:1px;opacity:0;pointer-events:none}
+.cake-colour-swatch i{display:block;width:30px;height:30px;border:2px solid rgba(65,39,33,.16);border-radius:50%;background:var(--swatch);box-shadow:inset 0 1px 2px rgba(255,255,255,.45),0 2px 4px rgba(55,33,28,.10)}
+.cake-colour-swatch span{display:block;width:100%;color:#806d64;font-size:8px;line-height:1.2;font-weight:600;letter-spacing:0;text-transform:none;overflow-wrap:anywhere}
+.cake-colour-swatch:has(input:checked){border-color:#a42a3b;background:#f8e8e3;box-shadow:0 0 0 1px rgba(164,42,59,.12)}
+.cake-colour-swatch:has(input:checked) i{outline:2px solid #8b111d;outline-offset:2px}
+.cake-colour-swatch:has(input:focus-visible){outline:2px solid #8b111d;outline-offset:2px}
+.cake-extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cake-extra-grid label{display:flex!important;flex-direction:row!important;align-items:center;gap:8px!important;min-width:0;padding:10px 9px;border:1px solid #ead8cf;border-radius:5px;background:#fffdf9;color:#6f554d!important;font-size:10px!important;line-height:1.25;letter-spacing:0!important;text-transform:none!important;cursor:pointer}
+.cake-extra-grid input{flex:none;width:16px!important;height:16px;margin:0;padding:0;accent-color:#8b111d}
+.cake-extra-grid span{font-size:10px;letter-spacing:0;text-transform:none}
+.custom-form select[name="topping"],.custom-form select[name="topBorder"],.custom-form select[name="sideBorder"],.custom-form select[name="sideFinish"],.custom-form select[name="tiers"]{min-height:43px}
+@media(max-width:600px){.cake-option-panel{padding:12px 9px}.cake-colour-swatches{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 5px}.cake-colour-swatch{padding:7px 2px 6px}.cake-colour-swatch i{width:27px;height:27px}.cake-colour-swatch span{font-size:7px}.cake-extra-grid{gap:6px}.cake-extra-grid label{padding:9px 7px;font-size:9px!important}.cake-extra-grid span{font-size:9px}}
