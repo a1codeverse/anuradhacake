@@ -128,7 +128,14 @@
   }
   function showToast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3400); }
   function formData(){ const f=$('#customCakeForm'); return Object.fromEntries(new FormData(f).entries()); }
-  function buildBrief(d){ return [`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about a custom cake.`,`Flavour: ${d.flavour || 'Not selected'}`,`Weight: ${d.weight || 'Not selected'}`,`Shape: ${d.shape || 'Not selected'}`,`Finish: ${d.finish || 'Not selected'}`,`Topping: ${d.topping || 'Not selected'}`,`Occasion: ${d.occasion || 'Not selected'}`,`Colour: ${d.colour || 'Not specified'}`,`Cake message: ${d.message || 'Not specified'}`,`Details: ${d.notes || 'None'}`,`Preferred branch: ${d.branch || 'Not selected'}`,`Required date: ${d.date || 'Not selected'}`,`Reference image to attach in WhatsApp: ${d.referenceName || 'Not provided'}`,`Please share availability and final pricing. (This is an enquiry, not a confirmed order.)`].join('\n'); }
+  function formatPreferredTime(value){
+    if(!value) return 'Flexible / To be discussed';
+    const [hourText,minute='00']=String(value).split(':');
+    const hour=Number(hourText);
+    if(!Number.isFinite(hour)) return value;
+    return `${hour%12 || 12}:${minute} ${hour>=12?'PM':'AM'}`;
+  }
+  function buildBrief(d){ return [`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about a custom cake.`,`Flavour: ${d.flavour || 'Not selected'}`,`Weight: ${d.weight || 'Not selected'}`,`Shape: ${d.shape || 'Not selected'}`,`Finish: ${d.finish || 'Not selected'}`,`Topping: ${d.topping || 'Not selected'}`,`Occasion: ${d.occasion || 'Not selected'}`,`Colour: ${d.colour || 'Not specified'}`,`Cake message: ${d.message || 'Not specified'}`,`Details: ${d.notes || 'None'}`,`Preferred branch: ${d.branch || 'Not selected'}`,`Required date: ${d.date || 'Not selected'}`,`Preferred time: ${d.time ? formatPreferredTime(d.time) : 'Flexible / To be discussed'}`,`Reference image to attach in WhatsApp: ${d.referenceName || 'Not provided'}`,`Please share availability and final pricing. (This is an enquiry, not a confirmed order.)`].join('\n'); }
   function downloadShareFile(file){
     const url=URL.createObjectURL(file);
     const link=document.createElement('a');
@@ -141,7 +148,7 @@
     window.setTimeout(()=>URL.revokeObjectURL(url),15000);
   }
 
-  function openWhatsApp(text, referenceFile=null){
+  function openWhatsApp(text, referenceFile=null, designData=null){
     const num=(config.whatsappNumber||'').replace(/\D/g,'');
     if(!num){showToast('WhatsApp number is not configured yet.');return false;}
     const chatUrl=`https://wa.me/${num}?text=${encodeURIComponent(text)}`;
@@ -150,7 +157,7 @@
     let designFile=null;
     try{
       if(typeof window.exportCakeDesignFile==='function'){
-        designFile=window.exportCakeDesignFile();
+        designFile=window.exportCakeDesignFile(designData);
       }
     }catch(error){
       console.error('Cake preview image export failed:',error);
@@ -269,12 +276,12 @@
     const referenceFile=$('#referenceImage').files[0] || null;
     d.referenceName=referenceFile?.name || '';
     const brief=buildBrief(d);
-    openWhatsApp(brief,referenceFile);
+    openWhatsApp(brief,referenceFile,d);
   });
   $('#previewButton').addEventListener('click',()=>{updatePreview();$('#previewModal').classList.add('open');$('#previewModal').setAttribute('aria-hidden','false');});
   $('#previewSend').addEventListener('click',()=>{
     if(!lastCustomBrief){lastCustomBrief=buildBrief(formData());}
-    openWhatsApp(lastCustomBrief,$('#referenceImage').files[0] || null);
+    openWhatsApp(lastCustomBrief,$('#referenceImage').files[0] || null,formData());
   });
   $('#previewModal').addEventListener('click',e=>{if(e.target.id==='previewModal'||e.target.dataset.close){$('#previewModal').classList.remove('open');$('#previewModal').setAttribute('aria-hidden','true');}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#previewModal').classList.remove('open');$('#previewModal').setAttribute('aria-hidden','true');}});
