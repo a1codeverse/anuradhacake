@@ -149,46 +149,39 @@
   }
 
   function openWhatsApp(text, referenceFile=null, designData=null){
-    const num=String(config.whatsappNumber||'').replace(/\\D/g,'');
-    if(!/^\\d{10,15}$/.test(num)){
+    const num=String(config.whatsappNumber||'').trim();
+    const validNumber=num.length>=10 && num.length<=15 && [...num].every(ch=>ch>='0' && ch<='9');
+    if(!validNumber){
       showToast('WhatsApp number is missing or invalid. Please check the bakery contact number.');
       return false;
     }
 
-    // Open the WhatsApp chat immediately during the click event, before image export
-    // or any other work that could cause the browser to block the new tab.
-    const chatUrl=`https://api.whatsapp.com/send?phone=${num}&text=${encodeURIComponent(text)}`;
+    // Open the exact phone number's WhatsApp Web chat directly from the click event.
+    // Do this before exporting images so browser popup protection does not block it.
+    const chatUrl=`https://web.whatsapp.com/send?phone=${num}&text=${encodeURIComponent(text)}`;
     let chatWindow=null;
-    try{
-      chatWindow=window.open(chatUrl,'_blank');
-    }catch(error){
-      console.warn('WhatsApp tab could not be opened:',error);
-    }
+    try{ chatWindow=window.open(chatUrl,'_blank'); }
+    catch(error){ console.warn('WhatsApp chat tab could not be opened:',error); }
     if(!chatWindow){
-      // If pop-ups are blocked, continue in the current tab instead of silently failing.
-      window.location.assign(chatUrl);
+      // Popup-blocked fallback: navigate this tab to the same direct chat.
+      window.location.href=chatUrl;
       return false;
     }
-    try{chatWindow.opener=null;}catch(error){/* Browser may already isolate the new tab. */}
+    try{ chatWindow.opener=null; }catch(error){ /* Browser may isolate the new tab. */ }
 
-    // Export the 3D cake preview and retain the uploaded reference photo as downloads.
-    // Browsers do not let a normal website attach files directly to a WhatsApp chat.
+    // Attachments cannot be inserted into a WhatsApp chat automatically by a website.
+    // Download the images so they can be attached after the chat opens.
     let designFile=null;
     try{
       if(typeof window.exportCakeDesignFile==='function'){
         designFile=window.exportCakeDesignFile(designData);
       }
-    }catch(error){
-      console.error('Cake preview image export failed:',error);
-    }
+    }catch(error){ console.error('Cake preview image export failed:',error); }
     const files=[designFile,referenceFile].filter(file=>file instanceof File);
     files.forEach(downloadShareFile);
-
-    if(files.length){
-      showToast('WhatsApp chat opened. Cake preview'+(referenceFile?' and reference photo':'')+' downloaded — attach the image file(s) in the chat.');
-    }else{
-      showToast('WhatsApp chat opened with your enquiry details.');
-    }
+    showToast(files.length
+      ? 'WhatsApp chat opened for +'+num+'. Cake preview'+(referenceFile?' and reference photo':'')+' downloaded — attach the image file(s) in the chat.'
+      : 'WhatsApp chat opened for +'+num+'.');
     return true;
   }
   function previewPhotoFilter(value, flavour, finish){
