@@ -60,7 +60,7 @@ function makeHeartShape() {
 
 function makeFootprintGeometry(shape, radius, thickness) {
   if (shape === "Square") {
-    return new RoundedBoxGeometry(radius * 2, thickness, radius * 2, 7, 0.10);
+    return new RoundedBoxGeometry(radius * 2, thickness, radius * 2, 7, Math.min(0.10, thickness * 0.42));
   }
   if (shape === "Heart") {
     const geometry = new THREE.ExtrudeGeometry(makeHeartShape(), {
@@ -68,8 +68,8 @@ function makeFootprintGeometry(shape, radius, thickness) {
       bevelEnabled: true,
       bevelSegments: 5,
       steps: 1,
-      bevelSize: 0.055,
-      bevelThickness: 0.055,
+      bevelSize: Math.min(0.055, thickness * 0.32),
+      bevelThickness: Math.min(0.055, thickness * 0.32),
       curveSegments: 28
     });
     geometry.center();
