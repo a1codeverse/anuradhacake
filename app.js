@@ -129,42 +129,72 @@
   function showToast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3400); }
   function formData(){ const f=$('#customCakeForm'); return Object.fromEntries(new FormData(f).entries()); }
   function buildBrief(d){ return [`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about a custom cake.`,`Flavour: ${d.flavour || 'Not selected'}`,`Weight: ${d.weight || 'Not selected'}`,`Shape: ${d.shape || 'Not selected'}`,`Finish: ${d.finish || 'Not selected'}`,`Topping: ${d.topping || 'Not selected'}`,`Occasion: ${d.occasion || 'Not selected'}`,`Colour: ${d.colour || 'Not specified'}`,`Cake message: ${d.message || 'Not specified'}`,`Details: ${d.notes || 'None'}`,`Preferred branch: ${d.branch || 'Not selected'}`,`Required date: ${d.date || 'Not selected'}`,`Reference image to attach in WhatsApp: ${d.referenceName || 'Not provided'}`,`Please share availability and final pricing. (This is an enquiry, not a confirmed order.)`].join('\n'); }
+  function downloadShareFile(file){
+    const url=URL.createObjectURL(file);
+    const link=document.createElement('a');
+    link.href=url;
+    link.download=file.name || 'cake-enquiry-image.png';
+    link.style.display='none';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(()=>URL.revokeObjectURL(url),15000);
+  }
+
   function openWhatsApp(text, referenceFile=null){
     const num=(config.whatsappNumber||'').replace(/\D/g,'');
     if(!num){showToast('WhatsApp number is not configured yet.');return false;}
     const chatUrl=`https://wa.me/${num}?text=${encodeURIComponent(text)}`;
 
-    // When the browser supports file sharing, pass the actual selected File
-    // to the native share sheet. The customer chooses WhatsApp there.
-    if(referenceFile && typeof navigator.share==='function' && typeof navigator.canShare==='function'){
+    // Export the actual canvas currently displayed by the live 3D cake designer.
+    let designFile=null;
+    try{
+      if(typeof window.exportCakeDesignFile==='function'){
+        designFile=window.exportCakeDesignFile();
+      }
+    }catch(error){
+      console.error('Cake preview image export failed:',error);
+    }
+
+    // Include both files: the 3D design PNG and the original uploaded reference photo.
+    const files=[designFile,referenceFile].filter(file=>file instanceof File);
+    if(files.length && typeof navigator.share==='function' && typeof navigator.canShare==='function'){
       const shareData={
         title:"Anuradha's Cakes — Custom cake enquiry",
         text,
-        files:[referenceFile]
+        files
       };
       try{
-        if(navigator.canShare(shareData)){
+        if(navigator.canShare({files})){
           const shareResult=navigator.share(shareData);
-          showToast('Select WhatsApp in the share panel to send the photo and cake details together.');
-          shareResult.catch(error=>{
-            if(error && error.name!=='AbortError'){
-              showToast('Photo share was not completed. Open WhatsApp and attach the selected photo manually.');
+          showToast(files.length===2
+            ? 'Share panel opened with the cake design and your reference photo. Choose WhatsApp.'
+            : 'Share panel opened with your cake design. Choose WhatsApp.');
+          shareResult.then(()=>{
+            showToast('Share completed. Check the WhatsApp chat for both image attachments.');
+          }).catch(error=>{
+            if(error && error.name==='AbortError'){
+              showToast('Sharing cancelled. Your images have not been sent.');
+            }else{
+              files.forEach(downloadShareFile);
+              showToast('File sharing failed. Both images were downloaded; attach them in WhatsApp.');
             }
           });
           return true;
         }
       }catch(error){
-        // Continue to the text-only WhatsApp fallback below.
+        console.warn('Native file sharing is unavailable:',error);
       }
     }
 
-    // Fallback for browsers without file-sharing support.
+    // Desktop / unsupported browser fallback: download both images, then open the text chat.
+    files.forEach(downloadShareFile);
     const chatWindow=window.open(chatUrl,'_blank');
     if(chatWindow) chatWindow.opener=null;
-    if(referenceFile){
-      showToast(chatWindow
-        ? 'WhatsApp chat opened with your details. Tap + / paperclip and attach "'+referenceFile.name+'".'
-        : 'Allow the WhatsApp tab, then attach "'+referenceFile.name+'" using + / paperclip.');
+    if(files.length){
+      showToast('Images downloaded: attach the cake design PNG'+(referenceFile?' and your reference photo':'')+' in the WhatsApp chat.');
+    }else{
+      showToast('The 3D preview image was not ready. Please try again after the preview loads.');
     }
     return !!chatWindow;
   }
