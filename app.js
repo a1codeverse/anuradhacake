@@ -112,11 +112,11 @@
   }
   function showToast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3400); }
   function formData(){ const f=$('#customCakeForm'); return Object.fromEntries(new FormData(f).entries()); }
-  function buildBrief(d){ return [`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about a custom cake.`,`Flavour: ${d.flavour || 'Not selected'}`,`Weight: ${d.weight || 'Not selected'}`,`Shape: ${d.shape || 'Not selected'}`,`Finish: ${d.finish || 'Not selected'}`,`Occasion: ${d.occasion || 'Not selected'}`,`Colour: ${d.colour || 'Not specified'}`,`Cake message: ${d.message || 'Not specified'}`,`Details: ${d.notes || 'None'}`,`Preferred branch: ${d.branch || 'Not selected'}`,`Required date: ${d.date || 'Not selected'}`,`Reference image: ${d.referenceName || 'Not attached — I can send it in this chat'}`,`Please share availability and final pricing. (This is an enquiry, not a confirmed order.)`].join('\n'); }
+  function buildBrief(d){ return [`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about a custom cake.`,`Flavour: ${d.flavour || 'Not selected'}`,`Weight: ${d.weight || 'Not selected'}`,`Shape: ${d.shape || 'Not selected'}`,`Finish: ${d.finish || 'Not selected'}`,`Topping: ${d.topping || 'Not selected'}`,`Occasion: ${d.occasion || 'Not selected'}`,`Colour: ${d.colour || 'Not specified'}`,`Cake message: ${d.message || 'Not specified'}`,`Details: ${d.notes || 'None'}`,`Preferred branch: ${d.branch || 'Not selected'}`,`Required date: ${d.date || 'Not selected'}`,`Reference image: ${d.referenceName || 'Not attached — I can send it in this chat'}`,`Please share availability and final pricing. (This is an enquiry, not a confirmed order.)`].join('\n'); }
   function openWhatsApp(text){ const num=(config.whatsappNumber||'').replace(/\D/g,''); if(!num){ showToast('WhatsApp number is not configured yet. Add it in config.js.'); return false; } window.open(`https://wa.me/${num}?text=${encodeURIComponent(text)}`,'_blank','noopener'); return true; }
   function previewColour(value, flavour){
     const raw = String(value || '').trim().toLowerCase();
-    if (/^#[0-9a-f]{3,8}$/i.test(raw) || /^(rgb|hsl)a?\\(/i.test(raw)) return raw;
+    if (/^#[0-9a-f]{3,8}$/i.test(raw) || /^(rgb|hsl)a?\(/i.test(raw)) return raw;
     const named = {
       pink:'#d98ba1','blush pink':'#d98ba1',red:'#b84d52',blue:'#8eb7d7',yellow:'#e6c66c',
       white:'#f4eee5',ivory:'#eee2cc',purple:'#a78ab7',lavender:'#b7a0cb',green:'#9ab99b',
