@@ -157,6 +157,7 @@
         cakeShape.style.width = size.width + 'px';
         cakeShape.style.height = size.height + 'px';
         cakeShape.dataset.shape = shape.toLowerCase();
+        cakeShape.dataset.topping = String(d.topping || '').toLowerCase();
       }
       const topperEl = $('.preview-topper', target);
       if (topperEl) topperEl.textContent = topper;
@@ -168,9 +169,11 @@
     const flavourLabel = $('#liveCakeFlavour');
     const finishLabel = $('#liveCakeFinish');
     const shapeLabel = $('#liveCakeShape');
+    const toppingLabel = $('#liveCakeTopping');
     if (flavourLabel) flavourLabel.textContent = d.flavour || 'Choose flavour';
     if (finishLabel) finishLabel.textContent = d.finish || 'Choose finish';
     if (shapeLabel) shapeLabel.textContent = shape;
+    if (toppingLabel) toppingLabel.textContent = d.topping || 'Choose topping';
   }
   // Navigation
   $('#menuToggle').addEventListener('click',()=>{const on=$('#mainNav').classList.toggle('open');$('#menuToggle').setAttribute('aria-expanded',String(on));});
