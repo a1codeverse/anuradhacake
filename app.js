@@ -254,10 +254,52 @@
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState === 'visible') resetTimer(); else pauseTimer(); });
   // Product filter
   $$('#categoryTabs button').forEach(b=>b.addEventListener('click',()=>{$$('#categoryTabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderProducts(b.dataset.category);}));
+  // General enquiry and bulk-order form
+  const generalEnquiryType=$('#generalEnquiryType');
+  const bulkOrderFields=$('#bulkOrderFields');
+  const bulkQuantity=$('#bulkQuantity');
+  const bulkEventDate=$('#bulkEventDate');
+  function toggleBulkOrderFields(){
+    const isBulk=generalEnquiryType.value==='Bulk order / Event order';
+    bulkOrderFields.hidden=!isBulk;
+    bulkQuantity.required=isBulk;
+    bulkEventDate.required=isBulk;
+    bulkQuantity.disabled=!isBulk;
+    bulkEventDate.disabled=!isBulk;
+  }
+  generalEnquiryType.addEventListener('change',toggleBulkOrderFields);
+  toggleBulkOrderFields();
+
+  $('#generalEnquiryForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const d=Object.fromEntries(new FormData(e.currentTarget).entries());
+    const isBulk=d.enquiryType==='Bulk order / Event order';
+    const lines=[
+      'Hello '+(config.brandName || "Anuradha's Cakes")+'! I have a '+(isBulk?'bulk / event order enquiry.':'general enquiry.'),
+      'Name: '+(d.customerName || 'Not provided'),
+      'Contact number: '+(d.customerPhone || 'Not provided'),
+      'Email: '+(d.customerEmail || 'Not provided'),
+      'Enquiry type: '+(d.enquiryType || 'General enquiry'),
+      'Interested in: '+(d.productInterest || 'Not specified')
+    ];
+    if(isBulk){
+      lines.push('Approx. quantity: '+(d.bulkQuantity || 'Not specified'));
+      lines.push('Event / required date: '+(d.eventDate || 'Not specified'));
+      lines.push('Event / occasion: '+(d.eventName || 'Not specified'));
+    }
+    lines.push(
+      'Preferred branch: '+(d.preferredBranch || 'Not specified'),
+      'Preferred contact time: '+(d.contactTime || 'Any time'),
+      'Message: '+(d.enquiryMessage || 'Not provided'),
+      'Please contact me with availability and details. This is an enquiry, not a confirmed order.'
+    );
+    openWhatsApp(lines.join('\n'));
+  });
+
   // Custom cake form
   $('#referenceImage').addEventListener('change',e=>{
     const file=e.target.files[0];
-    $('#fileName').textContent=file ? 'Selected: '+file.name+' · Photo will be shared with your cake details when supported.' : 'Upload an inspiration photo from your device';
+    $('#fileName').textContent=file ? 'Selected: '+file.name+' · Reference photo will be noted in your enquiry.' : 'Upload an inspiration photo from your device';
   });
   $('#customCakeForm').addEventListener('input', updatePreview);
   $('#customCakeForm').addEventListener('change', updatePreview);
