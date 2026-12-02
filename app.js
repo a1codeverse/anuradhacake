@@ -149,22 +149,12 @@
   }
 
   function openWhatsApp(text, referenceFile=null, designData=null){
-    // This bakery's confirmed WhatsApp destination. Do not depend on a possibly
-    // cached or unavailable config.js value for the order destination.
+    // Confirmed bakery WhatsApp destination (India country code +91).
     const num='919522413550';
-    const chatUrl=`https://web.whatsapp.com/send?phone=${num}&text=${encodeURIComponent(text)}`;
+    const chatUrl=`https://wa.me/${num}?text=${encodeURIComponent(text)}`;
 
-    // Open the numbered chat immediately inside the user's click event.
-    let chatWindow=null;
-    try{ chatWindow=window.open(chatUrl,'_blank'); }
-    catch(error){ console.warn('WhatsApp chat tab could not be opened:',error); }
-    if(!chatWindow){
-      window.location.href=chatUrl;
-      return false;
-    }
-    try{ chatWindow.opener=null; }catch(error){ /* Browser may isolate the new tab. */ }
-
-    // Download image attachments separately; a website cannot send them itself.
+    // Prepare local image downloads first. A normal website cannot attach files
+    // to a WhatsApp conversation automatically.
     let designFile=null;
     try{
       if(typeof window.exportCakeDesignFile==='function'){
@@ -173,9 +163,13 @@
     }catch(error){ console.error('Cake preview image export failed:',error); }
     const files=[designFile,referenceFile].filter(file=>file instanceof File);
     files.forEach(downloadShareFile);
+
+    // Use the universal wa.me URL in the same tab: mobile devices can hand it
+    // to the WhatsApp app; desktop browsers can open WhatsApp Web.
     showToast(files.length
-      ? 'WhatsApp chat opened for +91 95224 13550. Cake preview'+(referenceFile?' and reference photo':'')+' downloaded — attach the image file(s) in the chat.'
-      : 'WhatsApp chat opened for +91 95224 13550.');
+      ? 'Opening WhatsApp for +91 95224 13550. Cake preview'+(referenceFile?' and reference photo':'')+' downloaded — attach the image file(s) in the chat.'
+      : 'Opening WhatsApp chat for +91 95224 13550.');
+    window.location.href=chatUrl;
     return true;
   }
   function previewPhotoFilter(value, flavour, finish){
