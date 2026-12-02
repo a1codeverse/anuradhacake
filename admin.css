@@ -64,3 +64,58 @@
   .admin-quick-actions{grid-template-columns:1fr}
   .admin-quick-actions>a.admin-quick-blog{grid-column:auto}
 }
+
+
+/* Blog cover photo upload control and preview */
+.admin-blog-upload{
+  display:flex;
+  flex-direction:column;
+  gap:9px;
+}
+.admin-blog-upload>label{
+  color:#765e54;
+  font-size:9px;
+  text-transform:uppercase;
+  letter-spacing:.1em;
+  font-weight:700;
+}
+.admin-blog-upload input[type="file"]{
+  width:100%;
+  min-width:0;
+  padding:10px;
+  border:1px dashed #cfaea2;
+  background:#fffdf9;
+  color:#80685e;
+  font:400 10px var(--sans);
+}
+.admin-blog-upload input[type="file"]::file-selector-button{
+  margin-right:12px;
+  padding:10px 14px;
+  border:0;
+  border-radius:3px;
+  background:#8b111d;
+  color:#fff8f2;
+  font:700 9px var(--sans);
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  cursor:pointer;
+}
+.admin-blog-upload>small{
+  color:#9b8176;
+  font-size:9px;
+  line-height:1.6;
+  letter-spacing:0;
+  text-transform:none;
+}
+.admin-blog-cover-preview{
+  min-height:0;
+}
+.admin-blog-cover-preview img{
+  display:block;
+  width:min(100%,340px);
+  max-height:210px;
+  object-fit:cover;
+  border:1px solid #eadbd0;
+  background:#f4e9e2;
+}
+.admin-blog-cover-preview img[hidden]{display:none!important}
