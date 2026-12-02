@@ -234,14 +234,19 @@
     showToast(hasFiles
       ? 'WhatsApp chat opening. Cake image downloaded — attach it in the chat.'
       : 'WhatsApp chat opening. The cake preview image could not be generated; please reopen the preview and try again.');
-    if(isAndroid){
-      const intentUrl='intent://send?phone='+num+'&text='+encodedText+'#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url='+encodeURIComponent(fallbackUrl)+';end';
-      window.location.href=intentUrl;
-    }else if(isIOS){
-      window.location.href=fallbackUrl;
-    }else{
-      window.location.href=webUrl;
-    }
+    const openDirectChat=()=>{
+      if(isAndroid){
+        const intentUrl='intent://send?phone='+num+'&text='+encodedText+'#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url='+encodeURIComponent(fallbackUrl)+';end';
+        window.location.href=intentUrl;
+      }else if(isIOS){
+        window.location.href=fallbackUrl;
+      }else{
+        window.location.href=webUrl;
+      }
+    };
+    // Let the browser start the image download before leaving the page.
+    if(files.length) window.setTimeout(openDirectChat,650);
+    else openDirectChat();
     return true;
   }
   function previewPhotoFilter(value, flavour, finish){
