@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#fbf5ed"><title>Owner Studio — Anuradha's Cakes</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css?v=20261202-2615"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#fbf5ed"><title>Owner Studio — Anuradha's Cakes</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css?v=20261202-2628"></head>
 <body class="admin-body">
   <header class="admin-header"><a href="index.html" class="admin-back">← View website</a><div class="admin-brand">ANURADHA'S CAKES <span>OWNER STUDIO</span></div><a href="index.html" class="admin-view">Open live preview ↗</a></header>
   <main class="admin-wrap">
@@ -21,7 +21,12 @@
           <label>Category<select name="category" id="blogCategory"><option>Celebration Ideas</option><option>Baking Tips</option><option>Behind the Scenes</option><option>Flavours & Ingredients</option><option>Recipes & Inspiration</option><option>Bakery Updates</option></select></label>
           <label>Publish date<input type="date" name="date" id="blogDate" required></label>
           <label>Author<input name="author" id="blogAuthor" value="Anuradha's Cakes" maxlength="60"></label>
-          <label>Cover photo<select name="image" id="blogImageSelect"></select></label>
+          <div class="admin-blog-upload wide-field">
+            <label for="blogCoverUpload">Upload cover photo</label>
+            <input type="file" id="blogCoverUpload" name="coverPhoto" accept="image/*">
+            <small id="blogCoverHint">Choose a JPG, PNG or WebP photo from your device. The image will be resized before saving.</small>
+            <div class="admin-blog-cover-preview"><img id="blogCoverPreview" src="" alt="Selected blog cover preview" hidden></div>
+          </div>
           <label>Post status<select name="status" id="blogStatus"><option value="published">Published</option><option value="draft">Save as draft</option></select></label>
           <label class="wide-field">Short introduction / excerpt<textarea name="excerpt" id="blogExcerpt" rows="2" maxlength="240" required placeholder="A short preview that appears on the website..."></textarea></label>
           <label class="wide-field">Full blog content<textarea name="content" id="blogContent" rows="10" required placeholder="Write your blog here. Separate paragraphs with a blank line."></textarea></label>
@@ -50,5 +55,5 @@
     <div class="admin-bottom"><a href="index.html" class="text-link">Back to the website <span>→</span></a><button id="resetDemo" class="reset-button">Reset local demo changes</button></div>
   </main>
   <div class="toast" id="adminToast" role="status"></div>
-  <script src="admin.js?v=20261202-2615"></script>
+  <script src="admin.js?v=20261202-2628"></script>
 </body></html>
