@@ -42,8 +42,10 @@ function cakeColourFromDesign(design) {
   if (raw.includes("yellow") || raw.includes("gold")) return "#e8c86f";
   if (raw.includes("white") || raw.includes("ivory")) return "#f4eee3";
   if (raw.includes("brown") || raw.includes("chocolate")) return "#744633";
-  if (String(design.flavour).toLowerCase().includes("chocolate") || design.finish === "Chocolate ganache") return "#744633";
-  if (String(design.flavour).toLowerCase().includes("red velvet")) return "#a93d48";
+  const flavour = String(design.flavour || "").toLowerCase();
+  if (flavour.includes("black forest")) return "#4b2924";
+  if (flavour.includes("chocolate") || design.finish === "Chocolate ganache") return "#744633";
+  if (flavour.includes("red velvet")) return "#a93d48";
   if (String(design.flavour).toLowerCase().includes("butterscotch")) return "#d6a45d";
   return "#e7a0b4";
 }
@@ -274,15 +276,24 @@ function buildCake(design) {
   const bodyHeight = 1.15 * Math.min(1.16, weightScale + 0.12);
   const baseY = 0.10;
   const topY = baseY + bodyHeight;
+  const flavourName = String(design.flavour || "").toLowerCase();
+  const isBlackForest = flavourName.includes("black forest");
   const cakeColor = cakeColourFromDesign(design);
+  const hasCustomColour = Boolean(String(design.colour || "").trim());
   let icingColour = cakeColor;
   if (design.finish === "Fondant") icingColour = cakeColor;
   if (design.finish === "Chocolate ganache") icingColour = "#563024";
-  if (design.finish === "Whipped cream" && !design.colour && String(design.flavour).toLowerCase() === "vanilla") icingColour = "#f2e9d9";
+  if (design.finish === "Whipped cream" && !hasCustomColour && (flavourName === "vanilla" || isBlackForest)) icingColour = "#fff4e8";
+  if (design.finish === "Buttercream" && !hasCustomColour && isBlackForest) icingColour = "#fff0e2";
 
-  const cakeMat = material(icingColour, {
+  const bodyColour = isBlackForest && !hasCustomColour ? "#4b2924" : cakeColor;
+  const cakeMat = material(bodyColour, {
     roughness: design.finish === "Fondant" ? 0.38 : 0.72,
     clearcoat: design.finish === "Fondant" ? 0.3 : 0.12
+  });
+  const icingMat = material(icingColour, {
+    roughness: design.finish === "Fondant" ? 0.38 : 0.58,
+    clearcoat: design.finish === "Fondant" ? 0.3 : 0.22
   });
   const plateMat = material("#f3ece4", { roughness: 0.3, metalness: 0.08, clearcoat: 0.4 });
   const goldMat = material("#c6a169", { roughness: 0.32, metalness: 0.55 });
@@ -302,7 +313,7 @@ function buildCake(design) {
   body.receiveShadow = true;
   group.add(body);
 
-  const top = new THREE.Mesh(makeFootprintGeometry(shape, radius * 1.015, 0.13), cakeMat);
+  const top = new THREE.Mesh(makeFootprintGeometry(shape, radius * 1.015, 0.13), icingMat);
   top.position.y = topY + 0.015;
   top.castShadow = true;
   group.add(top);
@@ -335,6 +346,31 @@ function buildCake(design) {
   }
 
   addToppings(group, design, radius, topY + 0.08);
+  if (isBlackForest && !hasCustomColour) {
+    const cherryMat = material("#9b1c2d", { roughness: 0.28, clearcoat: 0.62 });
+    const stemMat = material("#536b3e", { roughness: 0.7 });
+    for (let i = 0; i < 5; i++) {
+      const angle = i * Math.PI * 2 / 5 - Math.PI / 2;
+      const cherry = new THREE.Mesh(new THREE.SphereGeometry(0.105, 22, 18), cherryMat);
+      cherry.scale.set(0.92, 1.08, 0.92);
+      cherry.position.set(Math.cos(angle) * radius * 0.42, topY + 0.24, Math.sin(angle) * radius * 0.42);
+      cherry.castShadow = true;
+      group.add(cherry);
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.012, 0.13, 7), stemMat);
+      stem.position.copy(cherry.position).add(new THREE.Vector3(0, 0.09, 0));
+      stem.rotation.z = 0.18;
+      group.add(stem);
+    }
+    const flakeMat = material("#3a211d", { roughness: 0.42 });
+    for (let i = 0; i < 14; i++) {
+      const angle = i * 2.399963;
+      const radiusOffset = radius * (0.18 + (i % 4) * 0.12);
+      const curl = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.022, 0.12 + (i % 3) * 0.025, 6), flakeMat);
+      curl.position.set(Math.cos(angle) * radiusOffset, topY + 0.18, Math.sin(angle) * radiusOffset);
+      curl.rotation.set(0.45, angle, 0.25);
+      group.add(curl);
+    }
+  }
   addCakeMessage(group, design.message, radius * 0.99, baseY + bodyHeight * 0.56);
 
   const plateTrim = new THREE.Mesh(new THREE.TorusGeometry(radius * 1.15, 0.018, 8, 96), goldMat);
