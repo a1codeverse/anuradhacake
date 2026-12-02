@@ -637,3 +637,160 @@ header.site-header{
   .cake3d-help{font-size:8px;padding:4px 10px 10px}
   .cake3d-modal-root .cake3d-canvas{height:255px;min-height:255px}
 }
+
+
+/* A composed, editorial intro: one clear message and one hero cake visual. */
+.intro-section{
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);
+  align-items:center;
+  gap:clamp(32px,6vw,100px);
+  min-height:560px;
+  padding:72px clamp(6%,8vw,150px);
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 84% 50%,rgba(241,216,205,.42),transparent 36%),
+    #fffdf8;
+}
+.intro-decor{display:none!important}
+.intro-content{
+  position:relative;
+  z-index:2;
+  max-width:700px;
+}
+.intro-kicker{
+  padding:0;
+  margin:0 0 24px;
+  color:var(--wine);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.22em;
+}
+.intro-copy{background:transparent!important;backdrop-filter:none!important}
+.intro-copy h2{
+  font-size:clamp(46px,5vw,76px);
+  line-height:.98;
+  letter-spacing:-.04em;
+  margin:0 0 26px;
+}
+.intro-copy p{
+  max-width:510px;
+  font-size:14px;
+  line-height:1.9;
+  margin:0 0 25px;
+}
+.intro-visual{
+  position:relative;
+  z-index:1;
+  min-height:420px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  isolation:isolate;
+}
+.intro-visual-halo{
+  position:absolute;
+  z-index:-1;
+  width:min(94%,430px);
+  aspect-ratio:1;
+  border-radius:50%;
+  background:radial-gradient(circle at 42% 38%,#fffaf4 0,#f4e1d8 58%,#ecd3c8 100%);
+  box-shadow:inset 0 0 0 1px rgba(195,151,135,.13),0 24px 60px rgba(112,69,56,.08);
+}
+.intro-hero-cake{
+  position:relative;
+  z-index:2;
+  display:block;
+  width:min(92%,430px);
+  max-height:440px;
+  object-fit:contain;
+  filter:drop-shadow(0 24px 18px rgba(83,49,42,.16));
+  transform:translateY(8px) rotate(-3deg);
+  animation:introCakeFloat 6s ease-in-out infinite;
+}
+.intro-hero-fruit{
+  position:absolute;
+  z-index:3;
+  right:-1%;
+  bottom:5%;
+  width:clamp(95px,10vw,145px);
+  object-fit:contain;
+  filter:drop-shadow(0 10px 12px rgba(83,49,42,.12));
+  transform:rotate(9deg);
+}
+.intro-visual-caption{
+  position:absolute;
+  z-index:4;
+  left:0;
+  bottom:5%;
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  padding:12px 16px;
+  border:1px solid rgba(185,146,127,.3);
+  border-radius:3px;
+  background:rgba(255,253,248,.86);
+  box-shadow:0 9px 24px rgba(91,57,47,.06);
+}
+.intro-visual-caption span{
+  color:var(--wine);
+  font-size:8px;
+  letter-spacing:.18em;
+  font-weight:700;
+}
+.intro-visual-caption b{
+  color:#7c6259;
+  font:italic 16px var(--serif);
+}
+.intro-stamp{
+  position:absolute;
+  top:2%;
+  right:0;
+  width:100px;
+  height:100px;
+  border-color:#d8b6ad;
+  background:rgba(255,253,248,.9);
+  transform:rotate(8deg);
+  box-shadow:0 8px 20px rgba(80,49,40,.04);
+}
+.intro-stamp strong{font-size:21px}
+@keyframes introCakeFloat{
+  0%,100%{transform:translateY(8px) rotate(-3deg)}
+  50%{transform:translateY(-5px) rotate(-1deg)}
+}
+.contact-small a{color:var(--wine);font-weight:700;text-decoration:none}
+.contact-small a:hover{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:950px){
+  .intro-section{
+    grid-template-columns:minmax(0,1fr) minmax(280px,.82fr);
+    min-height:490px;
+    gap:28px;
+    padding:64px 6%;
+  }
+  .intro-visual{min-height:360px}
+  .intro-hero-cake{width:min(100%,360px);max-height:370px}
+  .intro-stamp{width:84px;height:84px}
+  .intro-stamp strong{font-size:18px}
+}
+@media(max-width:700px){
+  .intro-section{
+    grid-template-columns:1fr;
+    min-height:0;
+    padding:58px 7% 40px;
+    gap:8px;
+  }
+  .intro-content{max-width:none}
+  .intro-kicker{margin-bottom:17px}
+  .intro-copy h2{font-size:clamp(42px,10vw,58px);margin-bottom:18px}
+  .intro-copy p{font-size:12px;line-height:1.85}
+  .intro-visual{min-height:300px;margin-top:8px}
+  .intro-visual-halo{width:280px}
+  .intro-hero-cake{width:min(76%,290px);max-height:300px}
+  .intro-hero-fruit{width:84px;right:5%;bottom:3%}
+  .intro-stamp{top:0;right:7%;width:76px;height:76px}
+  .intro-stamp strong{font-size:16px}
+  .intro-visual-caption{left:2%;bottom:4%;padding:8px 11px}
+  .intro-visual-caption b{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){.intro-hero-cake{animation:none}}
