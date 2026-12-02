@@ -158,7 +158,7 @@
     // Export the exact form design, including two-tone colour choices.
     let designFile=null;
     try{
-      if(typeof window.exportCakeDesignFile==='function'){
+      if(designData && typeof window.exportCakeDesignFile==='function'){
         designFile=window.exportCakeDesignFile(designData);
       }else{
         console.warn('3D cake exporter is not ready yet.');
@@ -181,7 +181,7 @@
     if(isAndroid){
       // Android intent launches the installed WhatsApp app and targets this number.
       // If WhatsApp is unavailable, Chrome uses the encoded browser fallback URL.
-      const intentUrl='intent://send?phone='+num+'&text='+encodedText+'#Intent;scheme=whatsapp;S.browser_fallback_url='+encodeURIComponent(fallbackUrl)+';end';
+      const intentUrl='intent://send?phone='+num+'&text='+encodedText+'#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url='+encodeURIComponent(fallbackUrl)+';end';
       window.location.href=intentUrl;
       return true;
     }
@@ -291,6 +291,21 @@
   $('#previewModal').addEventListener('click',e=>{if(e.target.id==='previewModal'||e.target.dataset.close){$('#previewModal').classList.remove('open');$('#previewModal').setAttribute('aria-hidden','true');}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#previewModal').classList.remove('open');$('#previewModal').setAttribute('aria-hidden','true');}});
   $('#whatsappButton').addEventListener('click',()=>openWhatsApp(`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about your cakes and desserts. Please share the menu and ordering details.`));
+  // Route the header/contact phone links to the native WhatsApp app on phones,
+  // instead of letting the browser keep the visitor on WhatsApp Web.
+  $('a[href*="wa.me/"]').forEach(link=>{
+    link.addEventListener('click',e=>{
+      if(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')){
+        e.preventDefault();
+        let message=\`Hello \${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about your cakes and desserts.\`;
+        try{
+          const linkUrl=new URL(link.href);
+          message=linkUrl.searchParams.get('text') || message;
+        }catch(error){ /* Keep the default enquiry message. */ }
+        openWhatsApp(message);
+      }
+    });
+  });
   $('#year').textContent=new Date().getFullYear();
   renderProducts(); attachImageFallbacks(); updatePreview(); showSlide(0); resetTimer();
 })();
