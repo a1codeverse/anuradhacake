@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, createElement as h } from "react";
+import React, { useEffect, useRef, useState, useCallback, createElement as h } from "react";
 import { createRoot } from "react-dom/client";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
