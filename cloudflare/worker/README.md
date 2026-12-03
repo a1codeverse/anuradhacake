@@ -51,3 +51,27 @@ The public API intentionally has no route to list or read customer orders. A pri
 ## Local validation
 
 Run `npm install`, then `npm run check`.
+
+
+## Secure Cloud Orders owner desk
+
+The Owner Studio includes a Cloud Order Desk. Customer order listing and status updates require an owner sign-in. The Worker issues a six-hour HMAC-signed bearer session; the browser keeps it in session storage.
+
+### Configure these two secrets before using owner login
+
+In Cloudflare Dashboard:
+
+1. Open **Workers & Pages** → **anuradha-cakes-api** → **Settings**.
+2. Under **Variables and Secrets**, choose **Add** → **Secret**.
+3. Add \`ADMIN_PASSWORD\` with a strong password of at least 16 characters.
+4. Add \`SESSION_SECRET\` with a separate random secret of at least 32 characters. Generate it with a password manager.
+5. Save/deploy the Worker so the secrets become active.
+
+Do not place either value in GitHub, \`config.js\`, or browser JavaScript. Do not share these secrets in chat.
+
+Open \`https://a1codeverse.github.io/anuradhacake/admin.html\`, sign in with \`ADMIN_PASSWORD\`, then use **Cloud order desk** to view the latest 100 enquiries, search/filter, contact the customer on WhatsApp, and update order status. The session expires after six hours. The older product/banner/blog preview tools still save to browser local storage and are not yet a shared cloud CMS.
+
+API routes:
+- \`POST /api/admin/login\` — verifies owner password and issues a signed session.
+- \`GET /api/admin/orders\` — requires a valid owner bearer token.
+- \`PATCH /api/admin/orders/:id/status\` — requires a valid owner bearer token.
