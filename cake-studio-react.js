@@ -260,7 +260,7 @@ function addPhotoPipingBand(parent, shape, radius, y, tint, style) {
     side: THREE.DoubleSide,
     depthWrite: false
   });
-  const geometry = makePhotoPipingRibbonGeometry(shape, radius, y, bandHeight, texture.repeat.x);
+  const geometry = makePhotoPipingRibbonGeometry(shape, radius, y, bandHeight, 1);
   const band = new THREE.Mesh(geometry, bandMaterial);
   band.castShadow = true;
   band.receiveShadow = true;
