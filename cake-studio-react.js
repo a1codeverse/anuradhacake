@@ -1330,11 +1330,382 @@ function CakePreview3D({ variant = "live" }) {
   );
 }
 
+
+const PHOTO_PIPE_ROWS = {
+  shell: { x: 260, y: 3, w: 230, h: 74 },
+  rosette: { x: 247, y: 83, w: 258, h: 74 },
+  rope: { x: 247, y: 163, w: 258, h: 74 },
+  star: { x: 260, y: 243, w: 230, h: 74 }
+};
+
+function loadCakePhotoAsset(path) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("Could not load cake preview asset: " + path));
+    img.src = path;
+  });
+}
+
+function tintPipeStrip(atlas, style, tint) {
+  const row = PHOTO_PIPE_ROWS[style] || PHOTO_PIPE_ROWS.shell;
+  const strip = document.createElement("canvas");
+  strip.width = row.w;
+  strip.height = row.h;
+  const ctx = strip.getContext("2d");
+  if (!ctx) return strip;
+  ctx.drawImage(atlas, row.x, row.y, row.w, row.h, 0, 0, row.w, row.h);
+  ctx.globalCompositeOperation = "source-atop";
+  ctx.globalAlpha = 0.56;
+  ctx.fillStyle = tint || "#fff4e8";
+  ctx.fillRect(0, 0, strip.width, strip.height);
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = "source-over";
+  return strip;
+}
+
+function drawCurvedPipeStrip(ctx, strip, cx, cy, rx, ry, thickness) {
+  if (!strip || !strip.width) return;
+  const destStep = (2 * rx) / strip.width;
+  for (let sx = 0; sx < strip.width; sx++) {
+    const t = ((sx / Math.max(1, strip.width - 1)) * 2 - 1) * 0.94;
+    const root = Math.sqrt(Math.max(0.02, 1 - t * t));
+    const x = cx + t * rx;
+    const y = cy + root * ry;
+    const slope = (-ry * t) / (rx * root);
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.atan(slope));
+    ctx.drawImage(strip, sx, 0, 1, strip.height, -destStep * 0.5, -thickness * 0.5, destStep * 1.08, thickness);
+    ctx.restore();
+  }
+}
+
+function drawPearlArc(ctx, cx, cy, rx, ry, count, size, tint) {
+  for (let i = 0; i < count; i++) {
+    const t = (i / Math.max(1, count - 1)) * 1.88 - 0.94;
+    const root = Math.sqrt(Math.max(0.02, 1 - t * t));
+    const x = cx + t * rx;
+    const y = cy + root * ry;
+    const r = size * (0.92 + (i % 3) * 0.08);
+    ctx.save();
+    ctx.shadowColor = "rgba(70,42,34,.25)";
+    ctx.shadowBlur = r * 0.9;
+    ctx.shadowOffsetY = r * 0.45;
+    const gradient = ctx.createRadialGradient(x - r * 0.36, y - r * 0.42, r * 0.05, x, y, r);
+    gradient.addColorStop(0, "#ffffff");
+    gradient.addColorStop(0.36, tint || "#fff0d8");
+    gradient.addColorStop(1, "#c6ad99");
+    ctx.fillStyle = gradient;
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+}
+
+function photoCakeIcingPath(ctx, dx, dy, dw, dh) {
+  const X = (v) => dx + (v / 1536) * dw;
+  const Y = (v) => dy + (v / 1024) * dh;
+  ctx.beginPath();
+  ctx.moveTo(X(220), Y(295));
+  ctx.bezierCurveTo(X(300), Y(115), X(500), Y(18), X(760), Y(18));
+  ctx.bezierCurveTo(X(1020), Y(18), X(1235), Y(115), X(1320), Y(295));
+  ctx.bezierCurveTo(X(1325), Y(490), X(1322), Y(705), X(1300), Y(805));
+  ctx.bezierCurveTo(X(1280), Y(895), X(1180), Y(930), X(1075), Y(948));
+  ctx.bezierCurveTo(X(900), Y(976), X(620), Y(976), X(445), Y(948));
+  ctx.bezierCurveTo(X(340), Y(930), X(245), Y(895), X(230), Y(805));
+  ctx.bezierCurveTo(X(208), Y(705), X(215), Y(490), X(220), Y(295));
+  ctx.closePath();
+}
+
+function flavourIcingColour(design) {
+  const name = String(design.flavour || "Vanilla").toLowerCase();
+  if (design.finish === "Chocolate ganache") return "#48291f";
+  if (design.colour && /^#[0-9a-f]{3,8}$/i.test(String(design.colour).trim())) return design.colour;
+  if (name.includes("black forest")) return "#48241d";
+  if (name.includes("chocolate")) return "#654033";
+  if (name.includes("red velvet")) return "#a83d4a";
+  if (name.includes("butterscotch")) return "#c18a4c";
+  if (name.includes("fruit")) return "#d9b979";
+  return "#fff4e8";
+}
+
+function drawChocolateShavings(ctx, dx, dy, dw, dh) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(dx + dw * 0.15, dy + dh * 0.43);
+  ctx.bezierCurveTo(dx + dw * 0.29, dy + dh * 0.48, dx + dw * 0.71, dy + dh * 0.48, dx + dw * 0.85, dy + dh * 0.43);
+  ctx.lineTo(dx + dw * 0.85, dy + dh * 0.81);
+  ctx.bezierCurveTo(dx + dw * 0.68, dy + dh * 0.91, dx + dw * 0.32, dy + dh * 0.91, dx + dw * 0.15, dy + dh * 0.81);
+  ctx.closePath();
+  ctx.clip();
+  for (let i = 0; i < 92; i++) {
+    const px = dx + dw * (0.19 + ((i * 37) % 61) / 100);
+    const py = dy + dh * (0.48 + ((i * 23) % 34) / 100);
+    const width = dw * (0.006 + (i % 4) * 0.0014);
+    const height = dh * (0.009 + (i % 5) * 0.0018);
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.rotate(((i * 17) % 90 - 45) * Math.PI / 180);
+    ctx.fillStyle = i % 3 ? "#321b15" : "#764b36";
+    ctx.globalAlpha = 0.72;
+    ctx.beginPath();
+    ctx.moveTo(-width, -height);
+    ctx.lineTo(width * 0.72, -height * 0.62);
+    ctx.lineTo(width, height * 0.45);
+    ctx.lineTo(-width * 0.55, height);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "rgba(222,174,132,.35)";
+    ctx.lineWidth = Math.max(0.6, width * 0.11);
+    ctx.beginPath();
+    ctx.moveTo(-width * 0.7, -height * 0.5);
+    ctx.lineTo(width * 0.5, height * 0.3);
+    ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function drawCherry(ctx, x, y, radius) {
+  const gradient = ctx.createRadialGradient(x - radius * 0.35, y - radius * 0.4, radius * 0.08, x, y, radius);
+  gradient.addColorStop(0, "#ff8282");
+  gradient.addColorStop(0.35, "#d92339");
+  gradient.addColorStop(1, "#701323");
+  ctx.save();
+  ctx.shadowColor = "rgba(72,20,27,.25)";
+  ctx.shadowBlur = radius * 0.5;
+  ctx.fillStyle = gradient;
+  ctx.beginPath();
+  ctx.ellipse(x, y, radius * 0.8, radius, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.strokeStyle = "#526f3f";
+  ctx.lineWidth = Math.max(1.2, radius * 0.08);
+  ctx.beginPath();
+  ctx.moveTo(x, y - radius * 0.8);
+  ctx.quadraticCurveTo(x + radius * 0.2, y - radius * 1.7, x + radius * 0.65, y - radius * 2.0);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawPhotoCake(canvas, design, assets) {
+  if (!canvas || !assets?.base || !assets?.flowers || !assets?.piping) return;
+  const width = Math.max(1, canvas.clientWidth || 720);
+  const height = Math.max(1, canvas.clientHeight || 480);
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  const background = ctx.createRadialGradient(width * 0.5, height * 0.38, height * 0.06, width * 0.5, height * 0.54, height * 0.78);
+  background.addColorStop(0, "#fffdf9");
+  background.addColorStop(0.72, "#f8eee6");
+  background.addColorStop(1, "#ead9cb");
+  ctx.fillStyle = background;
+  ctx.fillRect(0, 0, width, height);
+
+  const base = assets.base;
+  const scale = Math.min((width - 14) / base.width, (height - 12) / base.height);
+  const dw = base.width * scale;
+  const dh = base.height * scale;
+  const dx = (width - dw) / 2;
+  const dy = (height - dh) / 2;
+
+  ctx.save();
+  ctx.shadowColor = "rgba(71,43,34,.22)";
+  ctx.shadowBlur = 22;
+  ctx.shadowOffsetY = 10;
+  ctx.drawImage(base, dx, dy, dw, dh);
+  ctx.restore();
+
+  // Recolour only the visible buttercream, preserving the photographic texture and the white cake board.
+  ctx.save();
+  photoCakeIcingPath(ctx, dx, dy, dw, dh);
+  ctx.clip();
+  ctx.globalCompositeOperation = "multiply";
+  ctx.globalAlpha = 0.92;
+  ctx.fillStyle = flavourIcingColour(design);
+  ctx.fillRect(dx, dy, dw, dh);
+  ctx.restore();
+
+  const accent = design.accentColour || "#fff4e8";
+  const borderStyle = (style) => {
+    const value = String(style || "").toLowerCase();
+    if (value.includes("pearl") || value.includes("bead")) return "pearl";
+    if (value.includes("rosette") || value.includes("swirl")) return "rosette";
+    if (value.includes("rope")) return "rope";
+    if (value.includes("star") || value.includes("drop") || value.includes("grass")) return "star";
+    return "shell";
+  };
+  const drawBorder = (style, top) => {
+    if (!style || style === "No border") return;
+    const mode = borderStyle(style);
+    const cx = dx + dw * 0.5;
+    if (mode === "pearl") {
+      const cy = dy + dh * (top ? 0.14 : 0.80);
+      const rx = dw * 0.355, ry = dh * (top ? 0.25 : 0.065);
+      drawPearlArc(ctx, cx, cy, rx, ry, 30, dh * (top ? 0.018 : 0.014), accent);
+      return;
+    }
+    const strip = tintPipeStrip(assets.piping, mode, accent);
+    if (!strip) return;
+    const cy = dy + dh * (top ? 0.14 : 0.80);
+    const rx = dw * 0.36;
+    const ry = dh * (top ? 0.25 : 0.065);
+    drawCurvedPipeStrip(ctx, strip, cx, cy, rx, ry, dh * (top ? 0.067 : 0.058));
+  };
+
+  drawBorder(design.sideBorder || "Classic shell piping", false);
+  if (design.tiers !== "Two tiers") drawBorder(design.topBorder || "Classic shell piping", true);
+
+  const flavour = String(design.flavour || "").toLowerCase();
+  const topping = String(design.topping || "Buttercream roses");
+  const wantsFlowers = /rose|flower|hydrangea|rosette/i.test(topping);
+  if (wantsFlowers) {
+    const flowerWidth = topping === "Hydrangea cluster" ? dw * 0.34 : dw * 0.39;
+    const flowerHeight = flowerWidth * (assets.flowers.height / assets.flowers.width);
+    ctx.save();
+    ctx.shadowColor = "rgba(71,37,44,.22)";
+    ctx.shadowBlur = 7;
+    ctx.drawImage(assets.flowers, dx + (dw - flowerWidth) / 2, dy + dh * 0.075, flowerWidth, flowerHeight);
+    ctx.restore();
+  }
+
+  if (flavour.includes("black forest") || topping === "Cherry cluster") {
+    const radius = dh * 0.027;
+    const centres = [
+      [0.37, 0.27], [0.63, 0.26], [0.50, 0.18], [0.28, 0.34], [0.72, 0.34]
+    ];
+    centres.forEach(([x, y]) => drawCherry(ctx, dx + dw * x, dy + dh * y, radius));
+  }
+  if (flavour.includes("black forest")) drawChocolateShavings(ctx, dx, dy, dw, dh);
+
+  if (topping === "Chocolate drip") {
+    const y = dy + dh * 0.41;
+    ctx.save();
+    ctx.strokeStyle = "#4a2118";
+    ctx.lineWidth = Math.max(4, dh * 0.025);
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.ellipse(dx + dw * 0.5, dy + dh * 0.17, dw * 0.35, dh * 0.24, 0, 0.1, Math.PI - 0.1);
+    ctx.stroke();
+    for (let i = 0; i < 9; i++) {
+      const x = dx + dw * (0.2 + i * 0.075);
+      ctx.beginPath();
+      ctx.moveTo(x, y - dh * 0.02);
+      ctx.lineTo(x + Math.sin(i * 2.1) * 3, y + dh * (0.025 + (i % 3) * 0.018));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  if (design.message && String(design.message).trim()) {
+    ctx.save();
+    ctx.font = "italic 600 " + Math.max(13, dh * 0.035) + "px Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.shadowColor = "rgba(255,255,255,.7)";
+    ctx.shadowBlur = 3;
+    ctx.fillStyle = flavour.includes("black forest") ? "#fff0e4" : "#7b3d43";
+    ctx.fillText(String(design.message).slice(0, 28), dx + dw * 0.5, dy + dh * 0.67, dw * 0.56);
+    ctx.restore();
+  }
+}
+
+function PhotoCakePreview() {
+  const hostRef = useRef(null);
+  const canvasRef = useRef(null);
+  const [design, setDesign] = useState(readDesignFromForm);
+  const [assets, setAssets] = useState(null);
+  const [assetError, setAssetError] = useState("");
+
+  useEffect(() => {
+    const handleDesign = (event) => setDesign((current) => ({ ...current, ...(event.detail || {}) }));
+    window.addEventListener("cake-design:update", handleDesign);
+    return () => window.removeEventListener("cake-design:update", handleDesign);
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      loadCakePhotoAsset("/anuradhacake/cake-base-photo.webp"),
+      loadCakePhotoAsset("/anuradhacake/real-buttercream-roses.webp"),
+      loadCakePhotoAsset("/anuradhacake/real-piping-atlas.webp")
+    ]).then(([base, flowers, piping]) => {
+      if (active) setAssets({ base, flowers, piping });
+    }).catch((error) => {
+      console.error("Photo cake preview could not load:", error);
+      if (active) setAssetError("Photo preview could not load. Open the interactive 3D view instead.");
+    });
+    return () => { active = false; };
+  }, []);
+
+  useEffect(() => {
+    if (!assets || !hostRef.current || !canvasRef.current) return undefined;
+    const draw = () => drawPhotoCake(canvasRef.current, design, assets);
+    const observer = new ResizeObserver(draw);
+    observer.observe(hostRef.current);
+    draw();
+    return () => observer.disconnect();
+  }, [assets, design]);
+
+  useEffect(() => {
+    if (!assets || !canvasRef.current) return undefined;
+    const exporter = (designOverride = null) => {
+      const canvas = canvasRef.current;
+      drawPhotoCake(canvas, designOverride || design, assets);
+      const dataUrl = canvas.toDataURL("image/png");
+      const comma = dataUrl.indexOf(",");
+      if (comma < 0) throw new Error("Could not export the photo cake preview.");
+      const binary = atob(dataUrl.slice(comma + 1));
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new File([bytes], "Anuradhas-Cakes-Custom-Design.png", { type: "image/png", lastModified: Date.now() });
+    };
+    window.exportCakeDesignFile = exporter;
+    return () => {
+      if (window.exportCakeDesignFile === exporter) delete window.exportCakeDesignFile;
+    };
+  }, [assets, design]);
+
+  return h("div", { className: "photo-preview-widget" },
+    h("div", { className: "cake3d-toolbar" },
+      h("div", { className: "cake3d-live-label" },
+        h("span", { className: "cake3d-live-dot" }),
+        h("span", null, "PHOTO CAKE PREVIEW")
+      ),
+      h("button", {
+        type: "button",
+        className: "cake3d-rotate-toggle",
+        onClick: () => document.getElementById("previewButton")?.click()
+      }, "Open interactive 3D view")
+    ),
+    h("div", { className: "photo-preview-stage", ref: hostRef },
+      h("canvas", {
+        ref: canvasRef,
+        role: "img",
+        "aria-label": "Photographic cake preview showing selected flavour, flowers and piping borders"
+      }),
+      !assets && !assetError ? h("div", { className: "photo-preview-loading" }, "Loading cake photo preview…") : null,
+      assetError ? h("div", { className: "photo-preview-loading" }, assetError) : null
+    ),
+    h("div", { className: "cake3d-help" },
+      h("span", null, (design.flavour || "Vanilla") + " · " + (design.weight || "1 kg")),
+      h("span", null, "Choose flavours, flowers and borders to update the photo")
+    )
+  );
+}
+
 function mountPreview(id, variant) {
   const node = document.getElementById(id);
   if (!node || node.dataset.reactMounted === "true") return;
   node.dataset.reactMounted = "true";
-  createRoot(node).render(h(CakePreview3D, { variant }));
+  const PreviewComponent = variant === "live" ? PhotoCakePreview : CakePreview3D;
+  createRoot(node).render(h(PreviewComponent, { variant }));
 }
 
 mountPreview("liveCakeArt", "live");
