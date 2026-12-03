@@ -38,6 +38,7 @@
     const label = $("#cloudOrdersConnection");
     label.textContent = value ? "PRIVATE SESSION ACTIVE" : "OWNER LOGIN REQUIRED";
     label.classList.toggle("is-connected", value);
+    window.dispatchEvent(new CustomEvent("owner:auth-changed",{detail:{signedIn:value}}));
   }
   async function api(path, options = {}) {
     const headers = new Headers(options.headers || {});

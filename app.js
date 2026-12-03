@@ -4,7 +4,11 @@
   const config = window.BAKERY_CONFIG || {};
   const STORE = 'anuradha-cakes-site-v1';
   const IMAGE_BASE = '/anuradhacake/';
-  const image = (name) => `${IMAGE_BASE}${String(name).split('/').pop()}`;
+  const image = (name) => {
+    const source = String(name || '');
+    if (source.startsWith('http://') || source.startsWith('https://') || source.startsWith('//') || source.startsWith('data:image/') || source.startsWith('/')) return source;
+    return `${IMAGE_BASE}${source.split('/').pop()}`;
+  };
   const rawImage = (name) => `https://raw.githubusercontent.com/a1codeverse/anuradhacake/main/${String(name).split('/').pop()}`;
   function attachImageFallbacks(root = document) {
     $$('.js-bakery-image', root).forEach(img => {
@@ -65,9 +69,20 @@
   let lastCustomBrief = '';
   const today = new Date();
   const localDate = (d) => { const x = new Date(d); return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`; };
-  const activeSeasonal = state.seasonal.filter(s => s.enabled && (!s.start || s.start <= localDate(today)) && (!s.end || s.end >= localDate(today)));
-  const permanentSlides = defaultSlides.map((s,i) => ({...s, ...(state.heroSlides?.[i] || {})}));
-  const slides = [...activeSeasonal.map(s => ({ ...s, title:s.title || `${s.name} at Anuradha's Cakes`, eyebrow:s.eyebrow || 'SEASONAL COLLECTION', copy:s.copy || 'Celebrate the season with something sweet.', link:'#cakes', cta:'Explore the collection', seasonal:true })), ...permanentSlides];
+  let sharedContentLoaded = false;
+  let cmsSeasonalBanners = [];
+  let activeSeasonal = [];
+  let permanentSlides = [];
+  let slides = [];
+  function rebuildSlides(){
+    const seasonalSource = sharedContentLoaded ? cmsSeasonalBanners : (state.seasonal || []);
+    activeSeasonal = seasonalSource.filter(s => s.enabled !== false && (!s.start || s.start <= localDate(today)) && (!s.end || s.end >= localDate(today)));
+    permanentSlides = defaultSlides.map((s,i) => ({...s, ...(state.heroSlides?.[i] || {})}));
+    slides = [
+      ...activeSeasonal.map(s => ({ ...s, title:s.title || `${s.name} at Anuradha's Cakes`, eyebrow:s.eyebrow || 'SEASONAL COLLECTION', copy:s.copy || 'Celebrate the season with something sweet.', link:s.link || '#cakes', cta:s.cta || 'Explore the collection', seasonal:true })),
+      ...permanentSlides
+    ];
+  }
   function escapeHtml(value){ return String(value ?? '').replace(/[&<>\"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch])); }
   function showSlide(i){
     slideIndex = (i + slides.length) % slides.length;
@@ -114,17 +129,17 @@
     slideTimer = setInterval(()=>{ if(document.visibilityState === 'visible') showSlide(slideIndex+1); },3400);
   }
   function renderProducts(category='All'){
-    const hidden = new Set(state.hidden || []);
+    const hidden = new Set(sharedContentLoaded ? [] : (state.hidden || []));
     const extras = JSON.parse(localStorage.getItem('anuradha-cakes-extra-products') || '[]');
-    const allProducts = [...products, ...extras];
-    const deleted = new Set(state.deleted || []);
+    const allProducts = sharedContentLoaded ? products : [...products, ...extras];
+    const deleted = new Set(sharedContentLoaded ? [] : (state.deleted || []));
     const list = allProducts.filter(p => !hidden.has(p.id) && !deleted.has(p.id) && (category==='All' || p.category===category));
     $('#productGrid').innerHTML = list.map(p=>{
-      const edit = state.productEdits?.[p.id] || {};
+      const edit = sharedContentLoaded ? {} : (state.productEdits?.[p.id] || {});
       return `<article class="product-card"><button class="product-image" data-product="${p.id}" aria-label="Enquire about ${edit.name || p.name}"><img class="js-bakery-image" data-file="${String(edit.image || p.image).split('/').pop()}" src="${image(edit.image || p.image)}" alt="${edit.name || p.name}" loading="lazy"><span class="product-tag">${edit.tag || p.tag}</span><span class="product-arrow">↗</span></button><div class="product-meta"><div><p>${edit.category || p.category}</p><h3>${edit.name || p.name}</h3><span>${edit.description || p.description}</span></div><button class="mini-enquire" data-product="${p.id}">Enquire ↗</button></div></article>`;
     }).join('') || '<p class="empty-products">A new collection is on its way. Please check back soon.</p>';
     attachImageFallbacks($('#productGrid'));
-    $$('[data-product]').forEach(el=>el.addEventListener('click',()=>{ const p=[...products, ...JSON.parse(localStorage.getItem('anuradha-cakes-extra-products') || '[]')].find(x=>x.id===el.dataset.product); if(!p)return; $('#customCakeForm').elements.message.value = (state.productEdits?.[p.id]?.name || p.name); $('#studio').scrollIntoView({behavior:'smooth'}); }));
+    $$('[data-product]').forEach(el=>el.addEventListener('click',()=>{ const p=[...products, ...JSON.parse(localStorage.getItem('anuradha-cakes-extra-products') || '[]')].find(x=>x.id===el.dataset.product); if(!p)return; $('#customCakeForm').elements.message.value = (sharedContentLoaded ? p.name : (state.productEdits?.[p.id]?.name || p.name)); $('#studio').scrollIntoView({behavior:'smooth'}); }));
   }
   function showToast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3400); }
   function formData(){
@@ -431,6 +446,44 @@
       }
     });
   });
+  async function loadSharedSiteContent(){
+    const apiBase=String(config.apiBaseUrl||'').replace(/\/+$/,'');
+    if(!apiBase) return false;
+    try{
+      const response=await fetch(apiBase+'/api/site-content',{headers:{'Accept':'application/json'}});
+      if(!response.ok) return false;
+      const data=await response.json();
+      if(!data.ok) return false;
+      if(Array.isArray(data.products)){
+        products.splice(0,products.length,...data.products.map(item=>({...item,image:image(item.image)})));
+      }
+      if(Array.isArray(data.heroBanners) && data.heroBanners.length){
+        defaultSlides.splice(0,defaultSlides.length,...data.heroBanners.map(item=>({
+          ...item,image:image(item.image),title:item.title||'',link:item.link||'#cakes',
+          cta:item.cta||'Explore the collection'
+        })));
+      }
+      cmsSeasonalBanners=Array.isArray(data.seasonalBanners)?data.seasonalBanners.map(item=>({...item,image:image(item.image)})):[];
+      sharedContentLoaded=true;
+      state={...state,hidden:[],deleted:[],productEdits:{},heroSlides:{},seasonal:[]};
+      window.dispatchEvent(new CustomEvent('bakery:shared-content-loaded',{detail:{blogs:Array.isArray(data.blogs)?data.blogs:[]}}));
+      return true;
+    }catch(error){
+      console.warn('Shared bakery content could not be loaded; using the built-in website content.',error);
+      return false;
+    }
+  }
+
+  async function initialisePublicPage(){
+    await loadSharedSiteContent();
+    rebuildSlides();
+    renderProducts();
+    attachImageFallbacks();
+    updatePreview();
+    showSlide(0);
+    resetTimer();
+  }
+
   $('#year').textContent=new Date().getFullYear();
-  renderProducts(); attachImageFallbacks(); updatePreview(); showSlide(0); resetTimer();
+  initialisePublicPage();
 })();
