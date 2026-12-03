@@ -234,7 +234,7 @@
     d.referenceName=$('#referenceImage').files[0]?.name || '';
     lastCustomBrief=buildBrief(d);
 
-    // React + Three.js listen for this event and rebuild the interactive 3D cake.
+    // The photo preview and the interactive 3D modal both listen for this complete design state.
     window.dispatchEvent(new CustomEvent('cake-design:update', {
       detail: {
         flavour:d.flavour || 'Vanilla',
@@ -247,7 +247,7 @@
         accentColour:d.accentColour || '#fff4e8',
         tiers:d.tiers || 'Single tier',
         topBorder:d.topBorder || 'Classic shell piping',
-        sideBorder:d.sideBorder || 'Pearl border',
+        sideBorder:d.sideBorder || 'Classic shell piping',
         sideFinish:d.sideFinish || 'Smooth buttercream',
         decorations:d.decorations || [],
         message:d.message || ''
