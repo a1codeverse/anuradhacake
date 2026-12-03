@@ -742,36 +742,51 @@ function addPipedDollop(parent, x, y, z, scale = 1, tint = "#fff4e8") {
   parent.add(base);
 }
 
+function getPerimeterOutward(shape, point, tangent) {
+  const outward = new THREE.Vector3(tangent.z, 0, -tangent.x).normalize();
+  if (outward.dot(point) < 0) outward.negate();
+  return outward;
+}
+
 function addShellPipingBorder(parent, shape, radius, y, tint) {
-  const count = shape === "Round" ? 38 : 40;
+  const count = shape === "Round" ? 52 : shape === "Heart" ? 52 : 56;
   const points = cakePerimeter(shape, radius, count);
-  const cream = material(tint, { roughness: 0.48, clearcoat: 0.14, texture: "piping", bumpScale: 0.005 });
+  const cream = material(tint, {
+    roughness: 0.47,
+    clearcoat: 0.12,
+    texture: "piping",
+    bumpScale: 0.003
+  });
+
+  // A restrained continuous base bead, almost hidden under each shell,
+  // mirrors the thin icing line used by a real piping bag.
+  addPipingTube(parent, shape, radius * 0.998, y + 0.006, 0.010, tint);
+
   for (let i = 0; i < points.length; i++) {
-    const p = points[i];
+    const point = points[i];
     const previous = points[(i - 1 + points.length) % points.length];
     const next = points[(i + 1) % points.length];
     const tangent = next.clone().sub(previous).normalize();
-    const outward = new THREE.Vector3(p.x, 0, p.z).normalize();
-    // Each shell is a short, overlapping teardrop with a raised scalloped crown.
-    const half = p.distanceTo(next) * 0.68;
-    const left = p.clone().addScaledVector(tangent, -half);
-    const right = p.clone().addScaledVector(tangent, half);
-    left.addScaledVector(outward, -0.012);
-    right.addScaledVector(outward, -0.012);
-    left.y = y;
-    right.y = y;
-    const crown = p.clone().addScaledVector(outward, 0.030);
-    crown.y = y + 0.068;
-    const archPts = [
+    const outward = getPerimeterOutward(shape, point, tangent);
+    const spacing = point.distanceTo(next);
+    const half = spacing * 0.57;
+
+    const left = point.clone().addScaledVector(tangent, -half).addScaledVector(outward, -0.004);
+    const right = point.clone().addScaledVector(tangent, half).addScaledVector(outward, -0.004);
+    const crown = point.clone().addScaledVector(outward, 0.018);
+    left.y = y + 0.008;
+    right.y = y + 0.008;
+    crown.y = y + 0.050;
+
+    const curve = new THREE.CatmullRomCurve3([
       left,
-      left.clone().lerp(crown, 0.32).addScaledVector(outward, 0.012),
+      left.clone().lerp(crown, 0.38).addScaledVector(outward, 0.004),
       crown,
-      right.clone().lerp(crown, 0.32).addScaledVector(outward, 0.012),
+      right.clone().lerp(crown, 0.38).addScaledVector(outward, 0.004),
       right
-    ];
-    const curve = new THREE.CatmullRomCurve3(archPts);
+    ]);
     const shell = new THREE.Mesh(
-      makeFlutedPipingGeometry(curve, 32, 16, 0.038, 10, 0.22, true),
+      makeFlutedPipingGeometry(curve, 36, 18, 0.027, 12, 0.19, true),
       cream
     );
     shell.castShadow = true;
@@ -779,23 +794,41 @@ function addShellPipingBorder(parent, shape, radius, y, tint) {
     parent.add(shell);
   }
 }
+
 function addTwistedRopeBorder(parent, shape, radius, y, tint) {
-  const points = cakePerimeter(shape, radius, 160);
-  const path = points.map((p) => new THREE.Vector3(p.x, y, p.z));
-  const cream = material(tint, { roughness: 0.44, clearcoat: 0.16 });
-  parent.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(path, true), 240, 0.026, 10, true), cream));
+  const points = cakePerimeter(shape, radius, 240);
+  const basePath = points.map((point) => new THREE.Vector3(point.x, y, point.z));
+  const cream = material(tint, { roughness: 0.46, clearcoat: 0.12, texture: "piping", bumpScale: 0.003 });
+  const base = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(basePath, true), 360, 0.014, 10, true),
+    cream
+  );
+  parent.add(base);
+
+  // Two fine fluted strands twist around the perimeter like a 2D nozzle rope.
+  const turns = 22;
   [0, Math.PI].forEach((phase) => {
-    const strand = points.map((p, i) => {
-      const t = i / points.length * Math.PI * 2;
-      const outward = new THREE.Vector3(p.x, 0, p.z).normalize();
+    const strand = points.map((point, i) => {
+      const t = i / points.length;
+      const angle = t * Math.PI * 2 * turns + phase;
+      const previous = points[(i - 1 + points.length) % points.length];
+      const next = points[(i + 1) % points.length];
+      const tangent = next.clone().sub(previous).normalize();
+      const outward = getPerimeterOutward(shape, point, tangent);
       return new THREE.Vector3(
-        p.x + outward.x * 0.024 * Math.cos(t * 12 + phase),
-        y + 0.024 * Math.sin(t * 12 + phase),
-        p.z + outward.z * 0.024 * Math.cos(t * 12 + phase)
+        point.x + outward.x * (0.012 + 0.010 * Math.cos(angle)),
+        y + 0.010 * Math.sin(angle),
+        point.z + outward.z * (0.012 + 0.010 * Math.cos(angle))
       );
     });
-    const curve = new THREE.CatmullRomCurve3(strand, true);
-    parent.add(new THREE.Mesh(makeFlutedPipingGeometry(curve, 720, 9, 0.013, 7, 0.12, false), cream));
+    const curve = new THREE.CatmullRomCurve3(strand, true, "centripetal", 0.35);
+    const mesh = new THREE.Mesh(
+      makeFlutedPipingGeometry(curve, 960, 10, 0.012, 8, 0.16, false),
+      cream
+    );
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    parent.add(mesh);
   });
 }
 
@@ -823,20 +856,55 @@ function getPipedStarGeometry() {
   return geometry;
 }
 
+function makeStarTipDomeGeometry() {
+  const profile = [
+    { y: 0.000, r: 0.046 },
+    { y: 0.010, r: 0.066 },
+    { y: 0.026, r: 0.060 },
+    { y: 0.046, r: 0.043 },
+    { y: 0.064, r: 0.022 },
+    { y: 0.075, r: 0.002 }
+  ];
+  const radialSegments = 48;
+  const positions = [];
+  const indices = [];
+  profile.forEach((ring) => {
+    for (let j = 0; j <= radialSegments; j++) {
+      const angle = (j / radialSegments) * Math.PI * 2;
+      const flutedRadius = ring.r * (1 + 0.16 * Math.cos(8 * angle));
+      positions.push(Math.cos(angle) * flutedRadius, ring.y, Math.sin(angle) * flutedRadius);
+    }
+  });
+  for (let i = 0; i < profile.length - 1; i++) {
+    for (let j = 0; j < radialSegments; j++) {
+      const a = i * (radialSegments + 1) + j;
+      const b = a + radialSegments + 1;
+      indices.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 function addStarBorder(parent, shape, radius, y, tint) {
-  const points = cakePerimeter(shape, radius, 32);
-  const geometry = getPipedStarGeometry();
-  const starMaterial = material(tint, { roughness: 0.46, clearcoat: 0.16 });
-  const stars = new THREE.InstancedMesh(geometry, starMaterial, points.length);
+  const points = cakePerimeter(shape, radius, shape === "Round" ? 42 : 40);
+  const geometry = makeStarTipDomeGeometry();
+  const cream = material(tint, { roughness: 0.44, clearcoat: 0.16, texture: "piping", bumpScale: 0.003 });
+  const stars = new THREE.InstancedMesh(geometry, cream, points.length);
   const dummy = new THREE.Object3D();
-  points.forEach((p, i) => {
-    dummy.position.set(p.x, y + 0.03, p.z);
-    dummy.rotation.set(0, Math.atan2(p.x, p.z), (i % 2 ? 1 : -1) * 0.045);
-    dummy.scale.setScalar(0.82 + (i % 3) * 0.04);
+  points.forEach((point, i) => {
+    dummy.position.set(point.x, y + 0.012, point.z);
+    dummy.rotation.y = Math.atan2(point.x, point.z) + (i % 2) * 0.12;
+    dummy.scale.setScalar(0.88 + (i % 3) * 0.05);
     dummy.updateMatrix();
     stars.setMatrixAt(i, dummy.matrix);
   });
   stars.instanceMatrix.needsUpdate = true;
+  stars.castShadow = true;
+  stars.receiveShadow = true;
   parent.add(stars);
 }
 
@@ -851,19 +919,25 @@ function addLeafBorder(parent, shape, radius, y) {
 }
 
 function addWavePipe(parent, shape, radius, y, tint, amplitude, phase, radialOffset, tubeSize, cycles) {
-  const points = cakePerimeter(shape, radius, 192);
-  const wave = points.map((p, i) => {
+  const points = cakePerimeter(shape, radius, 240);
+  const wave = points.map((point, i) => {
     const t = i / points.length;
-    const outward = new THREE.Vector3(p.x, 0, p.z).normalize();
+    const tangent = points[(i + 1) % points.length].clone()
+      .sub(points[(i - 1 + points.length) % points.length]).normalize();
+    const outward = getPerimeterOutward(shape, point, tangent);
     return new THREE.Vector3(
-      p.x + outward.x * radialOffset,
+      point.x + outward.x * radialOffset,
       y + amplitude * Math.sin(t * cycles * Math.PI * 2 + phase),
-      p.z + outward.z * radialOffset
+      point.z + outward.z * radialOffset
     );
   });
-  const curve = new THREE.CatmullRomCurve3(wave, true);
-  const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, 720, tubeSize, 10, true), material(tint, { roughness: 0.43, clearcoat: 0.18 }));
+  const curve = new THREE.CatmullRomCurve3(wave, true, "centripetal", 0.35);
+  const mesh = new THREE.Mesh(
+    makeFlutedPipingGeometry(curve, 960, 10, tubeSize, 8, 0.15, false),
+    material(tint, { roughness: 0.44, clearcoat: 0.14, texture: "piping", bumpScale: 0.003 })
+  );
   mesh.castShadow = true;
+  mesh.receiveShadow = true;
   parent.add(mesh);
 }
 
@@ -921,31 +995,37 @@ function addGrassBorder(parent, shape, radius, y, tint) {
 }
 
 function addRosetteBorder(parent, shape, radius, y, tint) {
-  const points = cakePerimeter(shape, radius, shape === "Round" ? 24 : 28);
-  const cream = material(tint, { roughness: 0.48, clearcoat: 0.18, texture: "piping", bumpScale: 0.005 });
-  points.forEach((p, i) => {
-    const outward = new THREE.Vector3(p.x, 0, p.z).normalize();
-    const centre = p.clone().addScaledVector(outward, 0.018);
+  const points = cakePerimeter(shape, radius, shape === "Round" ? 34 : 32);
+  const cream = material(tint, { roughness: 0.46, clearcoat: 0.16, texture: "piping", bumpScale: 0.003 });
+  points.forEach((point, i) => {
+    const previous = points[(i - 1 + points.length) % points.length];
+    const next = points[(i + 1) % points.length];
+    const tangent = next.clone().sub(previous).normalize();
+    const outward = getPerimeterOutward(shape, point, tangent);
+    const centre = point.clone().addScaledVector(outward, 0.012);
     const spiral = [];
-    for (let step = 0; step <= 56; step++) {
-      const t = step / 56;
-      const angle = t * Math.PI * 4.4 + (i % 2) * 0.35;
-      const r = 0.094 * (1 - t) + 0.010;
+    for (let step = 0; step <= 64; step++) {
+      const t = step / 64;
+      const angle = t * Math.PI * 4.3 + (i % 2) * 0.18;
+      const r = 0.066 * (1 - t) + 0.006;
       spiral.push(new THREE.Vector3(
-        centre.x + Math.cos(angle) * r,
-        y + 0.012 + 0.014 * Math.sin(t * Math.PI * 2),
-        centre.z + Math.sin(angle) * r
+        centre.x + Math.cos(angle) * r * tangent.x + Math.sin(angle) * r * outward.x,
+        y + 0.010 + 0.005 * Math.sin(t * Math.PI * 2),
+        centre.z + Math.cos(angle) * r * tangent.z + Math.sin(angle) * r * outward.z
       ));
     }
     const curve = new THREE.CatmullRomCurve3(spiral);
-    const swirl = new THREE.Mesh(makeFlutedPipingGeometry(curve, 112, 12, 0.027, 8, 0.20, false), cream);
+    const swirl = new THREE.Mesh(
+      makeFlutedPipingGeometry(curve, 128, 12, 0.019, 10, 0.18, true),
+      cream
+    );
     swirl.castShadow = true;
     swirl.receiveShadow = true;
     parent.add(swirl);
-    const cushion = new THREE.Mesh(new THREE.SphereGeometry(0.088, 18, 14), cream);
+
+    const cushion = new THREE.Mesh(new THREE.SphereGeometry(0.052, 18, 14), cream);
     cushion.scale.set(1, 0.28, 1);
-    cushion.position.set(centre.x, y + 0.004, centre.z);
-    cushion.castShadow = true;
+    cushion.position.set(centre.x, y + 0.003, centre.z);
     parent.add(cushion);
   });
 }
@@ -954,30 +1034,19 @@ function addPipingBorder(parent, shape, radius, y, style, tint) {
   if (!style || style === "No border") return;
   const label = String(style).toLowerCase();
 
-  // Use the bakery piping photo atlas as the visible icing surface, supported
-  // by a soft continuous buttercream bead underneath for real 3D volume.
-  let photoStyle = null;
-  if (label.includes("shell")) photoStyle = "shell";
-  else if (label.includes("rosette") || label.includes("swirl")) photoStyle = "rosette";
-  else if (label.includes("rope")) photoStyle = "rope";
-  else if (label.includes("star") || label.includes("drop")) photoStyle = "star";
-  if (photoStyle) {
-    addPipingTube(parent, shape, radius, y - 0.012, 0.026, tint);
-    if (addPhotoPipingBand(parent, shape, radius, y + 0.005, tint, photoStyle)) return;
-  }
-
+  // These are modeled as raised buttercream extrusions, not flat photo strips,
+  // so the piping keeps its nozzle ridges, volume and natural shadows in 3D.
   if (label.includes("pearl") || label.includes("bead")) {
-    cakePerimeter(shape, radius, 64).forEach((p, i) => {
-      const size = 0.041 + (i % 3) * 0.003;
-      addPearl(parent, p.x, y + (i % 2) * 0.003, p.z, size, tint);
+    cakePerimeter(shape, radius, 88).forEach((point, i) => {
+      addPearl(parent, point.x, y + (i % 2) * 0.0015, point.z, 0.031 + (i % 3) * 0.002, tint);
     });
     return;
   }
-  if (label.includes("shell")) {
+  if (label.includes("shell") || label.includes("classic")) {
     addShellPipingBorder(parent, shape, radius, y, tint);
     return;
   }
-  if (label.includes("swirl") || label.includes("rosette")) {
+  if (label.includes("rosette") || label.includes("swirl")) {
     addRosetteBorder(parent, shape, radius, y, tint);
     return;
   }
@@ -985,44 +1054,43 @@ function addPipingBorder(parent, shape, radius, y, style, tint) {
     addTwistedRopeBorder(parent, shape, radius, y, tint);
     return;
   }
-  if (style === "Double piping") {
-    addPipingTube(parent, shape, radius, y - 0.028, 0.023, tint);
-    addPipingTube(parent, shape, radius, y + 0.038, 0.023, tint);
+  if (label.includes("double")) {
+    addPipingTube(parent, shape, radius, y - 0.024, 0.015, tint);
+    addPipingTube(parent, shape, radius, y + 0.025, 0.015, tint);
     return;
   }
-  if (style === "Drop flower border") {
+  if (label.includes("drop flower")) {
     addDropFlowerBorder(parent, shape, radius, y, tint);
     return;
   }
-  if (style === "Star border") {
+  if (label.includes("star")) {
     addStarBorder(parent, shape, radius, y, tint);
     return;
   }
-  if (style === "Leaf border") {
+  if (label.includes("leaf")) {
     addLeafBorder(parent, shape, radius, y, tint);
     return;
   }
-  if (style === "Wave border") {
-    addWavePipe(parent, shape, radius, y, tint, 0.035, 0, 0.008, 0.032, 18);
-    addWavePipe(parent, shape, radius, y - 0.046, tint, 0.018, Math.PI, -0.012, 0.014, 18);
+  if (label.includes("wave")) {
+    addWavePipe(parent, shape, radius, y, tint, 0.026, 0, 0.008, 0.020, 18);
+    addWavePipe(parent, shape, radius, y - 0.033, tint, 0.014, Math.PI, -0.010, 0.012, 18);
     return;
   }
-  if (style === "Ribbon border") {
-    addWavePipe(parent, shape, radius, y, tint, 0.028, 0, 0.012, 0.024, 20);
-    addWavePipe(parent, shape, radius, y, tint, 0.028, Math.PI, -0.012, 0.024, 20);
+  if (label.includes("ribbon")) {
+    addWavePipe(parent, shape, radius, y, tint, 0.022, 0, 0.010, 0.016, 18);
+    addWavePipe(parent, shape, radius, y, tint, 0.022, Math.PI, -0.010, 0.016, 18);
     return;
   }
-  if (style === "Basket weave border") {
+  if (label.includes("basket")) {
     addBasketWeaveBorder(parent, shape, radius, y, tint);
     return;
   }
-  if (style === "Grass border") {
+  if (label.includes("grass")) {
     addGrassBorder(parent, shape, radius, y, tint);
     return;
   }
   addShellPipingBorder(parent, shape, radius, y, tint);
 }
-
 
 function addCakeSideFinish(parent,shape,radius,baseY,height,finish,tint){if(!finish||finish==="Smooth buttercream")return;if(finish==="Vertical comb lines"){const geo=new THREE.CylinderGeometry(.012,.012,height*.88,7);cakePerimeter(shape,radius*1.004,42).forEach(p=>{const line=new THREE.Mesh(geo,material(tint,{roughness:.56}));line.position.set(p.x,baseY+height*.5,p.z);line.castShadow=true;parent.add(line);});}else if(finish==="Horizontal ridges"){[.28,.5,.72].forEach(r=>addPipingTube(parent,shape,radius*1.004,baseY+height*r,.018,tint));}}
 function addBow(parent,angle,radius,y,tint){const g=new THREE.Group(),mat=material(tint,{roughness:.28,clearcoat:.82}),loop=new THREE.TorusGeometry(.095,.028,12,28),l=new THREE.Mesh(loop,mat),r=new THREE.Mesh(loop,mat);l.scale.set(1.08,.82,.55);l.position.set(-.105,.015,.012);l.rotation.z=-.3;r.scale.set(1.08,.82,.55);r.position.set(.105,.015,.012);r.rotation.z=.3;const knot=new THREE.Mesh(new THREE.SphereGeometry(.052,18,14),mat);knot.position.z=.045;const tail=new THREE.Shape();tail.moveTo(-.035,0);tail.lineTo(.035,0);tail.lineTo(.045,-.20);tail.lineTo(0,-.15);tail.lineTo(-.045,-.20);tail.closePath();const t1=new THREE.Mesh(new THREE.ShapeGeometry(tail),mat),t2=new THREE.Mesh(new THREE.ShapeGeometry(tail),mat);t1.position.set(-.055,-.04,.025);t2.position.set(.02,-.04,.025);g.add(l,r,knot,t1,t2);g.position.set(Math.sin(angle)*radius,y,Math.cos(angle)*radius);g.rotation.y=angle;g.traverse(o=>{if(o.isMesh)o.castShadow=true;});parent.add(g);}
