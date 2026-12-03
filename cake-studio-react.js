@@ -511,42 +511,60 @@ function loadRealisticButtercreamRose() {
 
 function addPhotoButtercreamRoseCluster(parent, texture, radius, topY) {
   if (!texture) return null;
-  const width = radius * 1.34;
-  const height = width * (316 / 480);
-  const geometry = new THREE.PlaneGeometry(width, height, 24, 18);
-  const positions = geometry.attributes.position;
-  // Slightly crowned icing surface; the blooms remain separate transparent cutouts.
-  for (let i = 0; i < positions.count; i++) {
-    const px = positions.getX(i) / (width * 0.5);
-    const py = positions.getY(i) / (height * 0.5);
-    const distance = Math.min(1, Math.sqrt(px * px + py * py));
-    positions.setZ(i, 0.018 + 0.040 * Math.pow(distance, 2.35));
-  }
-  geometry.computeVertexNormals();
-  const flowerMap = texture.clone();
-  flowerMap.userData.sharedDecoration = false;
-  flowerMap.wrapS = THREE.ClampToEdgeWrapping;
-  flowerMap.wrapT = THREE.ClampToEdgeWrapping;
-  flowerMap.needsUpdate = true;
-  const flowerMaterial = new THREE.MeshStandardMaterial({
-    map: flowerMap,
-    color: "#fff8f3",
-    roughness: 0.62,
-    metalness: 0,
-    transparent: true,
-    alphaTest: 0.045,
-    side: THREE.DoubleSide,
-    depthWrite: false
+
+  // The source is a high-resolution photograph of three separate buttercream
+  // roses. Crop each bloom into its own gently domed mesh so the arrangement
+  // has real depth, natural spacing and individual shadows instead of reading
+  // as one flat rectangular decoration.
+  const blooms = [
+    { sx: 30, sy: 111, sw: 176, sh: 166, x: -0.405, z: 0.075, size: 0.56, turn: -0.13 },
+    { sx: 155, sy: 6, sw: 170, sh: 158, x: 0.015, z: -0.105, size: 0.60, turn: 0.035 },
+    { sx: 314, sy: 115, sw: 161, sh: 173, x: 0.405, z: 0.095, size: 0.55, turn: 0.16 }
+  ];
+  const created = [];
+  blooms.forEach((bloom, index) => {
+    const width = radius * bloom.size;
+    const height = width * (bloom.sh / bloom.sw);
+    const geometry = new THREE.PlaneGeometry(width, height, 20, 18);
+    const positions = geometry.attributes.position;
+    for (let i = 0; i < positions.count; i++) {
+      const px = positions.getX(i) / (width * 0.5);
+      const py = positions.getY(i) / (height * 0.5);
+      const distance = Math.min(1, Math.sqrt(px * px + py * py));
+      positions.setZ(i, 0.012 + 0.050 * Math.pow(distance, 2.1));
+    }
+    geometry.computeVertexNormals();
+
+    const flowerMap = texture.clone();
+    flowerMap.userData.sharedDecoration = false;
+    flowerMap.wrapS = THREE.ClampToEdgeWrapping;
+    flowerMap.wrapT = THREE.ClampToEdgeWrapping;
+    flowerMap.repeat.set(bloom.sw / 480, bloom.sh / 316);
+    flowerMap.offset.set(bloom.sx / 480, 1 - (bloom.sy + bloom.sh) / 316);
+    flowerMap.needsUpdate = true;
+
+    const flowerMaterial = new THREE.MeshPhysicalMaterial({
+      map: flowerMap,
+      color: "#fffaf6",
+      roughness: 0.72,
+      metalness: 0,
+      clearcoat: 0.06,
+      transparent: true,
+      alphaTest: 0.055,
+      side: THREE.DoubleSide,
+      depthWrite: false
+    });
+    const flower = new THREE.Mesh(geometry, flowerMaterial);
+    flower.rotation.x = -Math.PI / 2;
+    flower.rotateY(bloom.turn);
+    flower.position.set(radius * bloom.x, topY + 0.060 + index * 0.003, radius * bloom.z);
+    flower.castShadow = true;
+    flower.receiveShadow = true;
+    flower.renderOrder = 5 + index;
+    parent.add(flower);
+    created.push(flower);
   });
-  const cluster = new THREE.Mesh(geometry, flowerMaterial);
-  cluster.rotation.x = -Math.PI / 2;
-  cluster.rotateZ(0.06);
-  cluster.position.set(0, topY + 0.052, radius * 0.015);
-  cluster.castShadow = true;
-  cluster.receiveShadow = true;
-  cluster.renderOrder = 5;
-  parent.add(cluster);
-  return cluster;
+  return created;
 }
 function addRoseArrangement(parent, radius, topY) {
   const y = topY + 0.048;
@@ -969,29 +987,42 @@ function addRosetteBorder(parent, shape, radius, y, tint) {
 
 function addPipingBorder(parent, shape, radius, y, style, tint) {
   if (!style || style === "No border") return;
-  if (style === "Pearl border" || style === "Bead border") {
-    cakePerimeter(shape, radius, 64).forEach((p) => addPearl(parent, p.x, y, p.z, 0.046, tint));
+  const label = String(style).toLowerCase();
+
+  // Use the bakery piping photo atlas as the visible icing surface, supported
+  // by a soft continuous buttercream bead underneath for real 3D volume.
+  let photoStyle = null;
+  if (label.includes("shell")) photoStyle = "shell";
+  else if (label.includes("rosette") || label.includes("swirl")) photoStyle = "rosette";
+  else if (label.includes("rope")) photoStyle = "rope";
+  else if (label.includes("star") || label.includes("drop")) photoStyle = "star";
+  if (photoStyle) {
+    addPipingTube(parent, shape, radius, y - 0.012, 0.026, tint);
+    if (addPhotoPipingBand(parent, shape, radius, y + 0.005, tint, photoStyle)) return;
+  }
+
+  if (label.includes("pearl") || label.includes("bead")) {
+    cakePerimeter(shape, radius, 64).forEach((p, i) => {
+      const size = 0.041 + (i % 3) * 0.003;
+      addPearl(parent, p.x, y + (i % 2) * 0.003, p.z, size, tint);
+    });
     return;
   }
-  if (style === "Shell border") {
+  if (label.includes("shell")) {
     addShellPipingBorder(parent, shape, radius, y, tint);
     return;
   }
-  if (style === "Swirl border" || style === "Rosette border" || style === "Rosette piping") {
+  if (label.includes("swirl") || label.includes("rosette")) {
     addRosetteBorder(parent, shape, radius, y, tint);
     return;
   }
-  if (style === "Rope piping" || style === "Rope border") {
+  if (label.includes("rope")) {
     addTwistedRopeBorder(parent, shape, radius, y, tint);
     return;
   }
   if (style === "Double piping") {
     addPipingTube(parent, shape, radius, y - 0.028, 0.023, tint);
     addPipingTube(parent, shape, radius, y + 0.038, 0.023, tint);
-    return;
-  }
-  if (style === "Rosette piping" || style === "Rosette border") {
-    cakePerimeter(shape, radius, 30).forEach((p) => addPipedDollop(parent, p.x, y - 0.012, p.z, 0.78, tint));
     return;
   }
   if (style === "Drop flower border") {
