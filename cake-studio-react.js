@@ -478,30 +478,133 @@ function addFivePetalButtercreamFlower(parent, x, z, y, scale = 1, tint = "#e7a6
 
 let realisticButtercreamHydrangeaTexture = null;
 
+function makePipedRosePetalGeometry(length, width, cup, edgeCurl) {
+  const across = 20;
+  const along = 26;
+  const positions = [];
+  const indices = [];
+
+  for (let row = 0; row <= along; row++) {
+    const v = row / along;
+    for (let col = 0; col <= across; col++) {
+      const u = (col / across) * 2 - 1;
+      const taper = Math.pow(Math.max(0.001, Math.sin(Math.PI * (0.06 + v * 0.88))), 0.58);
+      const halfWidth = width * 0.5 * taper;
+      const x = length * v;
+      const z = u * halfWidth;
+      const cupLift = cup * (1 - u * u) * Math.sin(v * Math.PI * 0.92);
+      const curledLip = edgeCurl * Math.pow(Math.abs(u), 2.6) * Math.pow(v, 1.65);
+      const softRuffle = 0.0035 * Math.sin(v * Math.PI * 9 + u * 2.8) * Math.pow(v, 1.45);
+      const rise = 0.014 + 0.018 * Math.sin(v * Math.PI) + cupLift + curledLip + softRuffle;
+      positions.push(x, rise, z);
+    }
+  }
+  for (let row = 0; row < along; row++) {
+    for (let col = 0; col < across; col++) {
+      const a = row * (across + 1) + col;
+      const b = a + across + 1;
+      indices.push(a, b, a + 1, b, b + 1, a + 1);
+    }
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  geometry.computeBoundingSphere();
+  return geometry;
+}
+
+function addPipedButtercreamRose(parent, x, z, y, scale, tint) {
+  const rose = new THREE.Group();
+  const baseColour = new THREE.Color(tint);
+  const highlight = new THREE.Color("#fff0eb");
+
+  // The overlapping rows open outward; each petal is a separate cupped mesh
+  // with a turned edge, like petals piped one at a time with a petal nozzle.
+  const layers = [
+    { count: 5, ring: 0.006, length: 0.112, width: 0.082, lift: 0.074, cup: 0.036, curl: 0.020, shade: 0.01, offset: 0.10 },
+    { count: 7, ring: 0.030, length: 0.142, width: 0.104, lift: 0.043, cup: 0.031, curl: 0.027, shade: 0.10, offset: 0.48 },
+    { count: 9, ring: 0.057, length: 0.158, width: 0.112, lift: 0.016, cup: 0.026, curl: 0.032, shade: 0.16, offset: 0.18 }
+  ];
+
+  layers.forEach((layer, layerIndex) => {
+    const geometry = makePipedRosePetalGeometry(layer.length, layer.width, layer.cup, layer.curl);
+    for (let i = 0; i < layer.count; i++) {
+      const angle = (i / layer.count) * Math.PI * 2 + layer.offset;
+      const variation = ((i * 7 + layerIndex * 3) % 5) * 0.018;
+      const petalColour = baseColour.clone().lerp(highlight, Math.min(0.27, layer.shade + variation));
+      const petalMaterial = material(petalColour, {
+        roughness: 0.53,
+        clearcoat: 0.12,
+        texture: "piping",
+        bumpScale: 0.0025
+      });
+      petalMaterial.side = THREE.DoubleSide;
+
+      const petal = new THREE.Mesh(geometry, petalMaterial);
+      petal.position.set(
+        Math.cos(angle) * layer.ring * scale,
+        layer.lift * scale,
+        Math.sin(angle) * layer.ring * scale
+      );
+      petal.rotation.y = -angle;
+      petal.rotation.z = layerIndex === 2 ? 0.12 : layerIndex === 1 ? 0.04 : -0.08;
+      petal.scale.setScalar(scale);
+      petal.castShadow = true;
+      petal.receiveShadow = true;
+      rose.add(petal);
+    }
+  });
+
+  // A tight, rising spiral forms the rolled centre instead of a flat pink disk.
+  const centrePath = [];
+  for (let i = 0; i <= 76; i++) {
+    const t = i / 76;
+    const angle = t * Math.PI * 5.1;
+    const r = scale * (0.040 * (1 - t) + 0.0035);
+    centrePath.push(new THREE.Vector3(
+      Math.cos(angle) * r,
+      scale * (0.070 + 0.064 * t),
+      Math.sin(angle) * r
+    ));
+  }
+  const centreCurve = new THREE.CatmullRomCurve3(centrePath);
+  const centre = new THREE.Mesh(
+    makeFlutedPipingGeometry(centreCurve, 144, 14, 0.010 * scale, 10, 0.18, true),
+    material(baseColour.clone().lerp(highlight, 0.06), {
+      roughness: 0.49, clearcoat: 0.13, texture: "piping", bumpScale: 0.002
+    })
+  );
+  centre.castShadow = true;
+  rose.add(centre);
+
+  rose.position.set(x, y, z);
+  parent.add(rose);
+  return rose;
+}
+
 function addRoseArrangement(parent, radius, topY, shape = "Round") {
-  // Three individual, layered piped roses sit as a compact cluster toward
-  // the back of the cake, leaving the front available for messages/toppings.
   const flowers = [
-    { x: -0.34, z: -0.27, size: 0.72, colour: "#cf7f96" },
-    { x:  0.00, z: -0.40, size: 0.78, colour: "#e7a6b5" },
-    { x:  0.34, z: -0.27, size: 0.70, colour: "#f0bdc6" }
+    { x: -0.28, z: -0.20, size: 0.82, colour: "#c9748d" },
+    { x:  0.00, z: -0.37, size: 0.88, colour: "#dfa0af" },
+    { x:  0.28, z: -0.20, size: 0.80, colour: "#edb3bd" }
   ];
   flowers.forEach((flower) => {
-    addFlower(
+    addPipedButtercreamRose(
       parent,
       flower.x * radius,
       flower.z * radius,
-      topY + 0.095,
+      topY + 0.075,
       flower.size,
       flower.colour
     );
   });
 
-  // Soft green piped leaves tuck the blooms together like a bakery finish.
-  addButtercreamLeaf(parent, -radius * 0.28, -radius * 0.12, topY + 0.075, -0.85, 0.58);
-  addButtercreamLeaf(parent,  radius * 0.27, -radius * 0.12, topY + 0.075,  2.35, 0.58);
-  addButtercreamLeaf(parent,  0, -radius * 0.58, topY + 0.075,  0.25, 0.52);
+  addButtercreamLeaf(parent, -radius * 0.36, -radius * 0.12, topY + 0.070, -0.78, 0.54);
+  addButtercreamLeaf(parent,  radius * 0.36, -radius * 0.12, topY + 0.070,  2.32, 0.54);
+  addButtercreamLeaf(parent,  0, -radius * 0.57, topY + 0.070,  0.22, 0.48);
 }
+
 function addPhotoHydrangeaCluster(parent, texture, radius, topY) {
   if (!texture) return false;
   const width = radius * 0.92;
@@ -564,38 +667,53 @@ function addPearl(parent, x, y, z, size = 0.045, tint = "#fff2df") {
   parent.add(pearl);
 }
 
-function addChocolateDrips(parent, radius, topY, height, colour) {
-  const chocolate = material(colour, { roughness: 0.28, clearcoat: 0.55 });
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.99, 0.075, 14, 100), chocolate);
-  ring.rotation.x = Math.PI / 2;
-  ring.position.y = topY + 0.015;
-  ring.castShadow = true;
-  parent.add(ring);
+function addChocolateDrips(parent, radius, topY, height, colour, shape = "Round") {
+  const chocolate = material(colour, { roughness: 0.30, clearcoat: 0.42 });
+  const perimeter = cakePerimeter(shape, radius * 0.988, shape === "Round" ? 120 : 144);
+  const winding = getPerimeterWinding(perimeter);
+  const topPath = perimeter.map((point) => new THREE.Vector3(point.x, topY + 0.012, point.z));
 
-  for (let i = 0; i < 15; i++) {
-    const angle = (Math.PI * 2 * i) / 15;
-    const length = 0.24 + (i % 4) * 0.10;
+  // A slim ganache lip traces the selected cake outline exactly.
+  const lip = new THREE.Mesh(
+    new THREE.TubeGeometry(new THREE.CatmullRomCurve3(topPath, true), 420, 0.032, 12, true),
+    chocolate
+  );
+  lip.castShadow = true;
+  lip.receiveShadow = true;
+  parent.add(lip);
+
+  // Individual short drips cling to the vertical cake wall; spacing and
+  // lengths vary gently, rather than forming a large round ring around the cake.
+  const dripCount = shape === "Heart" ? 16 : 18;
+  const maxLength = Math.min(0.25, Math.max(0.16, height * 0.40));
+  for (let i = 0; i < dripCount; i++) {
+    const index = Math.floor((i / dripCount) * perimeter.length);
+    const point = perimeter[index];
+    const previous = perimeter[(index - 1 + perimeter.length) % perimeter.length];
+    const next = perimeter[(index + 1) % perimeter.length];
+    const tangent = next.clone().sub(previous).normalize();
+    const outward = getPerimeterOutward(point, tangent, winding);
+    const variation = ((i * 7) % 6) / 5;
+    const length = 0.09 + variation * (maxLength - 0.09);
     const drip = new THREE.Mesh(
-      new THREE.CapsuleGeometry(0.047, Math.max(0.06, length - 0.08), 5, 10),
+      new THREE.CapsuleGeometry(0.026, Math.max(0.018, length - 0.052), 6, 12),
       chocolate
     );
     drip.position.set(
-      Math.cos(angle) * radius * 0.995,
-      topY - length * 0.5 + 0.02,
-      Math.sin(angle) * radius * 0.995
+      point.x + outward.x * 0.012,
+      topY - length * 0.5 + 0.012,
+      point.z + outward.z * 0.012
     );
-    drip.rotation.z = Math.cos(angle) * 0.08;
-    drip.rotation.x = Math.sin(angle) * 0.08;
     drip.castShadow = true;
+    drip.receiveShadow = true;
     parent.add(drip);
   }
 }
 
-function addToppings(parent, design, radius, topY) {
-  const topping = design.topping || "Fresh flowers";
+function addToppings(parent, design, radius, topY, shape = "Round") {
+  const topping = design.topping || "Elegant pearls";
   const flowerY = topY + 0.10;
 
-  if (topping === "Fresh flowers" || topping === "Buttercream roses") { addRoseArrangement(parent,radius,topY); return; }
   if (topping === "Piped rosettes") {
     const positions=[[-.30,.12],[.02,.17],[.31,.10],[-.15,.42],[.17,.43]];
     positions.forEach(([x,z],i)=>addPipedDollop(parent,x*radius,topY+.11,z*radius,i===1?1.16:.92,i%2?"#fff1e9":"#f1c1c7"));
@@ -606,7 +724,7 @@ function addToppings(parent, design, radius, topY) {
   if (topping === "Hydrangea cluster") { addHydrangeaCluster(parent,radius,topY); return; }
 
   if (topping === "Chocolate drip") {
-    addChocolateDrips(parent, radius, topY + 0.04, 0.6, "#4c241c");
+    addChocolateDrips(parent, radius, topY + 0.04, 0.6, "#4c241c", shape);
     const truffleMat = material("#503027", { roughness: 0.3, clearcoat: 0.45 });
     for (let i = 0; i < 5; i++) {
       const a = i * Math.PI * 2 / 5 + 0.4;
@@ -1224,7 +1342,7 @@ function buildCake(design) {
   const rimColour = design.finish === "Chocolate ganache" ? "#45251e" : "#fff8ee";
   addPipingTube(group, shape, radius * 0.96, topY + 0.095, 0.045, rimColour);
 
-  addToppings(group,design,visualRadius,visualTopY+.08);
+  addToppings(group,design,visualRadius,visualTopY+.08,shape);
   if(isBlackForest){
     addCherryTopping(group,visualRadius,visualTopY,6);
     const flakeMat=material("#3a211d",{roughness:.38,clearcoat:.12});
@@ -1257,8 +1375,8 @@ function buildCake(design) {
   if(extras.includes("Cherries")&&design.topping!=="Cherry cluster")addCherryTopping(group,visualRadius,visualTopY,7);
   if(extras.includes("Gold pearls")){cakePerimeter(shape,visualRadius*.86,52).forEach(p=>addPearl(group,p.x,visualTopY+.12,p.z,.043,"#d1a34f"));cakeTiers.forEach(t=>cakePerimeter(shape,t.radius*1.012,44).forEach(p=>addPearl(group,p.x,t.baseY+t.height*.54,p.z,.032,"#d1a34f")));}
   if(extras.includes("Sprinkles")&&design.topping!=="Sprinkles")addSprinkleTopping(group,visualRadius,visualTopY+.08);
-  if(extras.includes("Realistic buttercream roses")) addRoseArrangement(group, visualRadius * 0.92, visualTopY, shape);
-  if(extras.includes("Chocolate drip")&&design.topping!=="Chocolate drip")addChocolateDrips(group,visualRadius,visualTopY+.04,.6,"#4c241c");
+  if(extras.includes("Realistic Buttercream Roses")) addRoseArrangement(group, visualRadius * 0.92, visualTopY, shape);
+  if(extras.includes("Chocolate drip")&&design.topping!=="Chocolate drip")addChocolateDrips(group,visualRadius,visualTopY+.04,.6,"#4c241c",shape);
   addCakeMessage(group, design.message, radius * 0.99, baseY + bodyHeight * 0.56);
 
   addPipingTube(group, shape, radius * 1.15, 0.075, 0.018, "#c6a169");
@@ -1842,10 +1960,8 @@ function drawPhotoCake(canvas, design, assets) {
     ctx.restore();
   };
 
-  const topping = String(design.topping || "Buttercream roses");
+  const topping = String(design.topping || "Elegant pearls");
   const flavour = String(design.flavour || "").toLowerCase();
-  if (/buttercream roses|fresh flowers/i.test(topping)) drawRoseArrangement(false);
-  else if (/hydrangea/i.test(topping)) drawRoseArrangement(true);
   else if (/piped rosettes/i.test(topping)) {
     const rosetteStrip=tintPipeStrip(assets.piping,"rosette",accent);
     if(rosetteStrip) drawCurvedPipeStrip(ctx,rosetteStrip,dx+dw*.5,dy+dh*.205,dw*.29,dh*.16,dh*.075);
@@ -1880,7 +1996,7 @@ function drawPhotoCake(canvas, design, assets) {
   if (extra.has("Gold pearls")) drawPearlArc(ctx,dx+dw*.5,dy+dh*.79,dw*.37,dh*.06,34,dh*.012,"#d5ad62");
   if (extra.has("Sprinkles") && !/sprinkles/i.test(topping)) drawSprinkles(60);
   if (extra.has("Chocolate drip") && !/chocolate drip/i.test(topping)) drawChocolateDrip();
-  if (extra.has("Sugar flowers") && !/rose|flower|hydrangea/i.test(topping)) drawRoseArrangement(true);
+  if (extra.has("Realistic Buttercream Roses")) drawRoseArrangement(false);
 
   const finish=String(design.sideFinish || "").toLowerCase();
   if (finish.includes("horizontal") || finish.includes("vertical")) {
