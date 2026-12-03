@@ -521,6 +521,7 @@ function addPhotoButtercreamRoseCluster(parent, texture, radius, topY) {
   }
   geometry.computeVertexNormals();
   const flowerMap = texture.clone();
+  flowerMap.userData.sharedDecoration = false;
   flowerMap.wrapS = THREE.ClampToEdgeWrapping;
   flowerMap.wrapT = THREE.ClampToEdgeWrapping;
   flowerMap.needsUpdate = true;
