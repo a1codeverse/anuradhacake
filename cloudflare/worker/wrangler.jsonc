@@ -11,7 +11,7 @@
     {
       "binding": "DB",
       "database_name": "anuradha_cakes_db",
-      "database_id": "PASTE_YOUR_D1_DATABASE_ID_HERE",
+      "database_id": "d690d598-9277-49b1-bc1e-bf8b600f173a",
       "migrations_dir": "migrations"
     }
   ]
