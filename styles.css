@@ -1169,3 +1169,27 @@ header.site-header{
 .photo-preview-stage{contain:layout paint;min-height:350px}
 .photo-preview-stage canvas{image-rendering:auto}
 .photo-preview-loading{z-index:2}
+
+
+/* Social and Google links in the contact panel */
+.contact-socials{border-top:1px solid var(--line);margin-top:27px;padding-top:23px}
+.contact-social-heading{margin-bottom:14px}
+.contact-social-heading small{font-size:8px;letter-spacing:.16em;color:var(--wine);font-weight:700}
+.contact-social-heading h3{font:600 25px/1.1 var(--serif);color:var(--brown);margin:5px 0 0}
+.contact-social-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.contact-social-link{min-width:0;display:flex;align-items:center;gap:9px;padding:11px 10px;border:1px solid #eadbd2;background:#fffaf5;color:var(--brown);transition:border-color .2s,transform .2s,background .2s}
+.contact-social-link:hover{border-color:#c99e95;background:#fff;transform:translateY(-2px)}
+.contact-social-icon{width:31px;height:31px;flex:0 0 31px;border-radius:50%;display:grid;place-items:center;font:700 19px/1 Arial,sans-serif}
+.instagram-icon{background:linear-gradient(135deg,#6f45a3,#d84479 58%,#f3a34f);color:#fff}
+.google-icon{background:#f4eee8;color:#4285f4;text-shadow:1px 0 #ea4335,-1px 0 #34a853}
+.contact-social-copy{min-width:0;display:flex;flex-direction:column;gap:2px}
+.contact-social-copy small{font-size:7px;letter-spacing:.13em;color:var(--muted);font-weight:700}
+.contact-social-copy strong{font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contact-social-arrow{margin-left:auto;color:var(--wine);font-size:14px}
+.google-social-link{grid-column:1/-1}
+@media(max-width:600px){
+  .contact-social-grid{grid-template-columns:1fr}
+  .google-social-link{grid-column:auto}
+  .contact-social-link{padding:12px}
+  .contact-social-copy strong{font-size:10px}
+}
