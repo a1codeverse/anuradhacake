@@ -186,13 +186,16 @@ function makeButtercreamPetalGeometry() {
         const u = col / across * 2 - 1;
         const taper = Math.pow(Math.max(0.001, Math.sin(v * Math.PI * 0.5)), 0.72);
         const ruffle = 1 + 0.045 * Math.sin(v * Math.PI * 9 + u * 2.2) * v;
-        const width = 0.116 * taper * ruffle;
+        // Broad, cupped petal like a real buttercream rose piped with a petal tip.
+        const width = 0.158 * taper * ruffle;
         const x = u * width;
-        const z = 0.235 * v;
-        const edge = Math.pow(Math.abs(u), 2.15);
-        const curl = 0.018 * Math.sin(v * Math.PI) + 0.018 * Math.pow(v, 4) * (0.4 + edge);
-        const ridge = 0.006 * Math.sin(v * Math.PI * 8 + u * 2.4) * Math.pow(v, 2);
-        const topY = 0.018 + 0.054 * edge + curl + ridge;
+        const z = 0.315 * v;
+        const edge = Math.pow(Math.abs(u), 1.8);
+        const cup = 0.048 * (1 - u * u) * Math.sin(v * Math.PI * 0.82);
+        const curledLip = 0.046 * edge * Math.pow(v, 2.8);
+        const naturalRuffle = 0.012 * Math.sin(v * Math.PI * 11 + u * 3.1) * Math.pow(v, 1.7);
+        const centralFold = 0.012 * Math.exp(-Math.pow(u * 5.5, 2)) * Math.sin(v * Math.PI);
+        const topY = 0.012 + cup + curledLip + naturalRuffle + centralFold;
         positions.push(x, topY - (side ? 0.014 : 0), z);
       }
     }
@@ -259,9 +262,9 @@ function addFlower(parent, x, z, y, scale = 1, tint = "#c96e86") {
   const petalGeometry = makeButtercreamPetalGeometry();
   const baseColour = new THREE.Color(tint);
   const layers = [
-    { count: 3, ring: 0.004, size: 0.53, lift: 0.035, light: 0.00, offset: 0.18, tilt: -0.30 },
-    { count: 5, ring: 0.027, size: 0.77, lift: 0.018, light: 0.045, offset: 0.00, tilt: -0.18 },
-    { count: 7, ring: 0.064, size: 1.00, lift: 0.000, light: 0.095, offset: 0.22, tilt: -0.07 }
+    { count: 3, ring: 0.006, size: 0.58, lift: 0.052, light: 0.00, offset: 0.18, tilt: -0.42 },
+    { count: 5, ring: 0.040, size: 0.82, lift: 0.030, light: 0.035, offset: 0.00, tilt: -0.28 },
+    { count: 8, ring: 0.090, size: 1.04, lift: 0.008, light: 0.075, offset: 0.22, tilt: -0.12 }
   ];
   layers.forEach((layer) => {
     const petalMat = material(baseColour.clone().lerp(new THREE.Color("#fff7f1"), layer.light), { roughness: 0.49, clearcoat: 0.12 });
@@ -346,10 +349,11 @@ function addFivePetalButtercreamFlower(parent, x, z, y, scale = 1, tint = "#e7a6
 }
 
 function addRoseArrangement(parent, radius, topY) {
-  const y = topY + 0.095;
-  addFlower(parent, -radius * 0.25, radius * 0.12, y, 1.04, "#bd536d");
-  addFlower(parent, radius * 0.20, -radius * 0.095, y + 0.012, 0.91, "#e7a0ad");
-  addFlower(parent, radius * 0.015, radius * 0.285, y + 0.018, 0.75, "#f0c0c5");
+  const y = topY + 0.105;
+  // Overlapping, differently sized roses form a natural florist-style cluster.
+  addFlower(parent, -radius * 0.25, radius * 0.10, y, 1.34, "#bd536d");
+  addFlower(parent, radius * 0.20, -radius * 0.10, y + 0.018, 1.18, "#e7a0ad");
+  addFlower(parent, radius * 0.015, radius * 0.285, y + 0.028, 0.98, "#f0c0c5");
   addButtercreamLeaf(parent, -radius * 0.39, -radius * 0.045, topY + 0.068, -0.65, 1.12);
   addButtercreamLeaf(parent, radius * 0.32, radius * 0.11, topY + 0.068, 2.25, 0.94);
   addButtercreamLeaf(parent, -radius * 0.08, radius * 0.39, topY + 0.068, 0.60, 0.84);
@@ -681,8 +685,16 @@ function addGrassBorder(parent, shape, radius, y, tint) {
 
 function addPipingBorder(parent, shape, radius, y, style, tint) {
   if (!style || style === "No border") return;
-  if (style === "Pearl border") {
-    cakePerimeter(shape, radius, 64).forEach((p) => addPearl(parent, p.x, y, p.z, 0.038, tint));
+  if (style === "Pearl border" || style === "Bead border") {
+    cakePerimeter(shape, radius, 64).forEach((p) => addPearl(parent, p.x, y, p.z, 0.046, tint));
+    return;
+  }
+  if (style === "Shell border") {
+    addShellPipingBorder(parent, shape, radius, y, tint);
+    return;
+  }
+  if (style === "Swirl border" || style === "Rosette border" || style === "Rosette piping") {
+    cakePerimeter(shape, radius, 28).forEach((p, i) => addPipedDollop(parent, p.x, y - 0.012, p.z, 0.88 + (i % 3) * 0.035, tint));
     return;
   }
   if (style === "Rope piping" || style === "Rope border") {
