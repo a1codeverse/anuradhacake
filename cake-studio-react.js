@@ -1402,25 +1402,25 @@ function CakePreview3D({ variant = "live" }) {
   const sceneRef = useRef(null);
   const cakeRef = useRef(null);
   const controlsRef = useRef(null);
+  const renderCakeRef = useRef(null);
   const [design, setDesign] = useState(readDesignFromForm);
   const [autoRotate, setAutoRotate] = useState(true);
   const [sceneError, setSceneError] = useState("");
 
   useEffect(() => {
-    const form = document.getElementById("customCakeForm");
-    const handleFormChange = () => setDesign(readDesignFromForm());
     const handleDesign = (event) => {
-      const formState = readDesignFromForm();
-      setDesign({ ...formState, ...(event.detail || {}) });
+      const nextDesign = {
+        ...DEFAULT_DESIGN,
+        ...readDesignFromForm(),
+        ...(event?.detail || {})
+      };
+      setDesign(nextDesign);
+      // Rebuild the Three.js scene immediately; React state is kept in sync
+      // for the preview labels and help text, not used as the render trigger.
+      renderCakeRef.current?.(nextDesign);
     };
-    form?.addEventListener("input", handleFormChange, true);
-    form?.addEventListener("change", handleFormChange, true);
     window.addEventListener("cake-design:update", handleDesign);
-    return () => {
-      form?.removeEventListener("input", handleFormChange, true);
-      form?.removeEventListener("change", handleFormChange, true);
-      window.removeEventListener("cake-design:update", handleDesign);
-    };
+    return () => window.removeEventListener("cake-design:update", handleDesign);
   }, []);
 
   useEffect(() => {
@@ -1527,6 +1527,43 @@ function CakePreview3D({ variant = "live" }) {
       controlsRef.current = controls;
       sceneRef.current = scene;
 
+      const renderCake = (nextDesign) => {
+        let nextCake;
+        try {
+          const completeDesign = {
+            ...DEFAULT_DESIGN,
+            ...readDesignFromForm(),
+            ...(nextDesign || {})
+          };
+          nextCake = buildCake(completeDesign);
+          nextCake.traverse((child) => {
+            if (child.isMesh) {
+              child.castShadow = !child.userData?.skipCakeShadow;
+              child.receiveShadow = !child.userData?.skipCakeShadow;
+            }
+          });
+        } catch (error) {
+          console.error("Could not rebuild custom cake preview:", error);
+          setSceneError("Preview update failed: " + (error?.message || "unknown rendering error"));
+          return false;
+        }
+
+        const previousCake = cakeRef.current;
+        scene.add(nextCake);
+        cakeRef.current = nextCake;
+        if (previousCake) {
+          scene.remove(previousCake);
+          disposeObject(previousCake);
+        }
+        setSceneError("");
+        renderer.render(scene, camera);
+        return true;
+      };
+
+      renderCakeRef.current = renderCake;
+      // Draw the current form as soon as the WebGL scene is ready.
+      renderCake(readDesignFromForm());
+
       const resize = () => {
         const width = Math.max(1, host.clientWidth);
         const height = Math.max(1, host.clientHeight);
@@ -1556,6 +1593,7 @@ function CakePreview3D({ variant = "live" }) {
         }
         controlsRef.current = null;
         sceneRef.current = null;
+        renderCakeRef.current = null;
         if (variant === "live") delete window.exportCakeDesignFile;
       };
     } catch (error) {
@@ -1569,32 +1607,6 @@ function CakePreview3D({ variant = "live" }) {
     if (controlsRef.current) controlsRef.current.autoRotate = autoRotate;
   }, [autoRotate]);
 
-  useEffect(() => {
-    const scene = sceneRef.current;
-    if (!scene) return;
-    let cake;
-    try {
-      cake = buildCake(design);
-      cake.traverse((child) => {
-        if (child.isMesh) {
-          child.castShadow = !child.userData?.skipCakeShadow;
-                child.receiveShadow = !child.userData?.skipCakeShadow;
-        }
-      });
-    } catch (error) {
-      console.error("Could not rebuild custom cake preview:", error);
-      setSceneError("This decoration could not be previewed. Your previous cake design is still shown.");
-      return;
-    }
-    const previousCake = cakeRef.current;
-    scene.add(cake);
-    cakeRef.current = cake;
-    if (previousCake) {
-      scene.remove(previousCake);
-      disposeObject(previousCake);
-    }
-    setSceneError("");
-  }, [design]);
 
   return h("div", { className: "cake3d-widget " + (variant === "modal" ? "cake3d-widget-modal" : "") },
     h("div", { className: "cake3d-toolbar" },
