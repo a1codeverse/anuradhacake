@@ -17,7 +17,7 @@ function responseJson(data, status = 200, origin = null) {
   if (origin && ALLOWED_ORIGINS.has(origin)) {
     headers.set("Access-Control-Allow-Origin", origin);
     headers.set("Vary", "Origin");
-    headers.set("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS");
+    headers.set("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
     headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
     headers.set("Access-Control-Max-Age", "86400");
   }
@@ -149,6 +149,38 @@ export default {
       }
     }
 
+
+    if (request.method === "GET" && url.pathname === "/api/site-content") {
+      if (!env.DB) return responseJson({ ok: false, error: "D1 database is not connected." }, 503, origin);
+      try {
+        const result = await env.DB.prepare(
+          "SELECT content_type, content_id, payload_json, sort_order FROM site_content ORDER BY content_type, sort_order, content_id"
+        ).all();
+        const grouped = { products: [], banners: [], blogs: [] };
+        for (const row of result.results || []) {
+          if (!grouped[row.content_type]) continue;
+          try {
+            const payload = JSON.parse(row.payload_json || "{}");
+            payload.id = payload.id || row.content_id;
+            payload.sortOrder = Number(row.sort_order || 0);
+            grouped[row.content_type].push(payload);
+          } catch { /* Ignore one malformed CMS record instead of breaking the public site. */ }
+        }
+        const products = grouped.products.filter(item => item.active !== false);
+        const banners = grouped.banners.filter(item => item.enabled !== false);
+        const blogs = grouped.blogs.filter(item => item.status === "published");
+        return responseJson({
+          ok: true,
+          products,
+          heroBanners: banners.filter(item => item.slot === "hero"),
+          seasonalBanners: banners.filter(item => item.slot === "seasonal"),
+          blogs
+        }, 200, origin);
+      } catch {
+        return responseJson({ ok: false, error: "Website content is not ready yet. Apply the site content migration first." }, 503, origin);
+      }
+    }
+
     if (request.method === "POST" && url.pathname === "/api/orders") {
       if (!env.DB) {
         return responseJson({
@@ -263,6 +295,75 @@ export default {
     if (url.pathname.startsWith("/api/admin/")) {
       const authorized = await verifySession(request, env.SESSION_SECRET);
       if (!authorized) return responseJson({ ok: false, error: "Owner session expired. Please sign in again." }, 401, origin);
+
+
+      if (request.method === "GET" && url.pathname === "/api/admin/content") {
+        if (!env.DB) return responseJson({ ok: false, error: "D1 database is not connected." }, 503, origin);
+        try {
+          const result = await env.DB.prepare(
+            "SELECT content_type, content_id, payload_json, sort_order, updated_at FROM site_content ORDER BY content_type, sort_order, content_id"
+          ).all();
+          const items = (result.results || []).map(row => {
+            let payload = {};
+            try { payload = JSON.parse(row.payload_json || "{}"); } catch { payload = {}; }
+            return {
+              type: row.content_type,
+              id: row.content_id,
+              sortOrder: Number(row.sort_order || 0),
+              updatedAt: row.updated_at,
+              payload
+            };
+          });
+          return responseJson({ ok: true, items }, 200, origin);
+        } catch {
+          return responseJson({ ok: false, error: "Website content table is missing. Apply the site content migration first." }, 503, origin);
+        }
+      }
+
+      if (request.method === "POST" && url.pathname === "/api/admin/content") {
+        if (!env.DB) return responseJson({ ok: false, error: "D1 database is not connected." }, 503, origin);
+        const contentType = request.headers.get("Content-Type") || "";
+        if (!contentType.toLowerCase().includes("application/json")) {
+          return responseJson({ ok: false, error: "Send content as JSON." }, 415, origin);
+        }
+        const bodyResult = await readJsonBody(request, 28 * 1024);
+        if (bodyResult.error) return responseJson({ ok: false, error: bodyResult.error }, bodyResult.status, origin);
+        const body = bodyResult.data || {};
+        const type = cleanText(body.type, 20);
+        const id = cleanText(body.id, 80);
+        const allowedTypes = new Set(["products", "banners", "blogs"]);
+        if (!allowedTypes.has(type) || !/^[a-zA-Z0-9_-]{2,80}$/.test(id)) {
+          return responseJson({ ok: false, error: "Invalid content type or ID." }, 400, origin);
+        }
+        if (!body.payload || typeof body.payload !== "object" || Array.isArray(body.payload)) {
+          return responseJson({ ok: false, error: "Content payload must be an object." }, 400, origin);
+        }
+        const payloadJson = JSON.stringify({ ...body.payload, id });
+        if (payloadJson.length > 24 * 1024) return responseJson({ ok: false, error: "Content is too large. Use an image URL instead of embedding a photo." }, 413, origin);
+        const sortOrder = Number.isFinite(Number(body.sortOrder)) ? Math.trunc(Number(body.sortOrder)) : 0;
+        try {
+          await env.DB.prepare(
+            "INSERT INTO site_content (content_type, content_id, payload_json, sort_order, updated_at) VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP) ON CONFLICT(content_type, content_id) DO UPDATE SET payload_json = excluded.payload_json, sort_order = excluded.sort_order, updated_at = CURRENT_TIMESTAMP"
+          ).bind(type, id, payloadJson, sortOrder).run();
+          return responseJson({ ok: true, type, id, message: "Website content saved." }, 200, origin);
+        } catch {
+          return responseJson({ ok: false, error: "Could not save website content." }, 500, origin);
+        }
+      }
+
+      const contentDeleteMatch = url.pathname.match(/^\/api\/admin\/content\/(products|banners|blogs)\/([a-zA-Z0-9_-]{2,80})$/);
+      if (request.method === "DELETE" && contentDeleteMatch) {
+        if (!env.DB) return responseJson({ ok: false, error: "D1 database is not connected." }, 503, origin);
+        try {
+          const result = await env.DB.prepare(
+            "DELETE FROM site_content WHERE content_type = ? AND content_id = ?"
+          ).bind(contentDeleteMatch[1], contentDeleteMatch[2]).run();
+          if (!result.meta?.changes) return responseJson({ ok: false, error: "Content item not found." }, 404, origin);
+          return responseJson({ ok: true, type: contentDeleteMatch[1], id: contentDeleteMatch[2] }, 200, origin);
+        } catch {
+          return responseJson({ ok: false, error: "Could not delete website content." }, 500, origin);
+        }
+      }
 
       if (request.method === "GET" && url.pathname === "/api/admin/orders") {
         if (!env.DB) return responseJson({ ok: false, error: "D1 database is not connected." }, 503, origin);
