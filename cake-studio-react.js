@@ -476,16 +476,94 @@ function addFivePetalButtercreamFlower(parent, x, z, y, scale = 1, tint = "#e7a6
   parent.add(flower);
 }
 
+let realisticButtercreamRoseTexture = null;
+let realisticButtercreamRosePromise = null;
+
+function loadRealisticButtercreamRose() {
+  if (realisticButtercreamRoseTexture) return Promise.resolve(realisticButtercreamRoseTexture);
+  if (realisticButtercreamRosePromise) return realisticButtercreamRosePromise;
+  realisticButtercreamRosePromise = new Promise((resolve, reject) => {
+    const loader = new THREE.TextureLoader();
+    loader.load(
+      "/anuradhacake/flower-rose-pink-realistic.webp",
+      (texture) => {
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.anisotropy = 8;
+        texture.generateMipmaps = true;
+        texture.minFilter = THREE.LinearMipmapLinearFilter;
+        texture.magFilter = THREE.LinearFilter;
+        texture.userData.sharedDecoration = true;
+        realisticButtercreamRoseTexture = texture;
+        resolve(texture);
+      },
+      undefined,
+      (error) => {
+        realisticButtercreamRosePromise = null;
+        reject(error);
+      }
+    );
+  });
+  return realisticButtercreamRosePromise;
+}
+
+function addPhotoButtercreamRose(parent, texture, x, z, y, width, tint, rotation = 0) {
+  if (!texture) return null;
+  const height = width * (358 / 390);
+  const geometry = new THREE.PlaneGeometry(width, height, 18, 18);
+  const positions = geometry.attributes.position;
+  // A very shallow domed surface keeps the bloom from reading as a flat sticker.
+  for (let i = 0; i < positions.count; i++) {
+    const px = positions.getX(i) / (width * 0.5);
+    const py = positions.getY(i) / (height * 0.5);
+    const distance = Math.min(1, Math.sqrt(px * px + py * py));
+    const lift = 0.012 + 0.035 * Math.pow(distance, 2.6) + 0.003 * Math.sin(px * 9 + py * 7);
+    positions.setZ(i, lift);
+  }
+  geometry.computeVertexNormals();
+  const flowerMaterial = new THREE.MeshStandardMaterial({
+    map: texture,
+    color: tint || "#ffffff",
+    roughness: 0.62,
+    metalness: 0,
+    transparent: true,
+    alphaTest: 0.035,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  const flower = new THREE.Mesh(geometry, flowerMaterial);
+  flower.rotation.x = -Math.PI / 2;
+  flower.rotateZ(rotation);
+  flower.position.set(x, y, z);
+  flower.castShadow = true;
+  flower.receiveShadow = true;
+  flower.renderOrder = 5;
+  parent.add(flower);
+  return flower;
+}
+
 function addRoseArrangement(parent, radius, topY) {
-  const y = topY + 0.105;
-  // Overlapping, differently sized roses form a natural florist-style cluster.
-  addFlower(parent, -radius * 0.25, radius * 0.10, y, 1.34, "#bd536d");
-  addFlower(parent, radius * 0.20, -radius * 0.10, y + 0.018, 1.18, "#e7a0ad");
-  addFlower(parent, radius * 0.015, radius * 0.285, y + 0.028, 0.98, "#f0c0c5");
+  const y = topY + 0.048;
+  if (realisticButtercreamRoseTexture) {
+    // Individually placed, overlapping buttercream roses with different sizes,
+    // shades and rotations create a natural florist-style cluster.
+    addPhotoButtercreamRose(parent, realisticButtercreamRoseTexture,
+      -radius * 0.285, radius * 0.075, y + 0.014, radius * 0.58, "#ffe0e4", -0.16);
+    addPhotoButtercreamRose(parent, realisticButtercreamRoseTexture,
+      radius * 0.105, -radius * 0.075, y + 0.030, radius * 0.66, "#fff0e8", 0.12);
+    addPhotoButtercreamRose(parent, realisticButtercreamRoseTexture,
+      radius * 0.365, radius * 0.10, y + 0.020, radius * 0.48, "#d8a5d6", 0.27);
+    addButtercreamLeaf(parent, -radius * 0.43, radius * 0.22, topY + 0.058, -0.95, 0.94);
+    addButtercreamLeaf(parent, radius * 0.34, radius * 0.26, topY + 0.058, 2.15, 0.88);
+    addButtercreamLeaf(parent, -radius * 0.08, -radius * 0.31, topY + 0.058, 0.38, 0.78);
+    return;
+  }
+  // Retain a safe local fallback while the photo texture downloads.
+  const fallbackY = topY + 0.105;
+  addFlower(parent, -radius * 0.25, radius * 0.10, fallbackY, 1.34, "#bd536d");
+  addFlower(parent, radius * 0.20, -radius * 0.10, fallbackY + 0.012, 1.18, "#e7a0ad");
+  addFlower(parent, radius * 0.015, radius * 0.285, fallbackY + 0.018, 0.98, "#f0c0c5");
   addButtercreamLeaf(parent, -radius * 0.39, -radius * 0.045, topY + 0.068, -0.65, 1.12);
   addButtercreamLeaf(parent, radius * 0.32, radius * 0.11, topY + 0.068, 2.25, 0.94);
-  addButtercreamLeaf(parent, -radius * 0.08, radius * 0.39, topY + 0.068, 0.60, 0.84);
-  addButtercreamLeaf(parent, radius * 0.39, -radius * 0.27, topY + 0.068, 3.35, 0.76);
 }
 
 function addHydrangeaCluster(parent, radius, topY) {
@@ -1124,6 +1202,7 @@ function CakePreview3D({ variant = "live" }) {
   const [design, setDesign] = useState(readDesignFromForm);
   const [autoRotate, setAutoRotate] = useState(true);
   const [sceneError, setSceneError] = useState("");
+  const [flowerTextureReady, setFlowerTextureReady] = useState(Boolean(realisticButtercreamRoseTexture));
 
   useEffect(() => {
     const form = document.getElementById("customCakeForm");
@@ -1140,6 +1219,14 @@ function CakePreview3D({ variant = "live" }) {
       form?.removeEventListener("change", handleFormChange, true);
       window.removeEventListener("cake-design:update", handleDesign);
     };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    loadRealisticButtercreamRose()
+      .then(() => { if (active) setFlowerTextureReady(true); })
+      .catch((error) => console.warn("Real buttercream rose image could not load; using 3D flower fallback.", error));
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -1313,7 +1400,7 @@ function CakePreview3D({ variant = "live" }) {
       disposeObject(previousCake);
     }
     setSceneError("");
-  }, [design]);
+  }, [design, flowerTextureReady]);
 
   return h("div", { className: "cake3d-widget " + (variant === "modal" ? "cake3d-widget-modal" : "") },
     h("div", { className: "cake3d-toolbar" },
