@@ -17,7 +17,7 @@ const DEFAULT_DESIGN = {
   sideBorder: "Classic shell piping",
   sideFinish: "Smooth buttercream",
   decorations: [],
-  topping: "Buttercream roses",
+  topping: "Elegant pearls",
   message: ""
 };
 
@@ -496,7 +496,7 @@ function loadRealisticButtercreamRose() {
     }, undefined, reject);
   });
   realisticButtercreamRosePromise = Promise.all([
-    loadTexture("data:image/webp;base64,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"),
+    loadTexture("/anuradhacake/realistic-buttercream-roses.webp"),
     loadTexture("/anuradhacake/flower-hydrangea-cluster.webp")
   ]).then(([roseTexture, hydrangeaTexture]) => {
     realisticButtercreamRoseTexture = roseTexture;
@@ -550,19 +550,13 @@ function addPhotoButtercreamRoseCluster(parent, texture, radius, topY) {
   cluster.renderOrder = 5;
   cluster.castShadow = false;
   cluster.receiveShadow = false;
+  cluster.userData.skipCakeShadow = true;
   parent.add(cluster);
   return cluster;
 }
 function addRoseArrangement(parent, radius, topY) {
-  if (realisticButtercreamRoseTexture) {
-    addPhotoButtercreamRoseCluster(parent, realisticButtercreamRoseTexture, radius, topY);
-    return;
-  }
-  // Local fallback only while the photographic texture loads.
-  const fallbackY = topY + 0.105;
-  addFlower(parent, -radius * 0.25, radius * 0.10, fallbackY, 1.34, "#bd536d");
-  addFlower(parent, radius * 0.20, -radius * 0.10, fallbackY + 0.012, 1.18, "#e7a0ad");
-  addFlower(parent, radius * 0.015, radius * 0.285, fallbackY + 0.018, 0.98, "#f0c0c5");
+  if (!realisticButtercreamRoseTexture) return null;
+  return addPhotoButtercreamRoseCluster(parent, realisticButtercreamRoseTexture, radius, topY);
 }
 function addPhotoHydrangeaCluster(parent, texture, radius, topY) {
   if (!texture) return false;
@@ -654,10 +648,11 @@ function addChocolateDrips(parent, radius, topY, height, colour) {
 }
 
 function addToppings(parent, design, radius, topY) {
-  const topping = design.topping || "Fresh flowers";
+  const topping = design.topping || "Elegant pearls";
   const flowerY = topY + 0.10;
 
-  if (topping === "Fresh flowers" || topping === "Buttercream roses") { addRoseArrangement(parent,radius,topY); return; }
+  // Floral decorations are available only through the explicit extra-decoration checkbox.
+  if (topping === "Fresh flowers" || topping === "Buttercream roses" || topping === "Hydrangea cluster") return;
   if (topping === "Piped rosettes") {
     const positions=[[-.30,.12],[.02,.17],[.31,.10],[-.15,.42],[.17,.43]];
     positions.forEach(([x,z],i)=>addPipedDollop(parent,x*radius,topY+.11,z*radius,i===1?1.16:.92,i%2?"#fff1e9":"#f1c1c7"));
@@ -665,7 +660,6 @@ function addToppings(parent, design, radius, topY) {
     addButtercreamLeaf(parent,radius*.26,radius*.30,topY+.075,2.2,.72);
     return;
   }
-  if (topping === "Hydrangea cluster") { addHydrangeaCluster(parent,radius,topY); return; }
 
   if (topping === "Chocolate drip") {
     addChocolateDrips(parent, radius, topY + 0.04, 0.6, "#4c241c");
@@ -756,35 +750,38 @@ function addPipedDollop(parent, x, y, z, scale = 1, tint = "#fff4e8") {
 }
 
 function addShellPipingBorder(parent, shape, radius, y, tint) {
-  const count = shape === "Round" ? 38 : 40;
-  const points = cakePerimeter(shape, radius, count);
-  const cream = material(tint, { roughness: 0.48, clearcoat: 0.14, texture: "piping", bumpScale: 0.005 });
+  const points = cakePerimeter(shape, radius, shape === "Round" ? 48 : 44);
+  const cream = material(tint, { roughness: 0.43, clearcoat: 0.22, texture: "piping", bumpScale: 0.004 });
+
+  // A fine continuous foundation prevents gaps; each overlapping shell is a
+  // raised, tapered, fluted buttercream stroke like a real star-tip border.
+  addPipingTube(parent, shape, radius * 0.997, y - 0.006, 0.022, tint);
+
   for (let i = 0; i < points.length; i++) {
     const p = points[i];
     const previous = points[(i - 1 + points.length) % points.length];
     const next = points[(i + 1) % points.length];
     const tangent = next.clone().sub(previous).normalize();
     const outward = new THREE.Vector3(p.x, 0, p.z).normalize();
-    // Each shell is a short, overlapping teardrop with a raised scalloped crown.
-    const half = p.distanceTo(next) * 0.68;
-    const left = p.clone().addScaledVector(tangent, -half);
-    const right = p.clone().addScaledVector(tangent, half);
-    left.addScaledVector(outward, -0.012);
-    right.addScaledVector(outward, -0.012);
-    left.y = y;
-    right.y = y;
-    const crown = p.clone().addScaledVector(outward, 0.030);
-    crown.y = y + 0.068;
-    const archPts = [
+    const spacing = p.distanceTo(next);
+    const half = spacing * 0.60;
+
+    const left = p.clone().addScaledVector(tangent, -half).addScaledVector(outward, -0.012);
+    const right = p.clone().addScaledVector(tangent, half).addScaledVector(outward, -0.012);
+    left.y = y + 0.004;
+    right.y = y + 0.004;
+    const crown = p.clone().addScaledVector(outward, 0.028);
+    crown.y = y + 0.057 + (i % 3) * 0.003;
+
+    const arch = new THREE.CatmullRomCurve3([
       left,
-      left.clone().lerp(crown, 0.32).addScaledVector(outward, 0.012),
+      left.clone().lerp(crown, 0.34).addScaledVector(outward, 0.010),
       crown,
-      right.clone().lerp(crown, 0.32).addScaledVector(outward, 0.012),
+      right.clone().lerp(crown, 0.34).addScaledVector(outward, 0.010),
       right
-    ];
-    const curve = new THREE.CatmullRomCurve3(archPts);
+    ]);
     const shell = new THREE.Mesh(
-      makeFlutedPipingGeometry(curve, 32, 16, 0.038, 10, 0.22, true),
+      makeFlutedPipingGeometry(arch, 36, 18, 0.034, 10, 0.24, true),
       cream
     );
     shell.castShadow = true;
@@ -967,30 +964,17 @@ function addPipingBorder(parent, shape, radius, y, style, tint) {
   if (!style || style === "No border") return;
   const label = String(style).toLowerCase();
 
-  // Use the bakery piping photo atlas as the visible icing surface, supported
-  // by a soft continuous buttercream bead underneath for real 3D volume.
-  let photoStyle = null;
-  if (label.includes("shell")) photoStyle = "shell";
-  else if (label.includes("rosette") || label.includes("swirl")) photoStyle = "rosette";
-  else if (label.includes("rope")) photoStyle = "rope";
-  else if (label.includes("star") || label.includes("drop")) photoStyle = "star";
-  if (photoStyle) {
-    addPipingTube(parent, shape, radius, y - 0.012, 0.026, tint);
-    if (addPhotoPipingBand(parent, shape, radius, y + 0.005, tint, photoStyle)) return;
-  }
-
   if (label.includes("pearl") || label.includes("bead")) {
     cakePerimeter(shape, radius, 64).forEach((p, i) => {
-      const size = 0.041 + (i % 3) * 0.003;
-      addPearl(parent, p.x, y + (i % 2) * 0.003, p.z, size, tint);
+      addPearl(parent, p.x, y + (i % 2) * 0.003, p.z, 0.041 + (i % 3) * 0.003, tint);
     });
     return;
   }
-  if (label.includes("shell")) {
+  if (label.includes("shell") || label.includes("classic")) {
     addShellPipingBorder(parent, shape, radius, y, tint);
     return;
   }
-  if (label.includes("swirl") || label.includes("rosette")) {
+  if (label.includes("rosette") || label.includes("swirl")) {
     addRosetteBorder(parent, shape, radius, y, tint);
     return;
   }
@@ -998,45 +982,43 @@ function addPipingBorder(parent, shape, radius, y, style, tint) {
     addTwistedRopeBorder(parent, shape, radius, y, tint);
     return;
   }
-  if (style === "Double piping") {
+  if (label.includes("double")) {
     addPipingTube(parent, shape, radius, y - 0.028, 0.023, tint);
     addPipingTube(parent, shape, radius, y + 0.038, 0.023, tint);
     return;
   }
-  if (style === "Drop flower border") {
+  if (label.includes("drop flower")) {
     addDropFlowerBorder(parent, shape, radius, y, tint);
     return;
   }
-  if (style === "Star border") {
+  if (label.includes("star")) {
     addStarBorder(parent, shape, radius, y, tint);
     return;
   }
-  if (style === "Leaf border") {
+  if (label.includes("leaf")) {
     addLeafBorder(parent, shape, radius, y, tint);
     return;
   }
-  if (style === "Wave border") {
+  if (label.includes("wave")) {
     addWavePipe(parent, shape, radius, y, tint, 0.035, 0, 0.008, 0.032, 18);
     addWavePipe(parent, shape, radius, y - 0.046, tint, 0.018, Math.PI, -0.012, 0.014, 18);
     return;
   }
-  if (style === "Ribbon border") {
+  if (label.includes("ribbon")) {
     addWavePipe(parent, shape, radius, y, tint, 0.028, 0, 0.012, 0.024, 20);
     addWavePipe(parent, shape, radius, y, tint, 0.028, Math.PI, -0.012, 0.024, 20);
     return;
   }
-  if (style === "Basket weave border") {
+  if (label.includes("basket")) {
     addBasketWeaveBorder(parent, shape, radius, y, tint);
     return;
   }
-  if (style === "Grass border") {
+  if (label.includes("grass")) {
     addGrassBorder(parent, shape, radius, y, tint);
     return;
   }
   addShellPipingBorder(parent, shape, radius, y, tint);
 }
-
-
 function addCakeSideFinish(parent,shape,radius,baseY,height,finish,tint){if(!finish||finish==="Smooth buttercream")return;if(finish==="Vertical comb lines"){const geo=new THREE.CylinderGeometry(.012,.012,height*.88,7);cakePerimeter(shape,radius*1.004,42).forEach(p=>{const line=new THREE.Mesh(geo,material(tint,{roughness:.56}));line.position.set(p.x,baseY+height*.5,p.z);line.castShadow=true;parent.add(line);});}else if(finish==="Horizontal ridges"){[.28,.5,.72].forEach(r=>addPipingTube(parent,shape,radius*1.004,baseY+height*r,.018,tint));}}
 function addBow(parent,angle,radius,y,tint){const g=new THREE.Group(),mat=material(tint,{roughness:.28,clearcoat:.82}),loop=new THREE.TorusGeometry(.095,.028,12,28),l=new THREE.Mesh(loop,mat),r=new THREE.Mesh(loop,mat);l.scale.set(1.08,.82,.55);l.position.set(-.105,.015,.012);l.rotation.z=-.3;r.scale.set(1.08,.82,.55);r.position.set(.105,.015,.012);r.rotation.z=.3;const knot=new THREE.Mesh(new THREE.SphereGeometry(.052,18,14),mat);knot.position.z=.045;const tail=new THREE.Shape();tail.moveTo(-.035,0);tail.lineTo(.035,0);tail.lineTo(.045,-.20);tail.lineTo(0,-.15);tail.lineTo(-.045,-.20);tail.closePath();const t1=new THREE.Mesh(new THREE.ShapeGeometry(tail),mat),t2=new THREE.Mesh(new THREE.ShapeGeometry(tail),mat);t1.position.set(-.055,-.04,.025);t2.position.set(.02,-.04,.025);g.add(l,r,knot,t1,t2);g.position.set(Math.sin(angle)*radius,y,Math.cos(angle)*radius);g.rotation.y=angle;g.traverse(o=>{if(o.isMesh)o.castShadow=true;});parent.add(g);}
 function addCherryTopping(parent,radius,topY,count=6){const red=material("#a91e35",{roughness:.23,clearcoat:.72}),stemMat=material("#526d3c",{roughness:.68}),leafMat=material("#6b9250",{roughness:.52}),pts=[[0,0],[-.23,.05],[.23,.04],[-.1,.22],[.13,.24],[-.34,-.16],[.34,-.15],[0,-.23]];for(let i=0;i<Math.min(count,pts.length);i++){const [x,z]=pts[i],g=new THREE.Group(),fruit=new THREE.Mesh(new THREE.SphereGeometry(.092,24,20),red);fruit.scale.set(.91,1.08,.91);fruit.position.y=.025;fruit.castShadow=true;const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,.085,0),new THREE.Vector3(.025,.17,0),new THREE.Vector3(.07,.205,.01)]),stem=new THREE.Mesh(new THREE.TubeGeometry(curve,8,.009,6,false),stemMat),leaf=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),leafMat);leaf.scale.set(1.5,.24,.66);leaf.position.set(.09,.16,.015);g.add(fruit,stem,leaf);g.position.set(x*radius,topY+.035,z*radius);parent.add(g);}}
@@ -1222,7 +1204,7 @@ function buildCake(design) {
   if(extras.includes("Cherries")&&design.topping!=="Cherry cluster")addCherryTopping(group,visualRadius,visualTopY,7);
   if(extras.includes("Gold pearls")){cakePerimeter(shape,visualRadius*.86,52).forEach(p=>addPearl(group,p.x,visualTopY+.12,p.z,.043,"#d1a34f"));cakeTiers.forEach(t=>cakePerimeter(shape,t.radius*1.012,44).forEach(p=>addPearl(group,p.x,t.baseY+t.height*.54,p.z,.032,"#d1a34f")));}
   if(extras.includes("Sprinkles")&&design.topping!=="Sprinkles")addSprinkleTopping(group,visualRadius,visualTopY+.08);
-  if(extras.includes("Sugar flowers")){addFlower(group,-visualRadius*.2,visualRadius*.08,visualTopY+.12,.92,"#e49cae");addFlower(group,visualRadius*.18,-visualRadius*.18,visualTopY+.12,.72,"#d98ca5");addFlower(group,visualRadius*.02,visualRadius*.26,visualTopY+.13,.62,"#f1c0c4");}
+  if(extras.includes("Realistic buttercream roses")) addRoseArrangement(group, visualRadius * 0.92, visualTopY);
   if(extras.includes("Chocolate drip")&&design.topping!=="Chocolate drip")addChocolateDrips(group,visualRadius,visualTopY+.04,.6,"#4c241c");
   addCakeMessage(group, design.message, radius * 0.99, baseY + bodyHeight * 0.56);
 
@@ -1291,9 +1273,9 @@ function CakePreview3D({ variant = "live" }) {
     let observer;
     try {
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(29, 1, 0.1, 80);
-      camera.position.set(0, 2.12, 4.2);
-      camera.lookAt(0, 0.92, 0);
+      const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 80);
+      camera.position.set(0, 2.25, 4.95);
+      camera.lookAt(0, 0.90, 0);
 
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -1310,8 +1292,8 @@ function CakePreview3D({ variant = "live" }) {
             const exportCake = buildCake(designOverride);
             exportCake.traverse((child) => {
               if (child.isMesh) {
-                child.castShadow = true;
-                child.receiveShadow = true;
+                child.castShadow = !child.userData?.skipCakeShadow;
+          child.receiveShadow = !child.userData?.skipCakeShadow;
               }
             });
             const previousCake = cakeRef.current;
@@ -1373,12 +1355,12 @@ function CakePreview3D({ variant = "live" }) {
       scene.add(ground);
 
       controls = new OrbitControls(camera, renderer.domElement);
-      controls.target.set(0, 0.92, 0);
+      controls.target.set(0, 0.90, 0);
       controls.enableDamping = true;
       controls.dampingFactor = 0.075;
       controls.enablePan = false;
-      controls.minDistance = 3.0;
-      controls.maxDistance = 6.4;
+      controls.minDistance = 3.45;
+      controls.maxDistance = 7.2;
       controls.minPolarAngle = 0.48;
       controls.maxPolarAngle = 1.52;
       controls.autoRotate = autoRotate;
@@ -1389,8 +1371,13 @@ function CakePreview3D({ variant = "live" }) {
       const resize = () => {
         const width = Math.max(1, host.clientWidth);
         const height = Math.max(1, host.clientHeight);
-        camera.aspect = width / height;
+        const aspect = width / height;
+        camera.aspect = aspect;
+        camera.fov = aspect < 1.05 ? 36 : aspect < 1.35 ? 34 : 32;
+        camera.position.set(0, aspect < 1.05 ? 2.38 : 2.25, aspect < 1.05 ? 5.65 : aspect < 1.35 ? 5.25 : 4.95);
         camera.updateProjectionMatrix();
+        controls.target.set(0, 0.90, 0);
+        controls.update();
         renderer.setSize(width, height, false);
       };
       observer = new ResizeObserver(resize);
@@ -1436,8 +1423,8 @@ function CakePreview3D({ variant = "live" }) {
       cake = buildCake(design);
       cake.traverse((child) => {
         if (child.isMesh) {
-          child.castShadow = true;
-          child.receiveShadow = true;
+          child.castShadow = !child.userData?.skipCakeShadow;
+          child.receiveShadow = !child.userData?.skipCakeShadow;
         }
       });
     } catch (error) {
@@ -1819,10 +1806,9 @@ function drawPhotoCake(canvas, design, assets) {
     ctx.restore();
   };
 
-  const topping = String(design.topping || "Buttercream roses");
+  const topping = String(design.topping || "Elegant pearls");
   const flavour = String(design.flavour || "").toLowerCase();
-  if (/buttercream roses|fresh flowers/i.test(topping)) drawRoseArrangement(false);
-  else if (/hydrangea/i.test(topping)) drawRoseArrangement(true);
+  // Floral roses are added only from the explicit extra-decoration checkbox.
   else if (/piped rosettes/i.test(topping)) {
     const rosetteStrip=tintPipeStrip(assets.piping,"rosette",accent);
     if(rosetteStrip) drawCurvedPipeStrip(ctx,rosetteStrip,dx+dw*.5,dy+dh*.205,dw*.29,dh*.16,dh*.075);
@@ -1857,7 +1843,7 @@ function drawPhotoCake(canvas, design, assets) {
   if (extra.has("Gold pearls")) drawPearlArc(ctx,dx+dw*.5,dy+dh*.79,dw*.37,dh*.06,34,dh*.012,"#d5ad62");
   if (extra.has("Sprinkles") && !/sprinkles/i.test(topping)) drawSprinkles(60);
   if (extra.has("Chocolate drip") && !/chocolate drip/i.test(topping)) drawChocolateDrip();
-  if (extra.has("Sugar flowers") && !/rose|flower|hydrangea/i.test(topping)) drawRoseArrangement(true);
+  if (extra.has("Realistic buttercream roses")) drawRoseArrangement(false);
 
   const finish=String(design.sideFinish || "").toLowerCase();
   if (finish.includes("horizontal") || finish.includes("vertical")) {

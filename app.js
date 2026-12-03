@@ -243,7 +243,7 @@
         finish:d.finish || 'Whipped cream',
         occasion:d.occasion || 'Birthday',
         colour:d.colour || '',
-        topping:d.topping || 'Buttercream roses',
+        topping:d.topping || 'Elegant pearls',
         accentColour:d.accentColour || '#fff4e8',
         tiers:d.tiers || 'Single tier',
         topBorder:d.topBorder || 'Classic shell piping',
