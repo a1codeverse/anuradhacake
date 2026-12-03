@@ -1375,7 +1375,7 @@ function buildCake(design) {
   if(extras.includes("Cherries")&&design.topping!=="Cherry cluster")addCherryTopping(group,visualRadius,visualTopY,7);
   if(extras.includes("Gold pearls")){cakePerimeter(shape,visualRadius*.86,52).forEach(p=>addPearl(group,p.x,visualTopY+.12,p.z,.043,"#d1a34f"));cakeTiers.forEach(t=>cakePerimeter(shape,t.radius*1.012,44).forEach(p=>addPearl(group,p.x,t.baseY+t.height*.54,p.z,.032,"#d1a34f")));}
   if(extras.includes("Sprinkles")&&design.topping!=="Sprinkles")addSprinkleTopping(group,visualRadius,visualTopY+.08);
-  if(extras.includes("Realistic Buttercream Roses")) addRoseArrangement(group, visualRadius * 0.92, visualTopY, shape);
+  if(extras.includes("Buttercream Roses")) addRoseArrangement(group, visualRadius * 0.92, visualTopY, shape);
   if(extras.includes("Chocolate drip")&&design.topping!=="Chocolate drip")addChocolateDrips(group,visualRadius,visualTopY+.08,.6,"#4c241c",shape);
   addCakeMessage(group, design.message, radius * 0.99, baseY + bodyHeight * 0.56);
 
@@ -1996,7 +1996,7 @@ function drawPhotoCake(canvas, design, assets) {
   if (extra.has("Gold pearls")) drawPearlArc(ctx,dx+dw*.5,dy+dh*.79,dw*.37,dh*.06,34,dh*.012,"#d5ad62");
   if (extra.has("Sprinkles") && !/sprinkles/i.test(topping)) drawSprinkles(60);
   if (extra.has("Chocolate drip") && !/chocolate drip/i.test(topping)) drawChocolateDrip();
-  if (extra.has("Realistic Buttercream Roses")) drawRoseArrangement(false);
+  if (extra.has("Buttercream Roses")) drawRoseArrangement(false);
 
   const finish=String(design.sideFinish || "").toLowerCase();
   if (finish.includes("horizontal") || finish.includes("vertical")) {
