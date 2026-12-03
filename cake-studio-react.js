@@ -213,12 +213,45 @@ function addPhotoRoseCluster(parent, radius, topY) {
   parent.add(bouquet);
 }
 
-function addPhotoPipingBand(parent, radius, y, tint, style) {
+function makePhotoPipingRibbonGeometry(shape, radius, y, bandHeight, repeats) {
+  const points = cakePerimeter(shape, radius, 180);
+  const count = points.length;
+  const positions = [], uvs = [], indices = [];
+  for (let i = 0; i <= count; i++) {
+    const p = points[i % count];
+    const previous = points[(i - 1 + count) % count];
+    const next = points[(i + 1) % count];
+    const tangent = next.clone().sub(previous).normalize();
+    const outward = new THREE.Vector3(-tangent.z, 0, tangent.x).normalize();
+    if (outward.dot(p) < 0) outward.negate();
+    const centre = p.clone().addScaledVector(outward, 0.012);
+    positions.push(centre.x, y - bandHeight * 0.5, centre.z);
+    positions.push(centre.x, y + bandHeight * 0.5, centre.z);
+    const u = (i / count) * repeats;
+    uvs.push(u, 0, u, 1);
+  }
+  for (let i = 0; i < count; i++) {
+    const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+    indices.push(a, c, b, b, c, d);
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
+function addPhotoPipingBand(parent, shape, radius, y, tint, style) {
   const texture = getPhotoPipingTexture(style);
   if (!texture) return false;
-  const bandHeight = style === "rosette" ? 0.18 : 0.16;
+  const config = { shell: 0.16, rosette: 0.18, rope: 0.15, star: 0.17 };
+  const bandHeight = config[style] || 0.16;
+  const baseMap = texture.clone();
+  baseMap.needsUpdate = true;
+  baseMap.userData.sharedDecoration = true;
   const bandMaterial = new THREE.MeshStandardMaterial({
-    map: texture,
+    map: baseMap,
     color: tint,
     roughness: 0.52,
     metalness: 0,
@@ -227,18 +260,14 @@ function addPhotoPipingBand(parent, radius, y, tint, style) {
     side: THREE.DoubleSide,
     depthWrite: false
   });
-  const band = new THREE.Mesh(
-    new THREE.CylinderGeometry(radius * 1.006, radius * 1.006, bandHeight, 240, 1, true),
-    bandMaterial
-  );
-  band.position.y = y;
+  const geometry = makePhotoPipingRibbonGeometry(shape, radius, y, bandHeight, texture.repeat.x);
+  const band = new THREE.Mesh(geometry, bandMaterial);
   band.castShadow = true;
   band.receiveShadow = true;
   band.renderOrder = 3;
   parent.add(band);
   return true;
 }
-
 function material(color, options = {}) {
   const bumpMap = options.texture ? getSurfaceBumpMap(options.texture) : null;
   return new THREE.MeshPhysicalMaterial({
@@ -824,7 +853,7 @@ function addPipingBorder(parent, shape, radius, y, style, tint) {
       style === "Rosette border" || style === "Rosette piping" || style === "Swirl border" ? "rosette" :
       style === "Rope border" || style === "Rope piping" ? "rope" :
       style === "Star border" ? "star" : null;
-    if (photoStyle && addPhotoPipingBand(parent, radius, y, tint, photoStyle)) return;
+    if (photoStyle && addPhotoPipingBand(parent, shape, radius, y, tint, photoStyle)) return;
   }
   if (style === "Pearl border" || style === "Bead border") {
     cakePerimeter(shape, radius, 64).forEach((p) => addPearl(parent, p.x, y, p.z, 0.046, tint));
