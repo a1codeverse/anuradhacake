@@ -75,3 +75,12 @@ API routes:
 - \`POST /api/admin/login\` — verifies owner password and issues a signed session.
 - \`GET /api/admin/orders\` — requires a valid owner bearer token.
 - \`PATCH /api/admin/orders/:id/status\` — requires a valid owner bearer token.
+
+
+## First-time website content setup
+
+Before using the Website Content Manager, open Cloudflare D1 → \`anuradha_cakes_db\` → **Console**, then run the SQL in \`migrations/0002_site_content.sql\` once. It creates the shared \`site_content\` table and seeds the current 14 products and five homepage banners. \`INSERT OR IGNORE\` makes the seed safe to re-run without overwriting owner edits.
+
+After the migration is applied and the Worker redeploys, the public website reads products, hero/seasonal banners and published blogs from \`GET /api/site-content\`. Owner edits use the authenticated \`/api/admin/content\` endpoints and are shared across every visitor device.
+
+The Website Content Manager can select existing website photos by filename or use a public HTTPS image URL. Direct file upload to Cloudflare storage is a separate integration and is not part of this version.
