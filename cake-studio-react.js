@@ -1019,7 +1019,59 @@ function addPipingBorder(parent, shape, radius, y, style, tint) {
   }
   addShellPipingBorder(parent, shape, radius, y, tint);
 }
-function addCakeSideFinish(parent,shape,radius,baseY,height,finish,tint){if(!finish||finish==="Smooth buttercream")return;if(finish==="Vertical comb lines"){const geo=new THREE.CylinderGeometry(.012,.012,height*.88,7);cakePerimeter(shape,radius*1.004,42).forEach(p=>{const line=new THREE.Mesh(geo,material(tint,{roughness:.56}));line.position.set(p.x,baseY+height*.5,p.z);line.castShadow=true;parent.add(line);});}else if(finish==="Horizontal ridges"){[.28,.5,.72].forEach(r=>addPipingTube(parent,shape,radius*1.004,baseY+height*r,.018,tint));}}
+function addScallopedSwags(parent, shape, radius, baseY, height, tint) {
+  const segments = shape === "Round" ? 16 : 20;
+  const anchors = cakePerimeter(shape, radius * 1.008, segments);
+  const cream = material(tint, { roughness: 0.45, clearcoat: 0.20, texture: "piping", bumpScale: 0.004 });
+  const swagY = baseY + height * 0.57;
+  const dip = Math.min(0.14, height * 0.12);
+
+  anchors.forEach((start, i) => {
+    const end = anchors[(i + 1) % anchors.length];
+    const points = [];
+    for (let step = 0; step <= 12; step++) {
+      const t = step / 12;
+      const point = start.clone().lerp(end, t);
+      const outward = new THREE.Vector3(point.x, 0, point.z).normalize();
+      point.addScaledVector(outward, 0.022);
+      point.y = swagY - Math.sin(Math.PI * t) * dip;
+      points.push(point);
+    }
+    const curve = new THREE.CatmullRomCurve3(points, false, "centripetal", 0.35);
+    const swag = new THREE.Mesh(
+      makeFlutedPipingGeometry(curve, 48, 12, 0.022, 8, 0.18, false),
+      cream
+    );
+    swag.castShadow = true;
+    swag.receiveShadow = true;
+    parent.add(swag);
+
+    addPipedDollop(parent, start.x, swagY - 0.012, start.z, 0.34, tint);
+  });
+}
+
+function addCakeSideFinish(parent, shape, radius, baseY, height, finish, tint) {
+  if (!finish || finish === "Smooth buttercream") return;
+  if (finish === "Scalloped swags") {
+    addScallopedSwags(parent, shape, radius, baseY, height, tint);
+    return;
+  }
+  if (finish === "Vertical comb lines") {
+    const geo = new THREE.CylinderGeometry(0.012, 0.012, height * 0.88, 7);
+    cakePerimeter(shape, radius * 1.004, 42).forEach((p) => {
+      const line = new THREE.Mesh(geo, material(tint, { roughness: 0.56 }));
+      line.position.set(p.x, baseY + height * 0.5, p.z);
+      line.castShadow = true;
+      parent.add(line);
+    });
+    return;
+  }
+  if (finish === "Horizontal ridges") {
+    [0.28, 0.5, 0.72].forEach((position) => {
+      addPipingTube(parent, shape, radius * 1.004, baseY + height * position, 0.018, tint);
+    });
+  }
+}
 function addBow(parent,angle,radius,y,tint){const g=new THREE.Group(),mat=material(tint,{roughness:.28,clearcoat:.82}),loop=new THREE.TorusGeometry(.095,.028,12,28),l=new THREE.Mesh(loop,mat),r=new THREE.Mesh(loop,mat);l.scale.set(1.08,.82,.55);l.position.set(-.105,.015,.012);l.rotation.z=-.3;r.scale.set(1.08,.82,.55);r.position.set(.105,.015,.012);r.rotation.z=.3;const knot=new THREE.Mesh(new THREE.SphereGeometry(.052,18,14),mat);knot.position.z=.045;const tail=new THREE.Shape();tail.moveTo(-.035,0);tail.lineTo(.035,0);tail.lineTo(.045,-.20);tail.lineTo(0,-.15);tail.lineTo(-.045,-.20);tail.closePath();const t1=new THREE.Mesh(new THREE.ShapeGeometry(tail),mat),t2=new THREE.Mesh(new THREE.ShapeGeometry(tail),mat);t1.position.set(-.055,-.04,.025);t2.position.set(.02,-.04,.025);g.add(l,r,knot,t1,t2);g.position.set(Math.sin(angle)*radius,y,Math.cos(angle)*radius);g.rotation.y=angle;g.traverse(o=>{if(o.isMesh)o.castShadow=true;});parent.add(g);}
 function addCherryTopping(parent,radius,topY,count=6){const red=material("#a91e35",{roughness:.23,clearcoat:.72}),stemMat=material("#526d3c",{roughness:.68}),leafMat=material("#6b9250",{roughness:.52}),pts=[[0,0],[-.23,.05],[.23,.04],[-.1,.22],[.13,.24],[-.34,-.16],[.34,-.15],[0,-.23]];for(let i=0;i<Math.min(count,pts.length);i++){const [x,z]=pts[i],g=new THREE.Group(),fruit=new THREE.Mesh(new THREE.SphereGeometry(.092,24,20),red);fruit.scale.set(.91,1.08,.91);fruit.position.y=.025;fruit.castShadow=true;const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,.085,0),new THREE.Vector3(.025,.17,0),new THREE.Vector3(.07,.205,.01)]),stem=new THREE.Mesh(new THREE.TubeGeometry(curve,8,.009,6,false),stemMat),leaf=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),leafMat);leaf.scale.set(1.5,.24,.66);leaf.position.set(.09,.16,.015);g.add(fruit,stem,leaf);g.position.set(x*radius,topY+.035,z*radius);parent.add(g);}}
 function addMacaronTopping(parent,radius,topY){const colours=["#e9a6b9","#d8b9e7","#a6cbdc","#f1c998"];for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4,g=new THREE.Group(),shell=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.075,28),material(colours[i],{roughness:.46})),cream=new THREE.Mesh(new THREE.TorusGeometry(.115,.018,6,24),material("#fff1e8",{roughness:.55}));cream.rotation.x=Math.PI/2;g.add(shell,cream);g.position.set(Math.cos(a)*radius*.48,topY+.17,Math.sin(a)*radius*.48);g.rotation.z=i%2?-.12:.12;parent.add(g);}}
