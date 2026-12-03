@@ -671,7 +671,7 @@ function addChocolateDrips(parent, radius, topY, height, colour, shape = "Round"
   const chocolate = material(colour, { roughness: 0.30, clearcoat: 0.42 });
   const perimeter = cakePerimeter(shape, radius * 0.988, shape === "Round" ? 120 : 144);
   const winding = getPerimeterWinding(perimeter);
-  const topPath = perimeter.map((point) => new THREE.Vector3(point.x, topY + 0.012, point.z));
+  const topPath = perimeter.map((point) => new THREE.Vector3(point.x, topY + 0.004, point.z));
 
   // A slim ganache lip traces the selected cake outline exactly.
   const lip = new THREE.Mesh(
@@ -701,7 +701,7 @@ function addChocolateDrips(parent, radius, topY, height, colour, shape = "Round"
     );
     drip.position.set(
       point.x + outward.x * 0.012,
-      topY - length * 0.5 + 0.012,
+      topY - length * 0.5 + 0.006,
       point.z + outward.z * 0.012
     );
     drip.castShadow = true;
@@ -724,7 +724,7 @@ function addToppings(parent, design, radius, topY, shape = "Round") {
   if (topping === "Hydrangea cluster") { addHydrangeaCluster(parent,radius,topY); return; }
 
   if (topping === "Chocolate drip") {
-    addChocolateDrips(parent, radius, topY + 0.04, 0.6, "#4c241c", shape);
+    addChocolateDrips(parent, radius, topY, 0.6, "#4c241c", shape);
     const truffleMat = material("#503027", { roughness: 0.3, clearcoat: 0.45 });
     for (let i = 0; i < 5; i++) {
       const a = i * Math.PI * 2 / 5 + 0.4;
@@ -1376,7 +1376,7 @@ function buildCake(design) {
   if(extras.includes("Gold pearls")){cakePerimeter(shape,visualRadius*.86,52).forEach(p=>addPearl(group,p.x,visualTopY+.12,p.z,.043,"#d1a34f"));cakeTiers.forEach(t=>cakePerimeter(shape,t.radius*1.012,44).forEach(p=>addPearl(group,p.x,t.baseY+t.height*.54,p.z,.032,"#d1a34f")));}
   if(extras.includes("Sprinkles")&&design.topping!=="Sprinkles")addSprinkleTopping(group,visualRadius,visualTopY+.08);
   if(extras.includes("Realistic Buttercream Roses")) addRoseArrangement(group, visualRadius * 0.92, visualTopY, shape);
-  if(extras.includes("Chocolate drip")&&design.topping!=="Chocolate drip")addChocolateDrips(group,visualRadius,visualTopY+.04,.6,"#4c241c",shape);
+  if(extras.includes("Chocolate drip")&&design.topping!=="Chocolate drip")addChocolateDrips(group,visualRadius,visualTopY+.08,.6,"#4c241c",shape);
   addCakeMessage(group, design.message, radius * 0.99, baseY + bodyHeight * 0.56);
 
   addPipingTube(group, shape, radius * 1.15, 0.075, 0.018, "#c6a169");
