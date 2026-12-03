@@ -20,7 +20,7 @@ function responseJson(data, status = 200, origin = null) {
     headers.set("Access-Control-Max-Age", "86400");
   }
 
-  return new Response(JSON.stringify(data), { status, headers });
+  return new Response(status === 204 ? null : JSON.stringify(data), { status, headers });
 }
 
 function cleanText(value, maxLength) {
