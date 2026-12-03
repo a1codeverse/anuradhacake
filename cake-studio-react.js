@@ -477,31 +477,34 @@ function addFivePetalButtercreamFlower(parent, x, z, y, scale = 1, tint = "#e7a6
 }
 
 let realisticButtercreamRoseTexture = null;
+let realisticButtercreamHydrangeaTexture = null;
 let realisticButtercreamRosePromise = null;
 
 function loadRealisticButtercreamRose() {
-  if (realisticButtercreamRoseTexture) return Promise.resolve(realisticButtercreamRoseTexture);
+  if (realisticButtercreamRoseTexture && realisticButtercreamHydrangeaTexture) return Promise.resolve(realisticButtercreamRoseTexture);
   if (realisticButtercreamRosePromise) return realisticButtercreamRosePromise;
-  realisticButtercreamRosePromise = new Promise((resolve, reject) => {
-    const loader = new THREE.TextureLoader();
-    loader.load(
-      "/anuradhacake/real-buttercream-roses.webp",
-      (texture) => {
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.anisotropy = 8;
-        texture.generateMipmaps = true;
-        texture.minFilter = THREE.LinearMipmapLinearFilter;
-        texture.magFilter = THREE.LinearFilter;
-        texture.userData.sharedDecoration = true;
-        realisticButtercreamRoseTexture = texture;
-        resolve(texture);
-      },
-      undefined,
-      (error) => {
-        realisticButtercreamRosePromise = null;
-        reject(error);
-      }
-    );
+  const loader = new THREE.TextureLoader();
+  const loadTexture = (path) => new Promise((resolve, reject) => {
+    loader.load(path, (texture) => {
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = 8;
+      texture.generateMipmaps = true;
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
+      texture.magFilter = THREE.LinearFilter;
+      texture.userData.sharedDecoration = true;
+      resolve(texture);
+    }, undefined, reject);
+  });
+  realisticButtercreamRosePromise = Promise.all([
+    loadTexture("/anuradhacake/real-buttercream-roses.webp"),
+    loadTexture("/anuradhacake/flower-hydrangea-cluster.webp")
+  ]).then(([roseTexture, hydrangeaTexture]) => {
+    realisticButtercreamRoseTexture = roseTexture;
+    realisticButtercreamHydrangeaTexture = hydrangeaTexture;
+    return roseTexture;
+  }).catch((error) => {
+    realisticButtercreamRosePromise = null;
+    throw error;
   });
   return realisticButtercreamRosePromise;
 }
@@ -565,7 +568,49 @@ function addRoseArrangement(parent, radius, topY) {
   addButtercreamLeaf(parent, radius * 0.32, radius * 0.11, topY + 0.068, 2.25, 0.94);
 }
 
+function addPhotoHydrangeaCluster(parent, texture, radius, topY) {
+  if (!texture) return false;
+  const width = radius * 0.92;
+  const height = width * (210 / 184);
+  const geometry = new THREE.PlaneGeometry(width, height, 22, 22);
+  const positions = geometry.attributes.position;
+  for (let i = 0; i < positions.count; i++) {
+    const px = positions.getX(i) / (width * 0.5);
+    const py = positions.getY(i) / (height * 0.5);
+    const distance = Math.min(1, Math.sqrt(px * px + py * py));
+    positions.setZ(i, 0.012 + 0.038 * Math.pow(distance, 2.5));
+  }
+  geometry.computeVertexNormals();
+  const flowerMap = texture.clone();
+  flowerMap.userData.sharedDecoration = false;
+  flowerMap.wrapS = THREE.ClampToEdgeWrapping;
+  flowerMap.wrapT = THREE.ClampToEdgeWrapping;
+  flowerMap.needsUpdate = true;
+  const flowerMaterial = new THREE.MeshStandardMaterial({
+    map: flowerMap,
+    color: "#fff8f4",
+    roughness: 0.64,
+    metalness: 0,
+    transparent: true,
+    alphaTest: 0.055,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  const bloom = new THREE.Mesh(geometry, flowerMaterial);
+  bloom.rotation.x = -Math.PI / 2;
+  bloom.rotateZ(-0.12);
+  bloom.position.set(-radius * 0.035, topY + 0.052, radius * 0.03);
+  bloom.castShadow = true;
+  bloom.receiveShadow = true;
+  bloom.renderOrder = 5;
+  parent.add(bloom);
+  addButtercreamLeaf(parent, -radius * 0.37, radius * 0.20, topY + 0.065, -0.9, 0.72);
+  addButtercreamLeaf(parent, radius * 0.36, radius * 0.20, topY + 0.065, 2.1, 0.68);
+  return true;
+}
+
 function addHydrangeaCluster(parent, radius, topY) {
+  if (addPhotoHydrangeaCluster(parent, realisticButtercreamHydrangeaTexture, radius, topY)) return;
   const colours = ["#e7a6b6", "#f3ccd0", "#bda6d6", "#fff0e6", "#e8a8b7"];
   const centres = [[-0.22, 0.04], [0.00, 0.08], [0.22, 0.02], [-0.12, 0.24], [0.14, 0.26], [-0.29, 0.27], [0.29, 0.24], [-0.02, 0.42], [0.18, 0.46]];
   centres.forEach(([x, z], i) => {
