@@ -14,7 +14,7 @@ const DEFAULT_DESIGN = {
   accentColour: "#fff4e8",
   tiers: "Single tier",
   topBorder: "Classic shell piping",
-  sideBorder: "Pearl border",
+  sideBorder: "Classic shell piping",
   sideFinish: "Smooth buttercream",
   decorations: [],
   topping: "Buttercream roses",
@@ -377,9 +377,9 @@ function addFlower(parent, x, z, y, scale = 1, tint = "#c96e86") {
   // Three overlapping rings: a tight upright centre, open middle petals,
   // then broad outer petals that curl back like a buttercream rose.
   const layers = [
-    { count: 4, ring: 0.004, size: 0.48, lift: 0.070, tilt: -0.48, light: -0.035, offset: 0.10 },
-    { count: 6, ring: 0.034, size: 0.77, lift: 0.036, tilt: -0.16, light: 0.015, offset: 0.40 },
-    { count: 9, ring: 0.083, size: 1.02, lift: 0.002, tilt: 0.13, light: 0.065, offset: 0.12 }
+    { count: 5, ring: 0.004, size: 0.50, lift: 0.082, tilt: -0.54, light: -0.020, offset: 0.10 },
+    { count: 7, ring: 0.038, size: 0.80, lift: 0.040, tilt: -0.22, light: 0.018, offset: 0.38 },
+    { count: 10, ring: 0.088, size: 1.04, lift: 0.004, tilt: 0.16, light: 0.072, offset: 0.12 }
   ];
   layers.forEach((layer, layerIndex) => {
     for (let i = 0; i < layer.count; i++) {
@@ -539,7 +539,7 @@ function addToppings(parent, design, radius, topY) {
   const topping = design.topping || "Fresh flowers";
   const flowerY = topY + 0.10;
 
-  if (topping === "Fresh flowers" || topping === "Buttercream roses") { addPhotoRoseCluster(parent,radius,topY); return; }
+  if (topping === "Fresh flowers" || topping === "Buttercream roses") { addRoseArrangement(parent,radius,topY); return; }
   if (topping === "Piped rosettes") {
     const positions=[[-.30,.12],[.02,.17],[.31,.10],[-.15,.42],[.17,.43]];
     positions.forEach(([x,z],i)=>addPipedDollop(parent,x*radius,topY+.11,z*radius,i===1?1.16:.92,i%2?"#fff1e9":"#f1c1c7"));
@@ -547,7 +547,7 @@ function addToppings(parent, design, radius, topY) {
     addButtercreamLeaf(parent,radius*.26,radius*.30,topY+.075,2.2,.72);
     return;
   }
-  if (topping === "Hydrangea cluster") { addPhotoRoseCluster(parent,radius,topY); return; }
+  if (topping === "Hydrangea cluster") { addHydrangeaCluster(parent,radius,topY); return; }
 
   if (topping === "Chocolate drip") {
     addChocolateDrips(parent, radius, topY + 0.04, 0.6, "#4c241c");
@@ -847,14 +847,6 @@ function addRosetteBorder(parent, shape, radius, y, tint) {
 
 function addPipingBorder(parent, shape, radius, y, style, tint) {
   if (!style || style === "No border") return;
-  if (shape === "Round") {
-    const photoStyle =
-      style === "Classic shell piping" || style === "Shell border" ? "shell" :
-      style === "Rosette border" || style === "Rosette piping" || style === "Swirl border" ? "rosette" :
-      style === "Rope border" || style === "Rope piping" ? "rope" :
-      style === "Star border" ? "star" : null;
-    if (photoStyle && addPhotoPipingBand(parent, shape, radius, y, tint, photoStyle)) return;
-  }
   if (style === "Pearl border" || style === "Bead border") {
     cakePerimeter(shape, radius, 64).forEach((p) => addPearl(parent, p.x, y, p.z, 0.046, tint));
     return;
@@ -1067,7 +1059,33 @@ function buildCake(design) {
   }
 
   addToppings(group,design,visualRadius,visualTopY+.08);
-  if(isBlackForest){addCherryTopping(group,visualRadius,visualTopY,5);const flakeMat=material("#3a211d",{roughness:.42});for(let i=0;i<14;i++){const a=i*2.399963,r=visualRadius*(.18+(i%4)*.12),curl=new THREE.Mesh(new THREE.CylinderGeometry(.012,.022,.12+(i%3)*.025,6),flakeMat);curl.position.set(Math.cos(a)*r,visualTopY+.18,Math.sin(a)*r);curl.rotation.set(.45,a,.25);group.add(curl);}}
+  if(isBlackForest){
+    addCherryTopping(group,visualRadius,visualTopY,6);
+    const flakeMat=material("#3a211d",{roughness:.38,clearcoat:.12});
+    const sideFlakeGeo=new THREE.BoxGeometry(.075,.105,.014);
+    const sideFlakes=new THREE.InstancedMesh(sideFlakeGeo,flakeMat,150);
+    const flakeDummy=new THREE.Object3D();
+    for(let i=0;i<150;i++){
+      const angle=i*2.399963;
+      const y=baseY+.13+((i*37)%149)/149*bodyHeight*.78;
+      const r=radius*1.012;
+      flakeDummy.position.set(Math.cos(angle)*r,y,Math.sin(angle)*r);
+      flakeDummy.rotation.set(((i%5)-2)*.16,angle,((i%7)-3)*.10);
+      flakeDummy.scale.set(.65+(i%4)*.18,.55+(i%5)*.16,1);
+      flakeDummy.updateMatrix();
+      sideFlakes.setMatrixAt(i,flakeDummy.matrix);
+    }
+    sideFlakes.instanceMatrix.needsUpdate=true;
+    group.add(sideFlakes);
+    for(let i=0;i<34;i++){
+      const a=i*2.399963,r=visualRadius*(.16+((i*17)%31)/31*.70);
+      const curl=new THREE.Mesh(new THREE.ConeGeometry(.026,.10+(i%3)*.025,5),flakeMat);
+      curl.position.set(Math.cos(a)*r,visualTopY+.15+(i%4)*.006,Math.sin(a)*r);
+      curl.rotation.set(.45,a,.25);
+      curl.castShadow=true;
+      group.add(curl);
+    }
+  }
   const extras=Array.isArray(design.decorations)?design.decorations:[];
   if(extras.includes("Bows")){const bowColour=accentColour==="#fff4e8"?"#d9879c":accentColour,n=design.tiers==="Two tiers"?6:5;for(let i=0;i<n;i++)addBow(group,i/n*Math.PI*2,radius*1.01,baseY+bodyHeight*.56,bowColour);}
   if(extras.includes("Cherries")&&design.topping!=="Cherry cluster")addCherryTopping(group,visualRadius,visualTopY,7);
@@ -1122,15 +1140,15 @@ function CakePreview3D({ variant = "live" }) {
     let observer;
     try {
       const scene = new THREE.Scene();
-      const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
-      camera.position.set(0, 2.6, 5.3);
-      camera.lookAt(0, 0.95, 0);
+      const camera = new THREE.PerspectiveCamera(29, 1, 0.1, 80);
+      camera.position.set(0, 2.12, 4.2);
+      camera.lookAt(0, 0.92, 0);
 
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.9));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.2;
+      renderer.toneMappingExposure = 1.08;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       host.appendChild(renderer.domElement);
@@ -1206,10 +1224,10 @@ function CakePreview3D({ variant = "live" }) {
       controls = new OrbitControls(camera, renderer.domElement);
       controls.target.set(0, 0.92, 0);
       controls.enableDamping = true;
-      controls.dampingFactor = 0.065;
+      controls.dampingFactor = 0.075;
       controls.enablePan = false;
-      controls.minDistance = 3.6;
-      controls.maxDistance = 7.2;
+      controls.minDistance = 3.0;
+      controls.maxDistance = 6.4;
       controls.minPolarAngle = 0.48;
       controls.maxPolarAngle = 1.52;
       controls.autoRotate = autoRotate;
