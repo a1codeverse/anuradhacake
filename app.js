@@ -176,7 +176,8 @@
   }
 
   async function saveEnquiryToCloud(order){
-    const baseUrl=String(config.apiBaseUrl||'').replace(/\\/+$/,'');
+    let baseUrl=String(config.apiBaseUrl||'');
+    while(baseUrl.endsWith('/')) baseUrl=baseUrl.slice(0,-1);
     if(!baseUrl) throw new Error('Cloud API URL is not configured.');
     const controller=new AbortController();
     const timeout=window.setTimeout(()=>controller.abort(),10000);
@@ -209,7 +210,7 @@
     showToast('Saving your enquiry to the bakery database…');
     try{
       const result=await saveEnquiryToCloud(order);
-      const reference=result.order_id ? '\\nWebsite enquiry reference: #'+result.order_id : '';
+      const reference=result.order_id ? '\nWebsite enquiry reference: #'+result.order_id : '';
       openWhatsApp(message+reference);
     }catch(error){
       console.error('Cloud enquiry save failed:',error);
@@ -360,7 +361,7 @@
       'Message: '+(d.enquiryMessage || 'Not provided'),
       'Please contact me with availability and details. This is an enquiry, not a confirmed order.'
     );
-    const message=lines.join('\\n');
+    const message=lines.join('\n');
     submitEnquiryAndOpenWhatsApp({
       customerName:d.customerName,
       phone:d.customerPhone,
@@ -394,7 +395,7 @@
     const d=formData();
     const referenceFile=$('#referenceImage').files[0] || null;
     d.referenceName=referenceFile?.name || '';
-    const brief='Customer name: '+d.customerName+'\\nContact number: '+d.customerPhone+'\\n\\n'+buildBrief(d);
+    const brief='Customer name: '+d.customerName+'\nContact number: '+d.customerPhone+'\n\n'+buildBrief(d);
     const design={...d,referenceImage:d.referenceName||''};
     await submitEnquiryAndOpenWhatsApp({
       customerName:d.customerName,
