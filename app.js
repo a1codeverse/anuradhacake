@@ -175,6 +175,51 @@
     return true;
   }
 
+  async function saveEnquiryToCloud(order){
+    const baseUrl=String(config.apiBaseUrl||'').replace(/\\/+$/,'');
+    if(!baseUrl) throw new Error('Cloud API URL is not configured.');
+    const controller=new AbortController();
+    const timeout=window.setTimeout(()=>controller.abort(),10000);
+    try{
+      const response=await fetch(baseUrl+'/api/orders',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          customer_name:order.customerName,
+          phone:order.phone,
+          email:order.email||'',
+          delivery_date:order.deliveryDate||'',
+          design:order.design,
+          preview_image_url:'',
+          notes:order.notes||''
+        }),
+        signal:controller.signal
+      });
+      let result={};
+      try{ result=await response.json(); }catch(error){ /* Invalid or empty API response. */ }
+      if(!response.ok || !result.ok) throw new Error(result.error || ('Cloud API returned '+response.status));
+      return result;
+    }finally{
+      window.clearTimeout(timeout);
+    }
+  }
+
+  async function submitEnquiryAndOpenWhatsApp(order,message,button){
+    if(button){ button.disabled=true; button.setAttribute('aria-busy','true'); }
+    showToast('Saving your enquiry to the bakery database…');
+    try{
+      const result=await saveEnquiryToCloud(order);
+      const reference=result.order_id ? '\\nWebsite enquiry reference: #'+result.order_id : '';
+      openWhatsApp(message+reference);
+    }catch(error){
+      console.error('Cloud enquiry save failed:',error);
+      showToast('Cloud save could not be confirmed. Opening WhatsApp so your enquiry is not lost.');
+      openWhatsApp(message);
+    }finally{
+      if(button){ button.disabled=false; button.removeAttribute('aria-busy'); }
+    }
+  }
+
   function downloadCustomCakeDesign(){
     updatePreview();
     const design=formData();
@@ -315,7 +360,25 @@
       'Message: '+(d.enquiryMessage || 'Not provided'),
       'Please contact me with availability and details. This is an enquiry, not a confirmed order.'
     );
-    openWhatsApp(lines.join('\n'));
+    const message=lines.join('\\n');
+    submitEnquiryAndOpenWhatsApp({
+      customerName:d.customerName,
+      phone:d.customerPhone,
+      email:d.customerEmail,
+      deliveryDate:isBulk?d.eventDate:'',
+      design:{
+        type:'general_enquiry',
+        enquiryType:d.enquiryType,
+        productInterest:d.productInterest,
+        bulkQuantity:isBulk?d.bulkQuantity:'',
+        eventDate:isBulk?d.eventDate:'',
+        eventName:isBulk?d.eventName:'',
+        preferredBranch:d.preferredBranch,
+        contactTime:d.contactTime,
+        message:d.enquiryMessage
+      },
+      notes:[d.enquiryMessage,d.eventName,d.preferredBranch?'Preferred branch: '+d.preferredBranch:''].filter(Boolean).join(' | ')
+    },message,e.submitter);
   });
 
   // Custom cake form
@@ -325,22 +388,31 @@
   });
   $('#customCakeForm').addEventListener('input', updatePreview);
   $('#customCakeForm').addEventListener('change', updatePreview);
-  $('#customCakeForm').addEventListener('submit',e=>{
-    e.preventDefault();
+  async function sendCustomCakeEnquiry(triggerButton){
+    const form=$('#customCakeForm');
+    if(!form.reportValidity()) return;
     const d=formData();
     const referenceFile=$('#referenceImage').files[0] || null;
     d.referenceName=referenceFile?.name || '';
-    const brief=buildBrief(d);
-    openWhatsApp(brief);
+    const brief='Customer name: '+d.customerName+'\\nContact number: '+d.customerPhone+'\\n\\n'+buildBrief(d);
+    const design={...d,referenceImage:d.referenceName||''};
+    await submitEnquiryAndOpenWhatsApp({
+      customerName:d.customerName,
+      phone:d.customerPhone,
+      email:'',
+      deliveryDate:d.date||'',
+      design,
+      notes:d.notes||''
+    },brief,triggerButton);
+  }
+
+  $('#customCakeForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    sendCustomCakeEnquiry(e.submitter || $('#customCakeForm button[type="submit"]'));
   });
   $('#previewButton').addEventListener('click',()=>{updatePreview();$('#previewModal').classList.add('open');$('#previewModal').setAttribute('aria-hidden','false');});
   $('#downloadCakeDesign').addEventListener('click',downloadCustomCakeDesign);
-  $('#previewSend').addEventListener('click',()=>{
-    const d=formData();
-    const referenceFile=$('#referenceImage').files[0] || null;
-    d.referenceName=referenceFile?.name || '';
-    openWhatsApp(buildBrief(d));
-  });
+  $('#previewSend').addEventListener('click',()=>sendCustomCakeEnquiry($('#previewSend')));
   $('#previewModal').addEventListener('click',e=>{if(e.target.id==='previewModal'||e.target.dataset.close){$('#previewModal').classList.remove('open');$('#previewModal').setAttribute('aria-hidden','true');}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#previewModal').classList.remove('open');$('#previewModal').setAttribute('aria-hidden','true');}});
   $('#whatsappButton').addEventListener('click',()=>openWhatsApp(`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about your cakes and desserts. Please share the menu and ordering details.`));
