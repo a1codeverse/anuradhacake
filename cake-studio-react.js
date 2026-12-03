@@ -1962,7 +1962,7 @@ function drawPhotoCake(canvas, design, assets) {
 
   const topping = String(design.topping || "Elegant pearls");
   const flavour = String(design.flavour || "").toLowerCase();
-  else if (/piped rosettes/i.test(topping)) {
+  if (/piped rosettes/i.test(topping)) {
     const rosetteStrip=tintPipeStrip(assets.piping,"rosette",accent);
     if(rosetteStrip) drawCurvedPipeStrip(ctx,rosetteStrip,dx+dw*.5,dy+dh*.205,dw*.29,dh*.16,dh*.075);
   }
