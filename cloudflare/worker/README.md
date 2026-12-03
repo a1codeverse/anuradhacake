@@ -84,3 +84,6 @@ Before using the Website Content Manager, open Cloudflare D1 → \`anuradha_cake
 After the migration is applied and the Worker redeploys, the public website reads products, hero/seasonal banners and published blogs from \`GET /api/site-content\`. Owner edits use the authenticated \`/api/admin/content\` endpoints and are shared across every visitor device.
 
 The Website Content Manager can select existing website photos by filename or use a public HTTPS image URL. Direct file upload to Cloudflare storage is a separate integration and is not part of this version.
+
+
+The Wrangler `name` field must match the Cloudflare Worker project connected to Workers Builds. This repository is configured for the existing Worker name `anuradhacake`.

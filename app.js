@@ -115,8 +115,9 @@
     $('#heroEyebrow').textContent = s.eyebrow;
     $('#heroTitle').innerHTML = s.line1 ? `${escapeHtml(s.line1)}<br><em>${escapeHtml(s.line2 || '')}</em>` : (s.seasonal ? escapeHtml(s.title) : s.title);
     $('#heroCopy').textContent = s.copy;
-    $('#heroPrimary').href = s.link || '#cakes';
-    $('#heroPrimary').innerHTML = `${s.cta || 'Explore the collection'} <span>↗</span>`;
+    const heroLink=String(s.link||'#cakes').trim();
+    $('#heroPrimary').href = ((heroLink.startsWith('#') && /^#[a-zA-Z0-9_-]+$/.test(heroLink)) || heroLink.startsWith('https://')) ? heroLink : '#cakes';
+    $('#heroPrimary').innerHTML = `${escapeHtml(s.cta || 'Explore the collection')} <span>↗</span>`;
     $('#slideCurrent').textContent = String(slideIndex+1).padStart(2,'0');
     $('#slideTotal').textContent = String(slides.length).padStart(2,'0');
     $('#heroDots').innerHTML = slides.map((_,n)=>`<button class="hero-dot ${n===slideIndex?'active':''}" aria-label="Go to slide ${n+1}" data-slide="${n}"></button>`).join('');
@@ -136,7 +137,9 @@
     const list = allProducts.filter(p => !hidden.has(p.id) && !deleted.has(p.id) && (category==='All' || p.category===category));
     $('#productGrid').innerHTML = list.map(p=>{
       const edit = sharedContentLoaded ? {} : (state.productEdits?.[p.id] || {});
-      return `<article class="product-card"><button class="product-image" data-product="${p.id}" aria-label="Enquire about ${edit.name || p.name}"><img class="js-bakery-image" data-file="${String(edit.image || p.image).split('/').pop()}" src="${image(edit.image || p.image)}" alt="${edit.name || p.name}" loading="lazy"><span class="product-tag">${edit.tag || p.tag}</span><span class="product-arrow">↗</span></button><div class="product-meta"><div><p>${edit.category || p.category}</p><h3>${edit.name || p.name}</h3><span>${edit.description || p.description}</span></div><button class="mini-enquire" data-product="${p.id}">Enquire ↗</button></div></article>`;
+      const productName=edit.name || p.name;
+      const productImage=edit.image || p.image;
+      return `<article class="product-card"><button class="product-image" data-product="${escapeHtml(p.id)}" aria-label="Enquire about ${escapeHtml(productName)}"><img class="js-bakery-image" data-file="${escapeHtml(String(productImage).split('/').pop())}" src="${escapeHtml(image(productImage))}" alt="${escapeHtml(productName)}" loading="lazy"><span class="product-tag">${escapeHtml(edit.tag || p.tag || '')}</span><span class="product-arrow">↗</span></button><div class="product-meta"><div><p>${escapeHtml(edit.category || p.category || '')}</p><h3>${escapeHtml(productName)}</h3><span>${escapeHtml(edit.description || p.description || '')}</span></div><button class="mini-enquire" data-product="${escapeHtml(p.id)}">Enquire ↗</button></div></article>`;
     }).join('') || '<p class="empty-products">A new collection is on its way. Please check back soon.</p>';
     attachImageFallbacks($('#productGrid'));
     $$('[data-product]').forEach(el=>el.addEventListener('click',()=>{ const p=[...products, ...JSON.parse(localStorage.getItem('anuradha-cakes-extra-products') || '[]')].find(x=>x.id===el.dataset.product); if(!p)return; $('#customCakeForm').elements.message.value = (sharedContentLoaded ? p.name : (state.productEdits?.[p.id]?.name || p.name)); $('#studio').scrollIntoView({behavior:'smooth'}); }));
