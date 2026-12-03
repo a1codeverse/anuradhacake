@@ -66,7 +66,7 @@ function cakeColourFromDesign(design) {
 
 function cakeFlavourPalette(flavour) {
   const name = String(flavour || "").toLowerCase();
-  if (name.includes("black forest")) return { sponge: "#4b2924", icing: "#fff0e2" };
+  if (name.includes("black forest")) return { sponge: "#321d18", icing: "#47251e" };
   if (name.includes("chocolate")) return { sponge: "#5b342b", icing: "#684133" };
   if (name.includes("red velvet")) return { sponge: "#a73746", icing: "#fff0e7" };
   if (name.includes("butterscotch")) return { sponge: "#bf8741", icing: "#efc46d" };
@@ -155,6 +155,88 @@ function getSurfaceBumpMap(kind = "frosting") {
     console.warn("Cake surface texture could not be created; using smooth materials.", error);
     return null;
   }
+}
+
+
+const sharedPhotoTextureCache = Object.create(null);
+const pipingPhotoTextureCache = Object.create(null);
+
+function getSharedPhotoTexture(fileName) {
+  if (sharedPhotoTextureCache[fileName]) return sharedPhotoTextureCache[fileName];
+  const texture = new THREE.TextureLoader().load(`/anuradhacake/${fileName}`);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  texture.userData.sharedDecoration = true;
+  sharedPhotoTextureCache[fileName] = texture;
+  return texture;
+}
+
+function getPhotoPipingTexture(style) {
+  if (pipingPhotoTextureCache[style]) return pipingPhotoTextureCache[style];
+  const rows = {
+    shell: { row: 0, repeats: 10 },
+    rosette: { row: 1, repeats: 5 },
+    rope: { row: 2, repeats: 6 },
+    star: { row: 3, repeats: 4 }
+  };
+  const config = rows[style];
+  if (!config) return null;
+  const texture = getSharedPhotoTexture("real-piping-atlas.webp").clone();
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = THREE.RepeatWrapping;
+  texture.wrapT = THREE.ClampToEdgeWrapping;
+  texture.repeat.set(config.repeats, 0.25);
+  texture.offset.set(0, 0.75 - config.row * 0.25);
+  texture.needsUpdate = true;
+  texture.userData.sharedDecoration = true;
+  pipingPhotoTextureCache[style] = texture;
+  return texture;
+}
+
+function addPhotoRoseCluster(parent, radius, topY) {
+  const texture = getSharedPhotoTexture("real-buttercream-roses.webp");
+  const bouquetMaterial = new THREE.MeshBasicMaterial({
+    map: texture,
+    transparent: true,
+    alphaTest: 0.035,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+    toneMapped: false
+  });
+  const bouquet = new THREE.Mesh(
+    new THREE.PlaneGeometry(radius * 1.52, radius * 1.00),
+    bouquetMaterial
+  );
+  bouquet.rotation.x = -Math.PI / 2;
+  bouquet.position.set(0, topY + 0.155, radius * 0.035);
+  bouquet.renderOrder = 4;
+  parent.add(bouquet);
+}
+
+function addPhotoPipingBand(parent, radius, y, tint, style) {
+  const texture = getPhotoPipingTexture(style);
+  if (!texture) return false;
+  const bandHeight = style === "rosette" ? 0.18 : 0.16;
+  const bandMaterial = new THREE.MeshStandardMaterial({
+    map: texture,
+    color: tint,
+    roughness: 0.52,
+    metalness: 0,
+    transparent: true,
+    alphaTest: 0.055,
+    side: THREE.DoubleSide,
+    depthWrite: false
+  });
+  const band = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius * 1.006, radius * 1.006, bandHeight, 240, 1, true),
+    bandMaterial
+  );
+  band.position.y = y;
+  band.castShadow = true;
+  band.receiveShadow = true;
+  band.renderOrder = 3;
+  parent.add(band);
+  return true;
 }
 
 function material(color, options = {}) {
@@ -428,7 +510,7 @@ function addToppings(parent, design, radius, topY) {
   const topping = design.topping || "Fresh flowers";
   const flowerY = topY + 0.10;
 
-  if (topping === "Fresh flowers" || topping === "Buttercream roses") { addRoseArrangement(parent,radius,topY); return; }
+  if (topping === "Fresh flowers" || topping === "Buttercream roses") { addPhotoRoseCluster(parent,radius,topY); return; }
   if (topping === "Piped rosettes") {
     const positions=[[-.30,.12],[.02,.17],[.31,.10],[-.15,.42],[.17,.43]];
     positions.forEach(([x,z],i)=>addPipedDollop(parent,x*radius,topY+.11,z*radius,i===1?1.16:.92,i%2?"#fff1e9":"#f1c1c7"));
@@ -436,7 +518,7 @@ function addToppings(parent, design, radius, topY) {
     addButtercreamLeaf(parent,radius*.26,radius*.30,topY+.075,2.2,.72);
     return;
   }
-  if (topping === "Hydrangea cluster") { addHydrangeaCluster(parent,radius,topY); return; }
+  if (topping === "Hydrangea cluster") { addPhotoRoseCluster(parent,radius,topY); return; }
 
   if (topping === "Chocolate drip") {
     addChocolateDrips(parent, radius, topY + 0.04, 0.6, "#4c241c");
@@ -736,6 +818,14 @@ function addRosetteBorder(parent, shape, radius, y, tint) {
 
 function addPipingBorder(parent, shape, radius, y, style, tint) {
   if (!style || style === "No border") return;
+  if (shape === "Round") {
+    const photoStyle =
+      style === "Classic shell piping" || style === "Shell border" ? "shell" :
+      style === "Rosette border" || style === "Rosette piping" || style === "Swirl border" ? "rosette" :
+      style === "Rope border" || style === "Rope piping" ? "rope" :
+      style === "Star border" ? "star" : null;
+    if (photoStyle && addPhotoPipingBand(parent, radius, y, tint, photoStyle)) return;
+  }
   if (style === "Pearl border" || style === "Bead border") {
     cakePerimeter(shape, radius, 64).forEach((p) => addPearl(parent, p.x, y, p.z, 0.046, tint));
     return;
@@ -972,7 +1062,7 @@ function disposeObject(object) {
     if (child.material) {
       const materials = Array.isArray(child.material) ? child.material : [child.material];
       materials.forEach((mat) => {
-        if (mat.map) mat.map.dispose();
+        if (mat.map && !mat.map.userData?.sharedDecoration) mat.map.dispose();
         mat.dispose();
       });
     }
