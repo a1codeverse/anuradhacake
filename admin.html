@@ -4,8 +4,46 @@
 <body class="admin-body">
   <header class="admin-header"><a href="index.html" class="admin-back">← View website</a><div class="admin-brand">ANURADHA'S CAKES <span>OWNER STUDIO</span></div><a href="index.html" class="admin-view">Open live preview ↗</a></header>
   <main class="admin-wrap">
-    <div class="admin-welcome"><div><p class="eyebrow">YOUR BAKERY, YOUR WAY</p><h1>Owner <em>Studio.</em></h1><p>Manage the sample collection and seasonal homepage banners from one place.</p></div><div class="admin-status"><span class="status-dot"></span> LOCAL PREVIEW MODE</div></div>
-    <div class="admin-notice"><strong>Important:</strong> This is a working front-end preview. Changes save only in this browser on this device using local storage. It is not yet a secure cloud admin panel, and customer enquiry storage/login requires a backend before the public launch.</div>
+    <div class="admin-welcome"><div><p class="eyebrow">YOUR BAKERY, YOUR WAY</p><h1>Owner <em>Studio.</em></h1><p>Manage the sample collection and seasonal homepage banners from one place.</p></div><div class="admin-status"><span class="status-dot"></span> CLOUD ORDERS + LOCAL CONTENT STUDIO</div></div>
+    <div class="admin-notice"><strong>How this studio works:</strong> Customer enquiries and cake orders are stored in Cloudflare D1 and visible below after owner login. Product, banner and blog editing in the existing preview tools still saves only in this browser on this device.</div>
+    
+    <section class="admin-section cloud-orders-section" id="cloudOrders">
+      <div class="admin-section-head">
+        <div><p class="eyebrow">CUSTOMER ENQUIRIES / D1 DATABASE</p><h2>Cloud order desk</h2></div>
+        <span class="admin-count" id="cloudOrdersConnection">OWNER LOGIN REQUIRED</span>
+      </div>
+      <div class="cloud-login-card" id="cloudOwnerLoginPanel">
+        <div class="cloud-login-copy">
+          <p class="eyebrow">PRIVATE OWNER ACCESS</p><h3>Welcome back.</h3>
+          <p>Sign in to view customer details, cake designs and enquiry status. Your session expires automatically after six hours.</p>
+        </div>
+        <form id="cloudOwnerLoginForm" class="cloud-login-form">
+          <label for="cloudOwnerPassword">Owner password</label>
+          <input id="cloudOwnerPassword" type="password" autocomplete="current-password" maxlength="256" placeholder="Enter your private owner password" required>
+          <button class="button button-dark" id="cloudOwnerLoginButton" type="submit">Sign in to orders ↗</button>
+          <p class="cloud-login-message" id="cloudOwnerLoginMessage" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+      <div class="cloud-orders-dashboard" id="cloudOrdersDashboard" hidden>
+        <div class="cloud-orders-toolbar">
+          <div><strong id="cloudOrdersTitle">Latest customer enquiries</strong><small id="cloudOrdersUpdated">Loading cloud orders…</small></div>
+          <div class="cloud-orders-toolbar-actions">
+            <button type="button" class="cloud-secondary-button" id="cloudOrdersRefresh">Refresh ↻</button>
+            <button type="button" class="cloud-secondary-button" id="cloudOwnerLogout">Sign out</button>
+          </div>
+        </div>
+        <div class="cloud-order-stats" id="cloudOrderStats"></div>
+        <div class="cloud-order-filters">
+          <input type="search" id="cloudOrderSearch" placeholder="Search customer, phone or order #">
+          <select id="cloudOrderStatusFilter" aria-label="Filter orders by status">
+            <option value="All">All statuses</option><option>New</option><option>Confirmed</option>
+            <option>Preparing</option><option>Ready for pickup</option><option>Delivered</option><option>Cancelled</option>
+          </select>
+        </div>
+        <div class="cloud-order-list" id="cloudOrderList" aria-live="polite"></div>
+      </div>
+    </section>
+
     <div class="admin-quick-actions">
       <a class="admin-quick-blog" href="#blogManager"><span>✍</span><span><strong>Write a Blog</strong><small>Create, edit and publish bakery stories</small></span><b>↓</b></a>
       <a href="#adminProducts"><span>Manage products ↗</span></a>
@@ -56,4 +94,5 @@
   </main>
   <div class="toast" id="adminToast" role="status"></div>
   <script src="admin.js?v=20261202-2628"></script>
+  <script src="admin-cloud.js?v=20261203-owner-orders"></script>
 </body></html>
