@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback, createElement as h } from "react";
+import React, { useEffect, useRef, useState, createElement as h } from "react";
 import { createRoot } from "react-dom/client";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -1126,9 +1126,20 @@ function CakePreview3D({ variant = "live" }) {
   const [sceneError, setSceneError] = useState("");
 
   useEffect(() => {
-    const handleDesign = (event) => setDesign((current) => ({ ...current, ...(event.detail || {}) }));
+    const form = document.getElementById("customCakeForm");
+    const handleFormChange = () => setDesign(readDesignFromForm());
+    const handleDesign = (event) => {
+      const formState = readDesignFromForm();
+      setDesign({ ...formState, ...(event.detail || {}) });
+    };
+    form?.addEventListener("input", handleFormChange, true);
+    form?.addEventListener("change", handleFormChange, true);
     window.addEventListener("cake-design:update", handleDesign);
-    return () => window.removeEventListener("cake-design:update", handleDesign);
+    return () => {
+      form?.removeEventListener("input", handleFormChange, true);
+      form?.removeEventListener("change", handleFormChange, true);
+      window.removeEventListener("cake-design:update", handleDesign);
+    };
   }, []);
 
   useEffect(() => {
@@ -1879,7 +1890,9 @@ function mountPreview(id, variant) {
   const node = document.getElementById(id);
   if (!node || node.dataset.reactMounted === "true") return;
   node.dataset.reactMounted = "true";
-  const PreviewComponent = variant === "live" ? PhotoCakePreview : CakePreview3D;
+  // Keep the working Three.js renderer as the primary live preview.
+  // The photographic mock-up remains in the module but is not mounted.
+  const PreviewComponent = CakePreview3D;
   createRoot(node).render(h(PreviewComponent, { variant }));
 }
 
