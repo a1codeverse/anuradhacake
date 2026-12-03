@@ -485,7 +485,7 @@ function loadRealisticButtercreamRose() {
   realisticButtercreamRosePromise = new Promise((resolve, reject) => {
     const loader = new THREE.TextureLoader();
     loader.load(
-      "/anuradhacake/flower-rose-pink-realistic.webp",
+      "/anuradhacake/real-buttercream-roses.webp",
       (texture) => {
         texture.colorSpace = THREE.SRGBColorSpace;
         texture.anisotropy = 8;
@@ -506,24 +506,34 @@ function loadRealisticButtercreamRose() {
   return realisticButtercreamRosePromise;
 }
 
-function addPhotoButtercreamRose(parent, texture, x, z, y, width, tint, rotation = 0) {
+function addPhotoButtercreamRose(parent, texture, crop, x, z, y, width, tint, rotation = 0) {
   if (!texture) return null;
-  const height = width * (358 / 390);
+  const [cropX, cropY, cropW, cropH] = crop;
+  const height = width * (cropH / cropW);
   const geometry = new THREE.PlaneGeometry(width, height, 18, 18);
   const positions = geometry.attributes.position;
-  // A very shallow domed surface keeps the bloom from reading as a flat sticker.
+  // A shallow dome makes the photograph sit like a raised flower on the icing.
   for (let i = 0; i < positions.count; i++) {
     const px = positions.getX(i) / (width * 0.5);
     const py = positions.getY(i) / (height * 0.5);
     const distance = Math.min(1, Math.sqrt(px * px + py * py));
-    const lift = 0.012 + 0.035 * Math.pow(distance, 2.6) + 0.003 * Math.sin(px * 9 + py * 7);
-    positions.setZ(i, lift);
+    positions.setZ(i, 0.012 + 0.032 * Math.pow(distance, 2.7) + 0.0025 * Math.sin(px * 8 + py * 6));
   }
   geometry.computeVertexNormals();
+
+  // The existing transparent photo atlas contains three separate, realistic
+  // buttercream roses. Crop each bloom into its own disposable texture.
+  const flowerMap = texture.clone();
+  flowerMap.wrapS = THREE.ClampToEdgeWrapping;
+  flowerMap.wrapT = THREE.ClampToEdgeWrapping;
+  flowerMap.repeat.set(cropW / 480, cropH / 316);
+  flowerMap.offset.set(cropX / 480, 1 - (cropY + cropH) / 316);
+  flowerMap.needsUpdate = true;
+
   const flowerMaterial = new THREE.MeshStandardMaterial({
-    map: texture,
+    map: flowerMap,
     color: tint || "#ffffff",
-    roughness: 0.62,
+    roughness: 0.64,
     metalness: 0,
     transparent: true,
     alphaTest: 0.035,
@@ -540,18 +550,17 @@ function addPhotoButtercreamRose(parent, texture, x, z, y, width, tint, rotation
   parent.add(flower);
   return flower;
 }
-
 function addRoseArrangement(parent, radius, topY) {
   const y = topY + 0.048;
   if (realisticButtercreamRoseTexture) {
     // Individually placed, overlapping buttercream roses with different sizes,
     // shades and rotations create a natural florist-style cluster.
     addPhotoButtercreamRose(parent, realisticButtercreamRoseTexture,
-      -radius * 0.285, radius * 0.075, y + 0.014, radius * 0.58, "#ffe0e4", -0.16);
+      [36, 116, 169, 164], -radius * 0.285, radius * 0.075, y + 0.014, radius * 0.58, "#fff1f0", -0.16);
     addPhotoButtercreamRose(parent, realisticButtercreamRoseTexture,
-      radius * 0.105, -radius * 0.075, y + 0.030, radius * 0.66, "#fff0e8", 0.12);
+      [182, 4, 147, 166], radius * 0.105, -radius * 0.075, y + 0.030, radius * 0.66, "#fff7f0", 0.12);
     addPhotoButtercreamRose(parent, realisticButtercreamRoseTexture,
-      radius * 0.365, radius * 0.10, y + 0.020, radius * 0.48, "#d8a5d6", 0.27);
+      [314, 114, 161, 169], radius * 0.365, radius * 0.10, y + 0.020, radius * 0.48, "#fff4f2", 0.27);
     addButtercreamLeaf(parent, -radius * 0.43, radius * 0.22, topY + 0.058, -0.95, 0.94);
     addButtercreamLeaf(parent, radius * 0.34, radius * 0.26, topY + 0.058, 2.15, 0.88);
     addButtercreamLeaf(parent, -radius * 0.08, -radius * 0.31, topY + 0.058, 0.38, 0.78);
