@@ -88,35 +88,33 @@
     slideIndex = (i + slides.length) % slides.length;
     const s = slides[slideIndex];
     const heroPhoto = $('#heroImage');
-    // Keep remote Cloudinary URLs intact. Only local repository assets use the raw GitHub fallback.
+    // Assign the selected source directly so large Cloudinary uploads do not wait on a second preloader.
     const requestedImage = String(s.image || '').trim();
-    const isRemoteImage = requestedImage.startsWith('https://') || requestedImage.startsWith('http://') || requestedImage.startsWith('//') || requestedImage.startsWith('data:image/');
     const requestedSource = image(requestedImage);
+    const isRemoteImage = requestedImage.startsWith('https://') || requestedImage.startsWith('http://') || requestedImage.startsWith('//') || requestedImage.startsWith('data:image/');
     const imageToken = ++bannerTransitionToken;
     heroPhoto.dataset.file = requestedImage;
-    heroPhoto.style.objectPosition = s.position || 'center 50%';
     heroPhoto.dataset.rawFallback = '0';
+    heroPhoto.style.objectPosition = s.position || 'center 50%';
+    heroPhoto.classList.add('is-changing');
+    heroPhoto.onload = () => {
+      if (imageToken !== bannerTransitionToken) return;
+      heroPhoto.classList.remove('is-changing');
+    };
     heroPhoto.onerror = () => {
+      if (imageToken !== bannerTransitionToken) return;
       if (!isRemoteImage && heroPhoto.dataset.rawFallback !== '1') {
         heroPhoto.dataset.rawFallback = '1';
         heroPhoto.src = rawImage(requestedImage);
-      } else {
-        heroPhoto.onerror = null;
+        return;
       }
+      heroPhoto.classList.remove('is-changing');
+      console.warn('Homepage banner image could not be loaded:', requestedSource);
     };
-    heroPhoto.classList.add('is-changing');
-    const incomingPhoto = new Image();
-    incomingPhoto.onload = () => {
-      if (imageToken !== bannerTransitionToken) return;
-      heroPhoto.src = incomingPhoto.src;
+    heroPhoto.src = requestedSource;
+    if (heroPhoto.complete && heroPhoto.naturalWidth > 0) {
       requestAnimationFrame(() => heroPhoto.classList.remove('is-changing'));
-    };
-    incomingPhoto.onerror = () => {
-      if (imageToken !== bannerTransitionToken) return;
-      heroPhoto.src = requestedSource;
-      requestAnimationFrame(() => heroPhoto.classList.remove('is-changing'));
-    };
-    incomingPhoto.src = requestedSource;
+    }
     $('#heroEyebrow').textContent = s.eyebrow;
     $('#heroTitle').innerHTML = s.line1 ? `${escapeHtml(s.line1)}<br><em>${escapeHtml(s.line2 || '')}</em>` : (s.seasonal ? escapeHtml(s.title) : s.title);
     $('#heroCopy').textContent = s.copy;
