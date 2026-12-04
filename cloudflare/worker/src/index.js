@@ -4,9 +4,7 @@ const ALLOWED_ORIGINS = new Set([
   "http://127.0.0.1:5500"
 ]);
 
-const MAX_BODY_BYTES = 24 * 1024;
 const encoder = new TextEncoder();
-const ORDER_STATUSES = new Set(["New", "Confirmed", "Preparing", "Ready for pickup", "Delivered", "Cancelled"]);
 
 function responseJson(data, status = 200, origin = null) {
   const headers = new Headers({
@@ -169,105 +167,29 @@ export default {
         const products = grouped.products.filter(item => item.active !== false);
         const banners = grouped.banners.filter(item => item.enabled !== false);
         const blogs = grouped.blogs.filter(item => item.status === "published");
+        const offerResult = await env.DB.prepare(
+          "SELECT offer_id, payload_json, sort_order FROM site_offers ORDER BY sort_order, offer_id"
+        ).all();
+        const today = new Date().toISOString().slice(0, 10);
+        const offers = (offerResult.results || []).flatMap(row => {
+          try {
+            const offer = JSON.parse(row.payload_json || "{}");
+            offer.id = offer.id || row.offer_id;
+            offer.sortOrder = Number(row.sort_order || 0);
+            const inRange = (!offer.start || offer.start <= today) && (!offer.end || offer.end >= today);
+            return offer.enabled !== false && inRange ? [offer] : [];
+          } catch { return []; }
+        });
         return responseJson({
-          ok: true,
-          products,
+          ok: true, products,
           heroBanners: banners.filter(item => item.slot === "hero"),
           seasonalBanners: banners.filter(item => item.slot === "seasonal"),
-          blogs
+          offers, blogs
         }, 200, origin);
       } catch {
         return responseJson({ ok: false, error: "Website content is not ready yet. Apply the site content migration first." }, 503, origin);
       }
     }
-
-    if (request.method === "POST" && url.pathname === "/api/orders") {
-      if (!env.DB) {
-        return responseJson({
-          ok: false,
-          error: "The D1 database binding is not configured yet."
-        }, 503, origin);
-      }
-
-      const contentType = request.headers.get("Content-Type") || "";
-      if (!contentType.toLowerCase().includes("application/json")) {
-        return responseJson({ ok: false, error: "Send the order as JSON." }, 415, origin);
-      }
-
-      const declaredLength = Number(request.headers.get("Content-Length") || 0);
-      if (declaredLength > MAX_BODY_BYTES) {
-        return responseJson({ ok: false, error: "Order details are too large." }, 413, origin);
-      }
-
-      let body;
-      try {
-        const raw = await request.text();
-        if (new TextEncoder().encode(raw).byteLength > MAX_BODY_BYTES) {
-          return responseJson({ ok: false, error: "Order details are too large." }, 413, origin);
-        }
-        body = JSON.parse(raw);
-      } catch {
-        return responseJson({ ok: false, error: "Invalid JSON request." }, 400, origin);
-      }
-
-      if (!body || typeof body !== "object" || Array.isArray(body)) {
-        return responseJson({ ok: false, error: "Invalid order details." }, 400, origin);
-      }
-
-      const customerName = cleanText(body.customer_name, 80);
-      const phone = cleanText(body.phone, 24).replace(/[^\d+]/g, "");
-      const email = cleanText(body.email, 120);
-      const deliveryDate = cleanText(body.delivery_date, 40);
-      const notes = cleanText(body.notes, 1500);
-      const design = body.design ?? body.design_json;
-      const designJson = typeof design === "string" ? design : JSON.stringify(design);
-      const previewImageUrl = cleanText(body.preview_image_url, 2048);
-
-      if (customerName.length < 2) {
-        return responseJson({ ok: false, error: "Please provide the customer's name." }, 400, origin);
-      }
-      if (phone.replace(/\D/g, "").length < 7 || phone.replace(/\D/g, "").length > 15) {
-        return responseJson({ ok: false, error: "Please provide a valid phone number." }, 400, origin);
-      }
-      if (!isValidEmail(email)) {
-        return responseJson({ ok: false, error: "Please provide a valid email address." }, 400, origin);
-      }
-      if (!design || !designJson || designJson.length > 16000) {
-        return responseJson({ ok: false, error: "Cake design details are missing or too large." }, 400, origin);
-      }
-      if (!isValidHttpsUrl(previewImageUrl)) {
-        return responseJson({ ok: false, error: "Preview image must be an HTTPS URL." }, 400, origin);
-      }
-
-      try {
-        const result = await env.DB.prepare(
-          `INSERT INTO cake_orders
-            (customer_name, phone, email, delivery_date, design_json, preview_image_url, notes)
-           VALUES (?, ?, ?, ?, ?, ?, ?)`
-        ).bind(
-          customerName,
-          phone,
-          email || null,
-          deliveryDate || null,
-          designJson,
-          previewImageUrl || null,
-          notes || null
-        ).run();
-
-        return responseJson({
-          ok: true,
-          message: "Your cake enquiry has been received.",
-          order_id: result.meta?.last_row_id ?? null,
-          order_status: "New"
-        }, 201, origin);
-      } catch {
-        return responseJson({
-          ok: false,
-          error: "The order could not be saved. Please try again."
-        }, 500, origin);
-      }
-    }
-
 
     if (request.method === "POST" && url.pathname === "/api/admin/login") {
       if (!env.ADMIN_PASSWORD || String(env.ADMIN_PASSWORD).length < 16 ||
@@ -306,14 +228,14 @@ export default {
           const items = (result.results || []).map(row => {
             let payload = {};
             try { payload = JSON.parse(row.payload_json || "{}"); } catch { payload = {}; }
-            return {
-              type: row.content_type,
-              id: row.content_id,
-              sortOrder: Number(row.sort_order || 0),
-              updatedAt: row.updated_at,
-              payload
-            };
+            return { type: row.content_type, id: row.content_id, sortOrder: Number(row.sort_order || 0), updatedAt: row.updated_at, payload };
           });
+          const offerResult = await env.DB.prepare("SELECT offer_id, payload_json, sort_order, updated_at FROM site_offers ORDER BY sort_order, offer_id").all();
+          for (const row of offerResult.results || []) {
+            let payload = {};
+            try { payload = JSON.parse(row.payload_json || "{}"); } catch { payload = {}; }
+            items.push({type:"offers",id:row.offer_id,sortOrder:Number(row.sort_order||0),updatedAt:row.updated_at,payload});
+          }
           return responseJson({ ok: true, items }, 200, origin);
         } catch {
           return responseJson({ ok: false, error: "Website content table is missing. Apply the site content migration first." }, 503, origin);
@@ -331,7 +253,7 @@ export default {
         const body = bodyResult.data || {};
         const type = cleanText(body.type, 20);
         const id = cleanText(body.id, 80);
-        const allowedTypes = new Set(["products", "banners", "blogs"]);
+        const allowedTypes = new Set(["products", "banners", "blogs", "offers"]);
         if (!allowedTypes.has(type) || !/^[a-zA-Z0-9_-]{2,80}$/.test(id)) {
           return responseJson({ ok: false, error: "Invalid content type or ID." }, 400, origin);
         }
@@ -342,22 +264,25 @@ export default {
         if (payloadJson.length > 24 * 1024) return responseJson({ ok: false, error: "Content is too large. Use an image URL instead of embedding a photo." }, 413, origin);
         const sortOrder = Number.isFinite(Number(body.sortOrder)) ? Math.trunc(Number(body.sortOrder)) : 0;
         try {
-          await env.DB.prepare(
-            "INSERT INTO site_content (content_type, content_id, payload_json, sort_order, updated_at) VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP) ON CONFLICT(content_type, content_id) DO UPDATE SET payload_json = excluded.payload_json, sort_order = excluded.sort_order, updated_at = CURRENT_TIMESTAMP"
-          ).bind(type, id, payloadJson, sortOrder).run();
-          return responseJson({ ok: true, type, id, message: "Website content saved." }, 200, origin);
+          if(type==="offers"){
+            await env.DB.prepare("INSERT INTO site_offers (offer_id,payload_json,sort_order,updated_at) VALUES (?,?,?,CURRENT_TIMESTAMP) ON CONFLICT(offer_id) DO UPDATE SET payload_json=excluded.payload_json,sort_order=excluded.sort_order,updated_at=CURRENT_TIMESTAMP").bind(id,payloadJson,sortOrder).run();
+          }else{
+            await env.DB.prepare("INSERT INTO site_content (content_type, content_id, payload_json, sort_order, updated_at) VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP) ON CONFLICT(content_type, content_id) DO UPDATE SET payload_json = excluded.payload_json, sort_order = excluded.sort_order, updated_at = CURRENT_TIMESTAMP").bind(type, id, payloadJson, sortOrder).run();
+          }
+          return responseJson({ ok: true, type, id, message: type==="offers"?"Offer saved for the website.":"Website content saved." }, 200, origin);
         } catch {
           return responseJson({ ok: false, error: "Could not save website content." }, 500, origin);
         }
       }
 
-      const contentDeleteMatch = url.pathname.match(/^\/api\/admin\/content\/(products|banners|blogs)\/([a-zA-Z0-9_-]{2,80})$/);
+      const contentDeleteMatch = url.pathname.match(/^\/api\/admin\/content\/(products|banners|blogs|offers)\/([a-zA-Z0-9_-]{2,80})$/);
       if (request.method === "DELETE" && contentDeleteMatch) {
         if (!env.DB) return responseJson({ ok: false, error: "D1 database is not connected." }, 503, origin);
         try {
-          const result = await env.DB.prepare(
-            "DELETE FROM site_content WHERE content_type = ? AND content_id = ?"
-          ).bind(contentDeleteMatch[1], contentDeleteMatch[2]).run();
+          const isOffer=contentDeleteMatch[1]==="offers";
+          const result=isOffer
+            ? await env.DB.prepare("DELETE FROM site_offers WHERE offer_id = ?").bind(contentDeleteMatch[2]).run()
+            : await env.DB.prepare("DELETE FROM site_content WHERE content_type = ? AND content_id = ?").bind(contentDeleteMatch[1],contentDeleteMatch[2]).run();
           if (!result.meta?.changes) return responseJson({ ok: false, error: "Content item not found." }, 404, origin);
           return responseJson({ ok: true, type: contentDeleteMatch[1], id: contentDeleteMatch[2] }, 200, origin);
         } catch {
@@ -365,46 +290,6 @@ export default {
         }
       }
 
-      if (request.method === "GET" && url.pathname === "/api/admin/orders") {
-        if (!env.DB) return responseJson({ ok: false, error: "D1 database is not connected." }, 503, origin);
-        const rawLimit = Number(url.searchParams.get("limit") || 100);
-        const limit = Math.min(100, Math.max(1, Number.isFinite(rawLimit) ? Math.floor(rawLimit) : 100));
-        try {
-          const result = await env.DB.prepare(
-            "SELECT id, customer_name, phone, email, delivery_date, design_json, preview_image_url, notes, order_status, created_at FROM cake_orders ORDER BY id DESC LIMIT ?"
-          ).bind(limit).all();
-          const orders = (result.results || []).map(row => {
-            let design = {};
-            try { design = JSON.parse(row.design_json || "{}"); }
-            catch { design = { raw: row.design_json || "" }; }
-            return { ...row, design };
-          });
-          return responseJson({ ok: true, orders }, 200, origin);
-        } catch {
-          return responseJson({ ok: false, error: "Could not load customer orders." }, 500, origin);
-        }
-      }
-
-      const statusMatch = url.pathname.match(/^\/api\/admin\/orders\/(\d+)\/status$/);
-      if (request.method === "PATCH" && statusMatch) {
-        if (!env.DB) return responseJson({ ok: false, error: "D1 database is not connected." }, 503, origin);
-        const contentType = request.headers.get("Content-Type") || "";
-        if (!contentType.toLowerCase().includes("application/json")) {
-          return responseJson({ ok: false, error: "Send the new status as JSON." }, 415, origin);
-        }
-        const bodyResult = await readJsonBody(request, 2 * 1024);
-        if (bodyResult.error) return responseJson({ ok: false, error: bodyResult.error }, bodyResult.status, origin);
-        const status = cleanText(bodyResult.data?.status, 40);
-        if (!ORDER_STATUSES.has(status)) return responseJson({ ok: false, error: "Invalid order status." }, 400, origin);
-        try {
-          const result = await env.DB.prepare("UPDATE cake_orders SET order_status = ? WHERE id = ?")
-            .bind(status, Number(statusMatch[1])).run();
-          if (!result.meta?.changes) return responseJson({ ok: false, error: "Order not found." }, 404, origin);
-          return responseJson({ ok: true, order_id: Number(statusMatch[1]), order_status: status }, 200, origin);
-        } catch {
-          return responseJson({ ok: false, error: "Could not update this order." }, 500, origin);
-        }
-      }
       return responseJson({ ok: false, error: "Admin endpoint not found." }, 404, origin);
     }
 

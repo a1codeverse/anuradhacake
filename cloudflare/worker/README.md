@@ -87,3 +87,12 @@ The Website Content Manager can select existing website photos by filename or us
 
 
 The Wrangler `name` field must match the Cloudflare Worker project connected to Workers Builds. This repository is configured for the existing Worker name `anuradhacake`.
+
+
+## Special Offers Manager
+
+The Owner Studio has a Special Offers tab. Owners can set a title, offer label/discount, description, image, start/end dates, button text/link, and enable/featured state. Offers appear in the highlighted public Offers section only while enabled and within their validity dates. Owners can edit, hide or delete them.
+
+Apply `migrations/0003_site_offers.sql` in D1 once before this Worker version deploys. Offers use a dedicated `site_offers` table.
+
+Customer enquiries are sent to WhatsApp only and are not saved as order records in D1. Order list/status API routes are removed from the owner panel.
