@@ -109,31 +109,6 @@ export default {
 
     const url = new URL(request.url);
 
-    if (request.method === "GET" && url.pathname.startsWith("/media/")) {
-      if (!env.MEDIA) return new Response("Image storage is not connected.", { status: 503 });
-      let key = "";
-      try { key = decodeURIComponent(url.pathname.slice("/media/".length)); } catch {
-        return new Response("Invalid image path.", { status: 400 });
-      }
-      if (!/^uploads\/[a-f0-9-]{36}\.(jpg|png|webp|gif|avif)$/i.test(key)) {
-        return new Response("Image not found.", { status: 404 });
-      }
-      try {
-        const object = await env.MEDIA.get(key);
-        if (!object) return new Response("Image not found.", { status: 404 });
-        const headers = new Headers();
-        object.writeHttpMetadata(headers);
-        headers.set("Cache-Control", "public, max-age=31536000, immutable");
-        headers.set("Access-Control-Allow-Origin", "*");
-        headers.set("X-Content-Type-Options", "nosniff");
-        headers.set("ETag", object.httpEtag);
-        return new Response(object.body, { status: 200, headers });
-      } catch {
-        return new Response("Could not load image.", { status: 500 });
-      }
-    }
-
-
     if (request.method === "GET" && url.pathname === "/api/health") {
       if (!env.DB) {
         return responseJson({
@@ -246,9 +221,16 @@ export default {
 
 
       if (request.method === "POST" && url.pathname === "/api/admin/uploads") {
-        if (!env.MEDIA) {
-          return responseJson({ ok: false, error: "Cloud image storage is not connected yet. Add the MEDIA R2 bucket binding and redeploy." }, 503, origin);
+        const cloudName = cleanText(env.CLOUDINARY_CLOUD_NAME, 120);
+        const apiKey = cleanText(env.CLOUDINARY_API_KEY, 120);
+        const apiSecret = String(env.CLOUDINARY_API_SECRET || "");
+        if (!cloudName || !apiKey || !apiSecret) {
+          return responseJson({
+            ok: false,
+            error: "Cloudinary is not configured yet. Add CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET as Worker variables/secrets."
+          }, 503, origin);
         }
+
         const contentType = request.headers.get("Content-Type") || "";
         if (!contentType.toLowerCase().includes("multipart/form-data")) {
           return responseJson({ ok: false, error: "Choose an image file to upload." }, 415, origin);
@@ -258,12 +240,13 @@ export default {
           return responseJson({ ok: false, error: "Could not read the uploaded image." }, 400, origin);
         }
         const file = form.get("file");
-        if (!file || typeof file.stream !== "function" || typeof file.size !== "number") {
+        if (!file || typeof file.arrayBuffer !== "function" || typeof file.size !== "number") {
           return responseJson({ ok: false, error: "Please choose an image file." }, 400, origin);
         }
         if (file.size < 1 || file.size > 8 * 1024 * 1024) {
           return responseJson({ ok: false, error: "Image must be smaller than 8 MB." }, 413, origin);
         }
+
         const extensions = {
           "image/jpeg": "jpg",
           "image/png": "png",
@@ -294,19 +277,41 @@ export default {
             return responseJson({ ok: false, error: "The selected file does not match its image format." }, 415, origin);
           }
 
-          const key = "uploads/" + crypto.randomUUID() + "." + extension;
-          await env.MEDIA.put(key, bytes, {
-            httpMetadata: {
-              contentType: file.type,
-              cacheControl: "public, max-age=31536000, immutable"
-            }
-          });
+          const timestamp = String(Math.floor(Date.now() / 1000));
+          const folder = "anuradha-cakes";
+          const paramsToSign = "folder=" + folder + "&timestamp=" + timestamp + apiSecret;
+          const digest = await crypto.subtle.digest("SHA-1", encoder.encode(paramsToSign));
+          const signature = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+
+          const cloudinaryForm = new FormData();
+          cloudinaryForm.append("file", new Blob([bytes], { type: file.type }), "upload." + extension);
+          cloudinaryForm.append("timestamp", timestamp);
+          cloudinaryForm.append("folder", folder);
+          cloudinaryForm.append("api_key", apiKey);
+          cloudinaryForm.append("signature", signature);
+
+          const uploadResponse = await fetch(
+            "https://api.cloudinary.com/v1_1/" + encodeURIComponent(cloudName) + "/image/upload",
+            { method: "POST", body: cloudinaryForm }
+          );
+          let uploadResult = {};
+          try { uploadResult = await uploadResponse.json(); } catch {}
+          if (!uploadResponse.ok || !uploadResult.secure_url) {
+            const providerMessage = cleanText(uploadResult.error?.message || "", 240);
+            return responseJson({
+              ok: false,
+              error: providerMessage || "Cloudinary could not upload this image. Please check the Cloudinary account and try again."
+            }, 502, origin);
+          }
+
           return responseJson({
             ok: true,
-            key,
-            url: url.origin + "/media/" + key,
-            size: file.size,
-            message: "Image uploaded successfully."
+            url: uploadResult.secure_url,
+            public_id: uploadResult.public_id || "",
+            width: uploadResult.width || null,
+            height: uploadResult.height || null,
+            size: uploadResult.bytes || file.size,
+            message: "Image uploaded successfully to Cloudinary."
           }, 201, origin);
         } catch {
           return responseJson({ ok: false, error: "Image upload failed. Please try again." }, 500, origin);

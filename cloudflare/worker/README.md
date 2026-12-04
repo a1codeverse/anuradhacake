@@ -98,8 +98,15 @@ Apply `migrations/0003_site_offers.sql` in D1 once before this Worker version de
 Customer enquiries are sent to WhatsApp only and are not saved as order records in D1. Order list/status API routes are removed from the owner panel.
 
 
-## Upload images from the Owner Studio
+## Upload images from the Owner Studio (Cloudinary)
 
-The five image-enabled CMS forms (products, homepage banners, seasonal banners, offers and blog covers) include a local-device file upload control. Images must be JPG, PNG, WEBP, GIF or AVIF and no larger than 8 MB. The authenticated Worker validates the image signature and stores it in an R2 bucket; public display is served through the Worker's `/media/` route.
+The five image-enabled CMS forms (products, homepage banners, seasonal banners, offers and blog covers) include a local-device file upload control. Images must be JPG, PNG, WEBP, GIF or AVIF and no larger than 8 MB.
 
-The Worker expects an R2 binding named `MEDIA`. The Wrangler configuration will bind it to the bucket `anuradha-cakes-media`. Create this bucket in Cloudflare R2 before enabling the binding, then redeploy the Worker.
+The authenticated Worker validates the file signature, creates a signed Cloudinary Upload API request, and proxies the image to the Cloudinary account. The Cloudinary API secret remains only in a Cloudflare Worker secret and is never sent to the browser.
+
+Add these Worker runtime variables/secrets under **Settings → Variables and Secrets → Production**:
+- `CLOUDINARY_CLOUD_NAME` — Cloudinary cloud name (plain variable is sufficient).
+- `CLOUDINARY_API_KEY` — Cloudinary API key (plain variable is sufficient).
+- `CLOUDINARY_API_SECRET` — Cloudinary API secret (must be a Secret).
+
+No R2 bucket or R2 binding is needed for this upload flow.
