@@ -275,3 +275,22 @@
 .admin-body.admin-locked #cloudOrdersConnection{display:none!important}
 .admin-body.admin-locked .cloud-login-card{display:block!important}
 .admin-body.admin-locked .cloud-login-form>label{display:none!important}
+
+/* Authenticated owner: one-click public website preview */
+.admin-body.admin-authenticated .owner-live-preview{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:10px 14px;border:1px solid #dfcec2;background:#fffaf5;
+  color:#79594e;text-decoration:none;font:600 9px var(--sans);
+  letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;
+  transition:background .2s,border-color .2s;
+}
+.admin-body.admin-authenticated .owner-live-preview:hover{
+  background:#f1e7df;border-color:#cdb7a9;
+}
+.admin-body.admin-authenticated .admin-header{gap:14px}
+@media(max-width:560px){
+  .admin-body.admin-authenticated .admin-header{height:auto;min-height:68px;padding:10px 4%;gap:8px}
+  .admin-body.admin-authenticated .admin-back.owner-live-preview{padding:9px 10px;font-size:8px;letter-spacing:.03em}
+  .admin-body.admin-authenticated .admin-brand{font-size:11px;letter-spacing:.06em}
+  .admin-body.admin-authenticated .owner-signout{padding:9px 10px;font-size:8px}
+}
