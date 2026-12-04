@@ -193,50 +193,10 @@
     return true;
   }
 
-  async function saveEnquiryToCloud(order){
-    let baseUrl=String(config.apiBaseUrl||'');
-    while(baseUrl.endsWith('/')) baseUrl=baseUrl.slice(0,-1);
-    if(!baseUrl) throw new Error('Cloud API URL is not configured.');
-    const controller=new AbortController();
-    const timeout=window.setTimeout(()=>controller.abort(),10000);
-    try{
-      const response=await fetch(baseUrl+'/api/orders',{
-        method:'POST',
-        headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({
-          customer_name:order.customerName,
-          phone:order.phone,
-          email:order.email||'',
-          delivery_date:order.deliveryDate||'',
-          design:order.design,
-          preview_image_url:'',
-          notes:order.notes||''
-        }),
-        signal:controller.signal
-      });
-      let result={};
-      try{ result=await response.json(); }catch(error){ /* Invalid or empty API response. */ }
-      if(!response.ok || !result.ok) throw new Error(result.error || ('Cloud API returned '+response.status));
-      return result;
-    }finally{
-      window.clearTimeout(timeout);
-    }
-  }
-
-  async function submitEnquiryAndOpenWhatsApp(order,message,button){
-    if(button){ button.disabled=true; button.setAttribute('aria-busy','true'); }
-    showToast('Saving your enquiry to the bakery database…');
-    try{
-      const result=await saveEnquiryToCloud(order);
-      const reference=result.order_id ? '\nWebsite enquiry reference: #'+result.order_id : '';
-      openWhatsApp(message+reference);
-    }catch(error){
-      console.error('Cloud enquiry save failed:',error);
-      showToast('Cloud save could not be confirmed. Opening WhatsApp so your enquiry is not lost.');
-      openWhatsApp(message);
-    }finally{
-      if(button){ button.disabled=false; button.removeAttribute('aria-busy'); }
-    }
+  function submitEnquiryAndOpenWhatsApp(_details,message,button){
+    if(button){button.disabled=true;button.setAttribute('aria-busy','true');}
+    openWhatsApp(message);
+    if(button){window.setTimeout(()=>{button.disabled=false;button.removeAttribute('aria-busy');},1200);}
   }
 
   function downloadCustomCakeDesign(){
@@ -449,6 +409,45 @@
       }
     });
   });
+  function renderOffers(offers){
+    const section=$('#offers'),grid=$('#offersGrid');
+    if(!section||!grid)return;
+    const live=(Array.isArray(offers)?offers:[]).filter(item=>item&&item.enabled!==false);
+    grid.replaceChildren();
+    if(!live.length){section.hidden=true;return;}
+    live.forEach(offer=>{
+      const card=document.createElement('article');
+      card.className='offer-card'+(offer.featured===false?'':' offer-card-featured');
+      const imageWrap=document.createElement('div');imageWrap.className='offer-card-image-wrap';
+      const photo=document.createElement('img');photo.className='offer-card-image';
+      photo.src=image(offer.image||'chocolate-drip-cake.webp');
+      photo.alt=offer.title||'Special bakery offer';photo.loading='lazy';
+      photo.onerror=()=>{photo.style.display='none';};
+      imageWrap.append(photo);
+      const badge=document.createElement('span');badge.className='offer-card-badge';badge.textContent=offer.badge||'SPECIAL OFFER';
+      imageWrap.append(badge);
+      const body=document.createElement('div');body.className='offer-card-body';
+      const kicker=document.createElement('p');kicker.className='offer-card-kicker';
+      kicker.textContent=offer.featured===false?'A LITTLE EXTRA':'EXCLUSIVE BAKERY OFFER';
+      const title=document.createElement('h3');title.textContent=offer.title||'A sweet little offer';
+      const description=document.createElement('p');description.className='offer-card-description';
+      description.textContent=offer.description||'A special treat from Anuradha’s Cakes.';
+      const validity=document.createElement('p');validity.className='offer-card-validity';
+      const dateLabel=value=>new Date(value+'T00:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+      if(offer.start||offer.end){
+        validity.textContent='VALID: '+(offer.start?dateLabel(offer.start):'NOW')+' — '+(offer.end?dateLabel(offer.end):'UNTIL FURTHER NOTICE');
+      }else validity.textContent='AVAILABLE FOR A LIMITED TIME';
+      const link=document.createElement('a');link.className='offer-card-cta';
+      link.textContent=(offer.cta||'Explore this offer')+'  ↗';
+      const target=String(offer.link||'#contact');
+      link.href=((target.startsWith('#')&&/^#[a-zA-Z0-9_-]+$/.test(target))||target.startsWith('https://'))?target:'#contact';
+      if(target.startsWith('https://')){link.target='_blank';link.rel='noopener noreferrer';}
+      body.append(kicker,title,description,validity,link);
+      card.append(imageWrap,body);grid.append(card);
+    });
+    section.hidden=false;
+  }
+
   async function loadSharedSiteContent(){
     const apiBase=String(config.apiBaseUrl||'').replace(/\/+$/,'');
     if(!apiBase) return false;
@@ -469,7 +468,8 @@
       cmsSeasonalBanners=Array.isArray(data.seasonalBanners)?data.seasonalBanners.map(item=>({...item,image:image(item.image)})):[];
       sharedContentLoaded=true;
       state={...state,hidden:[],deleted:[],productEdits:{},heroSlides:{},seasonal:[]};
-      window.dispatchEvent(new CustomEvent('bakery:shared-content-loaded',{detail:{blogs:Array.isArray(data.blogs)?data.blogs:[]}}));
+      renderOffers(data.offers);
+      window.dispatchEvent(new CustomEvent('bakery:shared-content-loaded',{detail:{blogs:Array.isArray(data.blogs)?data.blogs:[],offers:Array.isArray(data.offers)?data.offers:[]}}));
       return true;
     }catch(error){
       console.warn('Shared bakery content could not be loaded; using the built-in website content.',error);

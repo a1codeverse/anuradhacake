@@ -242,6 +242,47 @@
     try{await saveContent("banners",id,payload,sortOrder);resetForm(form);}catch(error){showToast(error.message);}finally{button.disabled=false;}
   });
 
+  function renderOffers() {
+    const target=$("#cmsOfferList");target.replaceChildren();
+    const offers=sortItems("offers");
+    if(!offers.length)return showEmpty(target,"No offers yet. Add your first special promotion.");
+    offers.forEach(item=>{
+      const p=item.payload;
+      const dates=[p.start||"No start date",p.end||"No end date"].join(" → ");
+      target.append(itemCard(item,(p.badge||"Special offer")+" · "+dates+" · "+(p.enabled===false?"Hidden":"Live when dates match"),[
+        {label:"Edit",run:()=>editOffer(item)},
+        {label:p.enabled===false?"Show":"Hide",run:()=>saveContent("offers",item.id,{...p,enabled:p.enabled===false},item.sortOrder).catch(err=>showToast(err.message))},
+        {label:"Delete",danger:true,run:()=>{if(confirm("Permanently delete this offer?"))deleteContent("offers",item.id).catch(err=>showToast(err.message));}}
+      ]));
+    });
+  }
+  function editOffer(item) {
+    const form=$("#cmsOfferForm"),p=item.payload;resetForm(form);form.elements.id.value=item.id;
+    ["title","badge","description","start","end","cta","link"].forEach(key=>form.elements[key].value=p[key]||"");
+    form.elements.enabled.checked=p.enabled!==false;form.elements.featured.checked=p.featured!==false;
+    setFormImage(form,p.image||"");showForm(form,true);
+  }
+  $("#cmsNewOffer").addEventListener("click",()=>{
+    const form=$("#cmsOfferForm");resetForm(form);
+    form.elements.enabled.checked=true;form.elements.featured.checked=true;
+    form.elements.cta.value="Explore this offer";form.elements.link.value="#cakes";showForm(form,true);
+  });
+  $("#cmsOfferForm").addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget;if(!form.reportValidity())return;
+    const title=form.elements.title.value.trim();
+    const id=form.elements.id.value||("offer-"+slug(title)+"-"+Date.now().toString(36));
+    const payload={
+      title,badge:form.elements.badge.value.trim(),description:form.elements.description.value.trim(),
+      start:form.elements.start.value,end:form.elements.end.value,
+      cta:form.elements.cta.value.trim()||"Explore this offer",link:form.elements.link.value.trim()||"#cakes",
+      image:imageForForm(form),enabled:form.elements.enabled.checked,featured:form.elements.featured.checked
+    };
+    const sortOrder=items.find(item=>item.type==="offers"&&item.id===id)?.sortOrder??(sortItems("offers").length+1);
+    const submit=form.querySelector('button[type="submit"]');submit.disabled=true;
+    try{await saveContent("offers",id,payload,sortOrder);resetForm(form);}
+    catch(error){showToast(error.message);}finally{submit.disabled=false;}
+  });
+
   function renderBlogs() {
     const target=$("#cmsBlogList"); target.replaceChildren();
     const blogs=sortItems("blogs").sort((a,b)=>(b.payload.date||"").localeCompare(a.payload.date||""));
@@ -273,7 +314,7 @@
     try{await saveContent("blogs",id,payload,sortOrder);resetForm(form);}catch(error){showToast(error.message);}finally{button.disabled=false;}
   });
 
-  function renderAll(){renderProducts();renderHero();renderSeasonal();renderBlogs();}
+  function renderAll(){renderProducts();renderHero();renderSeasonal();renderOffers();renderBlogs();}
   function unlock(value) {
     editor.hidden=!value;
     $("#cmsLockedNotice").hidden=value;
@@ -291,7 +332,7 @@
     const value=!!event.detail?.signedIn;unlock(value);if(value)loadContent();
   });
   fillImageSelects();
-  ["#cmsProductForm","#cmsHeroForm","#cmsSeasonalForm","#cmsBlogForm"].forEach(selector=>resetForm($(selector)));
+  ["#cmsProductForm","#cmsHeroForm","#cmsSeasonalForm","#cmsOfferForm","#cmsBlogForm"].forEach(selector=>resetForm($(selector)));
   selectTab("products");
   if(token()){unlock(true);loadContent();}else unlock(false);
 })();
