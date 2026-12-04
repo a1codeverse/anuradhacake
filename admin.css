@@ -266,3 +266,12 @@
   .admin-body:not(.admin-authenticated) .admin-wrap{padding:18px}
   .admin-body:not(.admin-authenticated) .cloud-login-card{padding:23px}
 }
+
+/* Password-only owner entry: initial lock state */
+.admin-body.admin-locked .admin-header{display:none!important}
+.admin-body.admin-locked .admin-wrap>*:not(#ownerAccess){display:none!important}
+.admin-body.admin-locked #ownerAccess>.admin-section-head,
+.admin-body.admin-locked #ownerAccess .cloud-login-copy,
+.admin-body.admin-locked #cloudOrdersConnection{display:none!important}
+.admin-body.admin-locked .cloud-login-card{display:block!important}
+.admin-body.admin-locked .cloud-login-form>label{display:none!important}

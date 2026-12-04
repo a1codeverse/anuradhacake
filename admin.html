@@ -1,7 +1,47 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#fbf5ed"><meta name="robots" content="noindex,nofollow,noarchive"><title>Owner Studio — Anuradha's Cakes</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css?v=20261204-private-login"></head>
-<body class="admin-body">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#fbf5ed"><meta name="robots" content="noindex,nofollow,noarchive"><title>Owner Studio — Anuradha's Cakes</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css?v=20261204-password-only-v2"><style id="private-owner-lock">
+html,body.admin-locked{min-height:100%;background:#f7efe8}
+body.admin-locked>.admin-header{display:none!important}
+body.admin-locked>.admin-wrap{
+  width:100%!important;max-width:none!important;min-height:100vh!important;
+  margin:0!important;padding:20px!important;display:flex!important;
+  align-items:center!important;justify-content:center!important;
+}
+body.admin-locked>.admin-wrap>*:not(#ownerAccess){display:none!important}
+body.admin-locked #ownerAccess{
+  display:block!important;width:min(100%,410px)!important;margin:0 auto!important;
+  padding:0!important;border:0!important;background:transparent!important;
+}
+body.admin-locked #ownerAccess>.admin-section-head,
+body.admin-locked #ownerAccess .cloud-login-copy,
+body.admin-locked #cloudOrdersConnection{display:none!important}
+body.admin-locked #cloudOwnerLoginPanel{
+  display:block!important;width:100%!important;max-width:410px!important;
+  margin:0 auto!important;padding:25px!important;background:#fffaf6!important;
+  border:1px solid #eadbd0!important;box-shadow:0 15px 48px rgba(75,37,28,.07)!important;
+}
+body.admin-locked #cloudOwnerLoginForm{display:grid!important;gap:11px!important}
+body.admin-locked #cloudOwnerLoginForm>label{display:none!important}
+body.admin-locked #cloudOwnerPassword{
+  display:block!important;width:100%!important;min-height:51px!important;
+  box-sizing:border-box!important;padding:14px 15px!important;background:#fff!important;
+  border:1px solid #dfcec2!important;color:#38251f!important;font:14px var(--sans)!important;
+}
+body.admin-locked #cloudOwnerPassword::placeholder{color:#a38e84}
+body.admin-locked #cloudOwnerLoginButton{
+  display:flex!important;width:100%!important;min-height:49px!important;
+  align-items:center!important;justify-content:center!important;
+}
+body.admin-locked #cloudOwnerLoginMessage:empty{display:none!important}
+body.admin-locked #cloudOwnerLoginMessage{margin:0!important}
+@media(max-width:560px){
+  body.admin-locked>.admin-wrap{padding:18px!important}
+  body.admin-locked #cloudOwnerLoginPanel{padding:21px!important}
+}
+</style>
+</head>
+<body class="admin-body admin-locked">
   <header class="admin-header"><a href="index.html" class="admin-back">← View website</a><div class="admin-brand">ANURADHA'S CAKES <span>WEBSITE STUDIO</span></div><button type="button" id="cloudOwnerLogout" class="admin-view owner-signout">Sign out ↗</button></header>
   <main class="admin-wrap">
     <div class="admin-welcome"><div><p class="eyebrow">YOUR BAKERY, YOUR WAY</p><h1>Owner <em>Studio.</em></h1><p>Manage the sample collection and seasonal homepage banners from one place.</p></div><div class="admin-status"><span class="status-dot"></span> CLOUD ORDERS + LOCAL CONTENT STUDIO</div></div>
@@ -150,6 +190,6 @@
     <div class="admin-bottom"><a href="index.html" class="text-link">Back to the website <span>→</span></a><button id="resetDemo" class="reset-button">Reset local demo changes</button></div>
   </main>
   <div class="toast" id="adminToast" role="status"></div>
-  <script src="admin-cloud.js?v=20261204-private-login"></script>
-  <script src="admin-cms.js?v=20261204-private-login"></script>
+  <script src="admin-cloud.js?v=20261204-password-only-v2"></script>
+  <script src="admin-cms.js?v=20261204-password-only-v2"></script>
 </body></html>

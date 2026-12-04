@@ -12,6 +12,7 @@
 
   function status(signedIn){
     document.body.classList.toggle("admin-authenticated",signedIn);
+    document.body.classList.toggle("admin-locked",!signedIn);
     if(panel)panel.hidden=signedIn;
     if(label){
       label.textContent=signedIn?"PRIVATE SESSION ACTIVE":"";
