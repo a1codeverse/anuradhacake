@@ -213,3 +213,8 @@
 .cms-item-actions button.danger{color:#9d3d42}
 .cms-empty{padding:22px;background:#fffaf5;border:1px dashed #dfcec2;text-align:center;color:#8c766d;font-size:10px}
 @media(max-width:760px){.cms-form-grid{grid-template-columns:1fr}.cms-panel-heading{align-items:flex-start;flex-direction:column}.cms-item{align-items:flex-start;flex-wrap:wrap}.cms-item img{width:64px;height:64px}.cms-item-actions{width:100%;justify-content:flex-start}}
+
+/* Device photo upload controls for the cloud CMS */
+.cms-upload-field{padding:12px 13px;background:#f5ece4;border:1px dashed #d5bcae}
+.cms-upload-field input[type=file]{display:block;width:100%;max-width:100%;padding:9px;background:#fff;border:1px solid #dfcec2;color:#5b443a;font:10px var(--sans);text-transform:none;letter-spacing:normal}
+.cms-upload-field small{font-size:9px;font-weight:400;text-transform:none;letter-spacing:normal;color:#8c766d;line-height:1.5}

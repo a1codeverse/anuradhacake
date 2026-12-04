@@ -96,3 +96,10 @@ The Owner Studio has a Special Offers tab. Owners can set a title, offer label/d
 Apply `migrations/0003_site_offers.sql` in D1 once before this Worker version deploys. Offers use a dedicated `site_offers` table.
 
 Customer enquiries are sent to WhatsApp only and are not saved as order records in D1. Order list/status API routes are removed from the owner panel.
+
+
+## Upload images from the Owner Studio
+
+The five image-enabled CMS forms (products, homepage banners, seasonal banners, offers and blog covers) include a local-device file upload control. Images must be JPG, PNG, WEBP, GIF or AVIF and no larger than 8 MB. The authenticated Worker validates the image signature and stores it in an R2 bucket; public display is served through the Worker's `/media/` route.
+
+The Worker expects an R2 binding named `MEDIA`. The Wrangler configuration will bind it to the bucket `anuradha-cakes-media`. Create this bucket in Cloudflare R2 before enabling the binding, then redeploy the Worker.

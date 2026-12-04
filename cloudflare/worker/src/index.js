@@ -109,6 +109,31 @@ export default {
 
     const url = new URL(request.url);
 
+    if (request.method === "GET" && url.pathname.startsWith("/media/")) {
+      if (!env.MEDIA) return new Response("Image storage is not connected.", { status: 503 });
+      let key = "";
+      try { key = decodeURIComponent(url.pathname.slice("/media/".length)); } catch {
+        return new Response("Invalid image path.", { status: 400 });
+      }
+      if (!/^uploads\/[a-f0-9-]{36}\.(jpg|png|webp|gif|avif)$/i.test(key)) {
+        return new Response("Image not found.", { status: 404 });
+      }
+      try {
+        const object = await env.MEDIA.get(key);
+        if (!object) return new Response("Image not found.", { status: 404 });
+        const headers = new Headers();
+        object.writeHttpMetadata(headers);
+        headers.set("Cache-Control", "public, max-age=31536000, immutable");
+        headers.set("Access-Control-Allow-Origin", "*");
+        headers.set("X-Content-Type-Options", "nosniff");
+        headers.set("ETag", object.httpEtag);
+        return new Response(object.body, { status: 200, headers });
+      } catch {
+        return new Response("Could not load image.", { status: 500 });
+      }
+    }
+
+
     if (request.method === "GET" && url.pathname === "/api/health") {
       if (!env.DB) {
         return responseJson({
@@ -218,6 +243,75 @@ export default {
       const authorized = await verifySession(request, env.SESSION_SECRET);
       if (!authorized) return responseJson({ ok: false, error: "Owner session expired. Please sign in again." }, 401, origin);
 
+
+
+      if (request.method === "POST" && url.pathname === "/api/admin/uploads") {
+        if (!env.MEDIA) {
+          return responseJson({ ok: false, error: "Cloud image storage is not connected yet. Add the MEDIA R2 bucket binding and redeploy." }, 503, origin);
+        }
+        const contentType = request.headers.get("Content-Type") || "";
+        if (!contentType.toLowerCase().includes("multipart/form-data")) {
+          return responseJson({ ok: false, error: "Choose an image file to upload." }, 415, origin);
+        }
+        let form;
+        try { form = await request.formData(); } catch {
+          return responseJson({ ok: false, error: "Could not read the uploaded image." }, 400, origin);
+        }
+        const file = form.get("file");
+        if (!file || typeof file.stream !== "function" || typeof file.size !== "number") {
+          return responseJson({ ok: false, error: "Please choose an image file." }, 400, origin);
+        }
+        if (file.size < 1 || file.size > 8 * 1024 * 1024) {
+          return responseJson({ ok: false, error: "Image must be smaller than 8 MB." }, 413, origin);
+        }
+        const extensions = {
+          "image/jpeg": "jpg",
+          "image/png": "png",
+          "image/webp": "webp",
+          "image/gif": "gif",
+          "image/avif": "avif"
+        };
+        const extension = extensions[file.type];
+        if (!extension) {
+          return responseJson({ ok: false, error: "Use a JPG, PNG, WEBP, GIF or AVIF image." }, 415, origin);
+        }
+
+        try {
+          const bytes = new Uint8Array(await file.arrayBuffer());
+          const starts = (...values) => values.every((value, index) => bytes[index] === value);
+          let signatureValid = false;
+          if (file.type === "image/jpeg") signatureValid = starts(0xff, 0xd8, 0xff);
+          if (file.type === "image/png") signatureValid = starts(0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a);
+          if (file.type === "image/webp") signatureValid = starts(0x52, 0x49, 0x46, 0x46) &&
+            bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50;
+          if (file.type === "image/gif") signatureValid =
+            String.fromCharCode(...bytes.slice(0, 6)) === "GIF87a" ||
+            String.fromCharCode(...bytes.slice(0, 6)) === "GIF89a";
+          if (file.type === "image/avif") signatureValid =
+            String.fromCharCode(...bytes.slice(4, 12)).startsWith("ftypavif") ||
+            String.fromCharCode(...bytes.slice(4, 12)).startsWith("ftypavis");
+          if (!signatureValid) {
+            return responseJson({ ok: false, error: "The selected file does not match its image format." }, 415, origin);
+          }
+
+          const key = "uploads/" + crypto.randomUUID() + "." + extension;
+          await env.MEDIA.put(key, bytes, {
+            httpMetadata: {
+              contentType: file.type,
+              cacheControl: "public, max-age=31536000, immutable"
+            }
+          });
+          return responseJson({
+            ok: true,
+            key,
+            url: url.origin + "/media/" + key,
+            size: file.size,
+            message: "Image uploaded successfully."
+          }, 201, origin);
+        } catch {
+          return responseJson({ ok: false, error: "Image upload failed. Please try again." }, 500, origin);
+        }
+      }
 
       if (request.method === "GET" && url.pathname === "/api/admin/content") {
         if (!env.DB) return responseJson({ ok: false, error: "D1 database is not connected." }, 503, origin);

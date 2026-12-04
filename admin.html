@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#fbf5ed"><title>Owner Studio — Anuradha's Cakes</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css?v=20261204-offers-cms"></head>
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#fbf5ed"><title>Owner Studio — Anuradha's Cakes</title><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="admin.css?v=20261204-r2-upload"></head>
 <body class="admin-body">
   <header class="admin-header"><a href="index.html" class="admin-back">← View website</a><div class="admin-brand">ANURADHA'S CAKES <span>OWNER STUDIO</span></div><a href="index.html" class="admin-view">Open live preview ↗</a></header>
   <main class="admin-wrap">
@@ -40,7 +40,7 @@
           <form id="cmsProductForm" class="cms-edit-form" hidden><input type="hidden" name="id"><div class="cms-form-grid">
             <label>Product name<input name="name" required maxlength="90"></label><label>Category<select name="category"><option>Celebration Cakes</option><option>Premium Cakes</option><option>Theme Cakes</option><option>Desserts & More</option></select></label>
             <label>Short description<input name="description" maxlength="180" required></label><label>Tag / label<input name="tag" maxlength="40" placeholder="Bestseller"></label>
-            <label class="cms-wide">Product photo<select name="image" class="cms-image-select"></select></label><label class="cms-wide">Or paste a public HTTPS image URL<input name="imageUrl" type="url" placeholder="https://..."></label>
+            <label class="cms-wide">Product photo<select name="image" class="cms-image-select"></select></label><label class="cms-wide">Or paste a public HTTPS image URL<input name="imageUrl" type="url" placeholder="https://..."></label><label class="cms-wide cms-upload-field">Or upload from your device (JPG, PNG, WEBP, GIF, AVIF · max 8 MB)<input name="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"><small>Choose a photo from your phone or computer. It will be saved to cloud storage.</small></label>
             <label class="cms-check"><input name="active" type="checkbox" checked> Visible on website</label></div>
             <div class="cms-form-actions"><button type="submit" class="button button-dark">Save product</button><button type="button" class="cloud-secondary-button" data-cms-cancel>Cancel</button></div>
           </form><div class="cms-item-list" id="cmsProductList"></div>
@@ -51,7 +51,7 @@
             <label>Slide name<input name="name" maxlength="70" required></label><label>Small heading<input name="eyebrow" maxlength="90"></label>
             <label>Main heading — line 1<input name="line1" maxlength="90" required></label><label>Main heading — line 2<input name="line2" maxlength="90"></label>
             <label class="cms-wide">Description<input name="copy" maxlength="220" required></label><label>Button text<input name="cta" maxlength="50"></label><label>Button link<input name="link" maxlength="100" placeholder="#cakes"></label>
-            <label class="cms-wide">Photo<select name="image" class="cms-image-select"></select></label><label class="cms-wide">Or paste a public HTTPS image URL<input name="imageUrl" type="url" placeholder="https://..."></label>
+            <label class="cms-wide">Photo<select name="image" class="cms-image-select"></select></label><label class="cms-wide">Or paste a public HTTPS image URL<input name="imageUrl" type="url" placeholder="https://..."></label><label class="cms-wide cms-upload-field">Or upload from your device (JPG, PNG, WEBP, GIF, AVIF · max 8 MB)<input name="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"><small>Choose a photo from your phone or computer. It will be saved to cloud storage.</small></label>
             <label class="cms-check"><input name="enabled" type="checkbox" checked> Show this slide</label></div>
             <div class="cms-form-actions"><button type="submit" class="button button-dark">Save banner</button><button type="button" class="cloud-secondary-button" data-cms-cancel>Cancel</button></div>
           </form><div class="cms-item-list" id="cmsHeroList"></div>
@@ -62,7 +62,7 @@
             <label>Occasion / name<input name="name" maxlength="70" required placeholder="Christmas"></label><label>Small heading<input name="eyebrow" maxlength="90" value="SEASONAL COLLECTION"></label>
             <label class="cms-wide">Banner headline<input name="title" maxlength="120" required></label><label class="cms-wide">Description<input name="copy" maxlength="220" required></label>
             <label>Start date<input name="start" type="date"></label><label>End date<input name="end" type="date"></label><label>Button text<input name="cta" maxlength="50" value="Explore the collection"></label>
-            <label class="cms-wide">Photo<select name="image" class="cms-image-select"></select></label><label class="cms-wide">Or paste a public HTTPS image URL<input name="imageUrl" type="url" placeholder="https://..."></label>
+            <label class="cms-wide">Photo<select name="image" class="cms-image-select"></select></label><label class="cms-wide">Or paste a public HTTPS image URL<input name="imageUrl" type="url" placeholder="https://..."></label><label class="cms-wide cms-upload-field">Or upload from your device (JPG, PNG, WEBP, GIF, AVIF · max 8 MB)<input name="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"><small>Choose a photo from your phone or computer. It will be saved to cloud storage.</small></label>
             <label class="cms-check"><input name="enabled" type="checkbox" checked> Enable this promotion</label></div>
             <div class="cms-form-actions"><button type="submit" class="button button-dark">Save seasonal banner</button><button type="button" class="cloud-secondary-button" data-cms-cancel>Cancel</button></div>
           </form><div class="cms-item-list" id="cmsSeasonalList"></div>
@@ -79,7 +79,7 @@
               <label>Start date<input name="start" type="date"></label><label>End date<input name="end" type="date"></label>
               <label>Button text<input name="cta" maxlength="50" placeholder="Explore the offer"></label><label>Button link<input name="link" maxlength="160" placeholder="#cakes or https://..."></label>
               <label class="cms-wide">Offer photo<select name="image" class="cms-image-select"></select></label>
-              <label class="cms-wide">Or paste a public HTTPS image URL<input name="imageUrl" type="url" placeholder="https://..."></label>
+              <label class="cms-wide">Or paste a public HTTPS image URL<input name="imageUrl" type="url" placeholder="https://..."></label><label class="cms-wide cms-upload-field">Or upload from your device (JPG, PNG, WEBP, GIF, AVIF · max 8 MB)<input name="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"><small>Choose a photo from your phone or computer. It will be saved to cloud storage.</small></label>
               <label class="cms-check"><input name="enabled" type="checkbox" checked> Show this offer on the website</label>
               <label class="cms-check"><input name="featured" type="checkbox" checked> Highlight as a featured offer</label>
             </div>
@@ -92,7 +92,7 @@
           <form id="cmsBlogForm" class="cms-edit-form" hidden><input type="hidden" name="id"><div class="cms-form-grid">
             <label>Blog title<input name="title" required maxlength="100"></label><label>Category<select name="category"><option>Celebration Ideas</option><option>Baking Tips</option><option>Behind the Scenes</option><option>Flavours & Ingredients</option><option>Recipes & Inspiration</option><option>Bakery Updates</option></select></label>
             <label>Publish date<input name="date" type="date" required></label><label>Author<input name="author" maxlength="60" value="Anuradha's Cakes"></label>
-            <label class="cms-wide">Cover photo<select name="image" class="cms-image-select"></select></label><label class="cms-wide">Or paste a public HTTPS image URL<input name="imageUrl" type="url" placeholder="https://..."></label>
+            <label class="cms-wide">Cover photo<select name="image" class="cms-image-select"></select></label><label class="cms-wide">Or paste a public HTTPS image URL<input name="imageUrl" type="url" placeholder="https://..."></label><label class="cms-wide cms-upload-field">Or upload from your device (JPG, PNG, WEBP, GIF, AVIF · max 8 MB)<input name="imageFile" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif"><small>Choose a photo from your phone or computer. It will be saved to cloud storage.</small></label>
             <label>Post status<select name="status"><option value="draft">Save as draft</option><option value="published">Publish now</option></select></label><label class="cms-check"><input name="featured" type="checkbox"> Feature on journal</label>
             <label class="cms-wide">Short introduction<textarea name="excerpt" rows="2" maxlength="240" required></textarea></label><label class="cms-wide">Full blog content<textarea name="content" rows="8" required></textarea></label></div>
             <div class="cms-form-actions"><button type="submit" class="button button-dark">Save blog</button><button type="button" class="cloud-secondary-button" data-cms-cancel>Cancel</button></div>
@@ -151,6 +151,6 @@
   </main>
   <div class="toast" id="adminToast" role="status"></div>
   <script src="admin.js?v=20261202-2628"></script>
-  <script src="admin-cloud.js?v=20261204-owner-login"></script>
-  <script src="admin-cms.js?v=20261204-offers-cms"></script>
+  <script src="admin-cloud.js?v=20261204-r2-upload"></script>
+  <script src="admin-cms.js?v=20261204-r2-upload"></script>
 </body></html>

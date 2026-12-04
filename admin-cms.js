@@ -70,6 +70,31 @@
     const url = String(form.elements.imageUrl.value || "").trim();
     return url || String(form.elements.image.value || "");
   }
+  async function uploadedImageForForm(form) {
+    const file = form.elements.imageFile?.files?.[0];
+    if (!file) return imageForForm(form);
+    if (file.size > 8 * 1024 * 1024) throw new Error("Choose an image smaller than 8 MB.");
+    const allowed = ["image/jpeg","image/png","image/webp","image/gif","image/avif"];
+    if (!allowed.includes(file.type)) throw new Error("Use a JPG, PNG, WEBP, GIF or AVIF image.");
+    showToast("Uploading image to Cloudflare storage…");
+    const body = new FormData();
+    body.append("file", file, file.name);
+    const headers = new Headers();
+    const session = token();
+    if (session) headers.set("Authorization", "Bearer " + session);
+    const response = await fetch(API + "/api/admin/uploads", {
+      method: "POST",
+      headers,
+      body
+    });
+    let result = {};
+    try { result = await response.json(); } catch {}
+    if (!response.ok || !result.ok || !result.url) {
+      throw new Error(result.error || "Image upload failed (" + response.status + ").");
+    }
+    form.elements.imageUrl.value = result.url;
+    return result.url;
+  }
   function showForm(form, show = true) {
     form.hidden = !show;
     if (show) form.scrollIntoView({behavior:"smooth",block:"center"});
@@ -180,7 +205,7 @@
     event.preventDefault(); const form=event.currentTarget; if(!form.reportValidity())return;
     const name=form.elements.name.value.trim(),id=form.elements.id.value||slug(name);
     if(!id)return showToast("Please enter a product name.");
-    const payload={name,category:form.elements.category.value,description:form.elements.description.value.trim(),tag:form.elements.tag.value.trim(),image:imageForForm(form),active:form.elements.active.checked};
+    const payload={name,category:form.elements.category.value,description:form.elements.description.value.trim(),tag:form.elements.tag.value.trim(),image:await uploadedImageForForm(form),active:form.elements.active.checked};
     const sortOrder=items.find(item=>item.type==="products"&&item.id===id)?.sortOrder??(sortItems("products").length+1);
     const button=form.querySelector('button[type="submit"]'); button.disabled=true;
     try{await saveContent("products",id,payload,sortOrder);resetForm(form);}catch(error){showToast(error.message);}finally{button.disabled=false;}
@@ -206,7 +231,7 @@
   $("#cmsHeroForm").addEventListener("submit",async event=>{
     event.preventDefault(); const form=event.currentTarget; if(!form.reportValidity())return;
     const id=form.elements.id.value; if(!id)return showToast("Select a homepage slide to edit.");
-    const payload={slot:"hero",name:form.elements.name.value.trim(),eyebrow:form.elements.eyebrow.value.trim(),line1:form.elements.line1.value.trim(),line2:form.elements.line2.value.trim(),copy:form.elements.copy.value.trim(),cta:form.elements.cta.value.trim(),link:form.elements.link.value.trim()||"#cakes",image:imageForForm(form),enabled:form.elements.enabled.checked};
+    const payload={slot:"hero",name:form.elements.name.value.trim(),eyebrow:form.elements.eyebrow.value.trim(),line1:form.elements.line1.value.trim(),line2:form.elements.line2.value.trim(),copy:form.elements.copy.value.trim(),cta:form.elements.cta.value.trim(),link:form.elements.link.value.trim()||"#cakes",image:await uploadedImageForForm(form),enabled:form.elements.enabled.checked};
     const order=items.find(item=>item.type==="banners"&&item.id===id)?.sortOrder||1;
     const button=form.querySelector('button[type="submit"]');button.disabled=true;
     try{await saveContent("banners",id,payload,order);resetForm(form);}catch(error){showToast(error.message);}finally{button.disabled=false;}
@@ -236,7 +261,7 @@
   $("#cmsSeasonalForm").addEventListener("submit",async event=>{
     event.preventDefault();const form=event.currentTarget;if(!form.reportValidity())return;
     const name=form.elements.name.value.trim(),id=form.elements.id.value||("season-"+slug(name)+"-"+Date.now().toString(36));
-    const payload={slot:"seasonal",name,eyebrow:form.elements.eyebrow.value.trim()||"SEASONAL COLLECTION",title:form.elements.title.value.trim(),copy:form.elements.copy.value.trim(),start:form.elements.start.value,end:form.elements.end.value,cta:form.elements.cta.value.trim()||"Explore the collection",link:"#cakes",image:imageForForm(form),enabled:form.elements.enabled.checked};
+    const payload={slot:"seasonal",name,eyebrow:form.elements.eyebrow.value.trim()||"SEASONAL COLLECTION",title:form.elements.title.value.trim(),copy:form.elements.copy.value.trim(),start:form.elements.start.value,end:form.elements.end.value,cta:form.elements.cta.value.trim()||"Explore the collection",link:"#cakes",image:await uploadedImageForForm(form),enabled:form.elements.enabled.checked};
     const sortOrder=items.find(item=>item.type==="banners"&&item.id===id)?.sortOrder??(sortItems("banners").length+1);
     const button=form.querySelector('button[type="submit"]');button.disabled=true;
     try{await saveContent("banners",id,payload,sortOrder);resetForm(form);}catch(error){showToast(error.message);}finally{button.disabled=false;}
@@ -275,7 +300,7 @@
       title,badge:form.elements.badge.value.trim(),description:form.elements.description.value.trim(),
       start:form.elements.start.value,end:form.elements.end.value,
       cta:form.elements.cta.value.trim()||"Explore this offer",link:form.elements.link.value.trim()||"#cakes",
-      image:imageForForm(form),enabled:form.elements.enabled.checked,featured:form.elements.featured.checked
+      image:await uploadedImageForForm(form),enabled:form.elements.enabled.checked,featured:form.elements.featured.checked
     };
     const sortOrder=items.find(item=>item.type==="offers"&&item.id===id)?.sortOrder??(sortItems("offers").length+1);
     const submit=form.querySelector('button[type="submit"]');submit.disabled=true;
@@ -308,7 +333,7 @@
   $("#cmsBlogForm").addEventListener("submit",async event=>{
     event.preventDefault();const form=event.currentTarget;if(!form.reportValidity())return;
     const title=form.elements.title.value.trim(),id=form.elements.id.value||("blog-"+slug(title)+"-"+Date.now().toString(36));
-    const payload={title,category:form.elements.category.value,date:form.elements.date.value,author:form.elements.author.value.trim()||"Anuradha's Cakes",image:imageForForm(form),excerpt:form.elements.excerpt.value.trim(),content:form.elements.content.value.trim(),status:form.elements.status.value,featured:form.elements.featured.checked};
+    const payload={title,category:form.elements.category.value,date:form.elements.date.value,author:form.elements.author.value.trim()||"Anuradha's Cakes",image:await uploadedImageForForm(form),excerpt:form.elements.excerpt.value.trim(),content:form.elements.content.value.trim(),status:form.elements.status.value,featured:form.elements.featured.checked};
     const sortOrder=items.find(item=>item.type==="blogs"&&item.id===id)?.sortOrder??(sortItems("blogs").length+1);
     const button=form.querySelector('button[type="submit"]');button.disabled=true;
     try{await saveContent("blogs",id,payload,sortOrder);resetForm(form);}catch(error){showToast(error.message);}finally{button.disabled=false;}
