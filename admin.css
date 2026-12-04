@@ -218,3 +218,51 @@
 .cms-upload-field{padding:12px 13px;background:#f5ece4;border:1px dashed #d5bcae}
 .cms-upload-field input[type=file]{display:block;width:100%;max-width:100%;padding:9px;background:#fff;border:1px solid #dfcec2;color:#5b443a;font:10px var(--sans);text-transform:none;letter-spacing:normal}
 .cms-upload-field small{font-size:9px;font-weight:400;text-transform:none;letter-spacing:normal;color:#8c766d;line-height:1.5}
+
+/* Discreet, password-only private owner portal */
+.admin-body:not(.admin-authenticated){min-height:100vh;background:#f7efe8}
+.admin-body:not(.admin-authenticated) .admin-header,
+.admin-body:not(.admin-authenticated) .admin-welcome,
+.admin-body:not(.admin-authenticated) .admin-notice,
+.admin-body:not(.admin-authenticated) .cms-manager-section,
+.admin-body:not(.admin-authenticated) .admin-wrap>section:not(#ownerAccess){display:none!important}
+.admin-body:not(.admin-authenticated) .admin-wrap{
+  width:100%;max-width:none;min-height:100vh;margin:0;padding:24px;
+  display:flex;align-items:center;justify-content:center;
+}
+.admin-body:not(.admin-authenticated) #ownerAccess{
+  width:min(100%,440px);margin:0 auto;padding:0;border:0;background:transparent;
+}
+.admin-body:not(.admin-authenticated) #ownerAccess .admin-section-head,
+.admin-body:not(.admin-authenticated) .cloud-login-copy,
+.admin-body:not(.admin-authenticated) #cloudOrdersConnection{display:none!important}
+.admin-body:not(.admin-authenticated) .cloud-login-card{
+  display:block;max-width:440px;margin:0 auto;padding:30px;
+  background:#fffaf6;border:1px solid #eadbd0;box-shadow:0 18px 55px rgba(75,37,28,.08);
+}
+.admin-body:not(.admin-authenticated) .cloud-login-form{display:grid;gap:12px}
+.admin-body:not(.admin-authenticated) .cloud-login-form label{
+  font-size:9px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#80675d;
+}
+.admin-body:not(.admin-authenticated) .cloud-login-form input{
+  min-height:48px;font-size:14px;background:#fff;border:1px solid #dfcec2;
+}
+.admin-body:not(.admin-authenticated) .cloud-login-form .button{
+  min-height:48px;width:100%;justify-content:center;
+}
+.admin-body:not(.admin-authenticated) .cloud-login-message:empty{display:none}
+.admin-body.admin-authenticated .admin-header{display:flex}
+.admin-body.admin-authenticated .admin-welcome{display:flex}
+.admin-body.admin-authenticated .admin-notice{display:none!important}
+.admin-body.admin-authenticated #ownerAccess{display:none!important}
+.admin-body.admin-authenticated .cms-manager-section{display:block!important}
+.admin-body.admin-authenticated .admin-wrap>section:not(.cms-manager-section){display:none!important}
+.admin-body.admin-authenticated .owner-signout{
+  border:1px solid #dfcec2;background:#fffaf5;color:#79594e;padding:10px 15px;
+  font:600 9px var(--sans);letter-spacing:.08em;text-transform:uppercase;cursor:pointer;
+}
+.admin-body.admin-authenticated .owner-signout:hover{background:#f1e7df}
+@media(max-width:560px){
+  .admin-body:not(.admin-authenticated) .admin-wrap{padding:18px}
+  .admin-body:not(.admin-authenticated) .cloud-login-card{padding:23px}
+}
