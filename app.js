@@ -88,15 +88,20 @@
     slideIndex = (i + slides.length) % slides.length;
     const s = slides[slideIndex];
     const heroPhoto = $('#heroImage');
-    const requestedFile = String(s.image).split('/').pop();
+    // Keep remote Cloudinary URLs intact. Only local repository assets use the raw GitHub fallback.
+    const requestedImage = String(s.image || '').trim();
+    const isRemoteImage = requestedImage.startsWith('https://') || requestedImage.startsWith('http://') || requestedImage.startsWith('//') || requestedImage.startsWith('data:image/');
+    const requestedSource = image(requestedImage);
     const imageToken = ++bannerTransitionToken;
-    heroPhoto.dataset.file = requestedFile;
+    heroPhoto.dataset.file = requestedImage;
     heroPhoto.style.objectPosition = s.position || 'center 50%';
     heroPhoto.dataset.rawFallback = '0';
     heroPhoto.onerror = () => {
-      if (heroPhoto.dataset.rawFallback !== '1') {
+      if (!isRemoteImage && heroPhoto.dataset.rawFallback !== '1') {
         heroPhoto.dataset.rawFallback = '1';
-        heroPhoto.src = rawImage(heroPhoto.dataset.file);
+        heroPhoto.src = rawImage(requestedImage);
+      } else {
+        heroPhoto.onerror = null;
       }
     };
     heroPhoto.classList.add('is-changing');
@@ -108,10 +113,10 @@
     };
     incomingPhoto.onerror = () => {
       if (imageToken !== bannerTransitionToken) return;
-      heroPhoto.src = image(requestedFile);
+      heroPhoto.src = requestedSource;
       requestAnimationFrame(() => heroPhoto.classList.remove('is-changing'));
     };
-    incomingPhoto.src = image(requestedFile);
+    incomingPhoto.src = requestedSource;
     $('#heroEyebrow').textContent = s.eyebrow;
     $('#heroTitle').innerHTML = s.line1 ? `${escapeHtml(s.line1)}<br><em>${escapeHtml(s.line2 || '')}</em>` : (s.seasonal ? escapeHtml(s.title) : s.title);
     $('#heroCopy').textContent = s.copy;
