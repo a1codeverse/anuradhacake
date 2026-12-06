@@ -821,19 +821,51 @@ function isPointInsideCakeOutline(x, z, outline) {
 // Deterministic spiral samples constrained to the actual cake outline.
 // This keeps cherries, shavings and pearls on heart/square cakes instead of outside their footprint.
 function cakeTopPoints(shape, radius, count, spread = 0.70) {
-  const outline = cakePerimeter(shape, radius * 0.94, 180);
-  const valid = [];
-  const candidates = Math.max(160, count * 36);
-  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < candidates; i++) {
-    const r = Math.sqrt((i + 0.5) / candidates) * radius * spread;
-    const angle = i * goldenAngle;
-    const x = Math.cos(angle) * r;
-    const z = Math.sin(angle) * r;
-    if (isPointInsideCakeOutline(x, z, outline)) valid.push(new THREE.Vector3(x, 0, z));
+  const outline = cakePerimeter(shape, radius * spread, 180);
+  const xs = outline.map(point => point.x);
+  const zs = outline.map(point => point.z);
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minZ = Math.min(...zs), maxZ = Math.max(...zs);
+  const grid = [];
+  const columns = 38, rows = 38;
+
+  for (let row = 0; row < rows; row++) {
+    for (let column = 0; column < columns; column++) {
+      const x = minX + (column + 0.5) / columns * (maxX - minX);
+      const z = minZ + (row + 0.5) / rows * (maxZ - minZ);
+      if (isPointInsideCakeOutline(x, z, outline)) grid.push(new THREE.Vector3(x, 0, z));
+    }
   }
-  if (!valid.length) return [];
-  return Array.from({ length: count }, (_, i) => valid[Math.min(valid.length - 1, Math.floor((i + 0.5) * valid.length / count))]);
+  if (!grid.length) return [];
+
+  // Greedy farthest-point sampling creates an even pattern on round, square and heart cakes.
+  const selected = [];
+  let first = 0, nearestToCentre = Infinity;
+  grid.forEach((point, index) => {
+    const distance = point.x * point.x + point.z * point.z;
+    if (distance < nearestToCentre) { nearestToCentre = distance; first = index; }
+  });
+  selected.push(grid[first]);
+  const used = new Set([first]);
+
+  while (selected.length < Math.min(count, grid.length)) {
+    let bestIndex = -1, bestDistance = -1;
+    for (let index = 0; index < grid.length; index++) {
+      if (used.has(index)) continue;
+      const candidate = grid[index];
+      let minimum = Infinity;
+      for (const chosen of selected) {
+        const dx = candidate.x - chosen.x;
+        const dz = candidate.z - chosen.z;
+        minimum = Math.min(minimum, dx * dx + dz * dz);
+      }
+      if (minimum > bestDistance) { bestDistance = minimum; bestIndex = index; }
+    }
+    if (bestIndex < 0) break;
+    used.add(bestIndex);
+    selected.push(grid[bestIndex]);
+  }
+  return selected;
 }
 function addPipingTube(parent,shape,radius,y,tubeSize,tint){const mat=material(tint,{roughness:.44,clearcoat:.34});let geo;if(shape==="Round")geo=new THREE.TorusGeometry(radius,tubeSize,10,120);else{const pts=cakePerimeter(shape,radius,96).map(p=>new THREE.Vector3(p.x,y,p.z));geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),180,tubeSize,8,true);}const mesh=new THREE.Mesh(geo,mat);if(shape==="Round"){mesh.rotation.x=Math.PI/2;mesh.position.y=y;}mesh.castShadow=true;parent.add(mesh);}
 
@@ -1355,10 +1387,79 @@ function addRedVelvetSpongeBands(parent, shape, radius, baseY, height) {
 }
 
 
+function addFruitSideBand(parent, shape, radius, baseY, height) {
+  const count = shape === "Round" ? 18 : 20;
+  const perimeter = cakePerimeter(shape, radius * 1.018, count);
+  const winding = getPerimeterWinding(perimeter);
+  const strawberryMat = material("#c8394e", { roughness: 0.48, clearcoat: 0.14 });
+  const kiwiMat = material("#88a94b", { roughness: 0.74, clearcoat: 0.04 });
+  const kiwiPith = material("#f0e1b4", { roughness: 0.78 });
+  const orangeMat = material("#e99a38", { roughness: 0.58, clearcoat: 0.08 });
+  const rindMat = material("#fff0d8", { roughness: 0.74 });
+  const seedMat = material("#433529", { roughness: 0.8 });
+  const bandY = baseY + height * 0.54;
+
+  perimeter.forEach((point, index) => {
+    const previous = perimeter[(index - 1 + perimeter.length) % perimeter.length];
+    const next = perimeter[(index + 1) % perimeter.length];
+    const tangent = next.clone().sub(previous).normalize();
+    const outward = getPerimeterOutward(point, tangent, winding);
+    const fruit = new THREE.Group();
+    const type = index % 3;
+
+    if (type === 0) {
+      const slice = new THREE.Mesh(new THREE.SphereGeometry(0.080, 26, 18), strawberryMat);
+      slice.scale.set(1.0, 0.22, 0.76);
+      fruit.add(slice);
+      for (let seed = 0; seed < 7; seed++) {
+        const angle = seed * 2.399963;
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.0038, 7, 5), rindMat);
+        dot.position.set(Math.cos(angle) * 0.052, 0.017, Math.sin(angle) * 0.040);
+        fruit.add(dot);
+      }
+    } else if (type === 1) {
+      fruit.add(new THREE.Mesh(new THREE.CylinderGeometry(0.073, 0.073, 0.018, 36), kiwiMat));
+      const core = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.020, 20), kiwiPith);
+      core.position.y = 0.001;
+      fruit.add(core);
+      for (let seed = 0; seed < 10; seed++) {
+        const angle = seed * Math.PI * 2 / 10;
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.0035, 7, 5), seedMat);
+        dot.position.set(Math.cos(angle) * 0.044, 0.012, Math.sin(angle) * 0.044);
+        fruit.add(dot);
+      }
+    } else {
+      fruit.add(new THREE.Mesh(new THREE.CylinderGeometry(0.071, 0.071, 0.018, 36), orangeMat));
+      const rind = new THREE.Mesh(new THREE.TorusGeometry(0.067, 0.004, 6, 36), rindMat);
+      rind.rotation.x = Math.PI / 2;
+      rind.position.y = 0.010;
+      fruit.add(rind);
+    }
+
+    fruit.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), outward);
+    fruit.position.set(point.x + outward.x * 0.012, bandY, point.z + outward.z * 0.012);
+    fruit.rotation.y += index * 0.27;
+    fruit.traverse(child => {
+      if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; }
+    });
+    parent.add(fruit);
+
+    if (index % 2 === 1) {
+      const cream = new THREE.Group();
+      addPipedDollop(cream, 0, 0, 0, 0.34, "#fff8ef");
+      cream.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), outward);
+      cream.position.set(point.x + outward.x * 0.018, bandY + 0.10, point.z + outward.z * 0.018);
+      parent.add(cream);
+    }
+  });
+
+  addPipingTube(parent, shape, radius * 1.012, baseY + height * 0.43, 0.010, "#fff5e9");
+  addPipingTube(parent, shape, radius * 1.012, baseY + height * 0.65, 0.010, "#fff5e9");
+}
+
 function addFruitFlavourFinish(parent, shape, radius, surfaceY) {
-  const fruitPoints = cakeTopPoints(shape, radius, 18, 0.78);
+  const fruitPoints = cakeTopPoints(shape, radius, 15, 0.91);
   const strawberryMat = material("#c82f49", { roughness: 0.42, clearcoat: 0.22 });
-  const strawberryCoreMat = material("#f6c7bd", { roughness: 0.52, clearcoat: 0.08 });
   const strawberrySeedMat = material("#f5e2b4", { roughness: 0.7, clearcoat: 0.02 });
   const leafMat = material("#477746", { roughness: 0.72, clearcoat: 0.02 });
   const kiwiMat = material("#88ad43", { roughness: 0.72, clearcoat: 0.05 });
@@ -1367,35 +1468,28 @@ function addFruitFlavourFinish(parent, shape, radius, surfaceY) {
   const orangeMat = material("#ed9a35", { roughness: 0.55, clearcoat: 0.12 });
   const orangePithMat = material("#fff0d8", { roughness: 0.72 });
   const blueberryMat = material("#4b365f", { roughness: 0.42, clearcoat: 0.18 });
-  const blueberryBloomMat = material("#81718b", { roughness: 0.75, clearcoat: 0.02 });
 
   fruitPoints.forEach((point, index) => {
     const fruit = new THREE.Group();
     const type = index % 3;
 
     if (type === 0) {
-      // A halved strawberry: broad red flesh, pale heart and tiny inset seeds.
-      const flesh = new THREE.Mesh(new THREE.SphereGeometry(0.095, 30, 22), strawberryMat);
-      flesh.scale.set(1.0, 0.22, 0.72);
+      const flesh = new THREE.Mesh(new THREE.SphereGeometry(0.105, 30, 22), strawberryMat);
+      flesh.scale.set(1.0, 0.23, 0.73);
       flesh.position.y = 0.012;
       flesh.castShadow = true;
       flesh.receiveShadow = true;
       fruit.add(flesh);
-
-      const heart = new THREE.Mesh(new THREE.SphereGeometry(0.031, 20, 14), strawberryCoreMat);
-      heart.scale.set(0.76, 0.25, 0.84);
-      heart.position.set(-0.006, 0.035, 0.002);
+      const heart = new THREE.Mesh(new THREE.SphereGeometry(0.033, 18, 12), material("#f7d1c5", { roughness: 0.54 }));
+      heart.scale.set(0.78, 0.28, 0.82);
+      heart.position.set(-0.006, 0.034, 0.002);
       fruit.add(heart);
-
-      for (let seed = 0; seed < 11; seed++) {
+      for (let seed = 0; seed < 13; seed++) {
         const angle = seed * 2.399963;
-        const x = Math.cos(angle) * 0.065;
-        const z = Math.sin(angle) * 0.046;
-        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.0042, 8, 6), strawberrySeedMat);
-        dot.position.set(x, 0.032, z);
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.004, 8, 6), strawberrySeedMat);
+        dot.position.set(Math.cos(angle) * 0.072, 0.034, Math.sin(angle) * 0.048);
         fruit.add(dot);
       }
-
       for (let leafIndex = 0; leafIndex < 5; leafIndex++) {
         const angle = leafIndex * Math.PI * 2 / 5;
         const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.027, 12, 8), leafMat);
@@ -1405,45 +1499,34 @@ function addFruitFlavourFinish(parent, shape, radius, surfaceY) {
         fruit.add(leaf);
       }
     } else if (type === 1) {
-      // Kiwi cross-section with pale centre and a clear ring of tiny black seeds.
-      const slice = new THREE.Mesh(new THREE.CylinderGeometry(0.092, 0.092, 0.022, 48), kiwiMat);
-      slice.position.y = 0.011;
-      slice.castShadow = true;
-      slice.receiveShadow = true;
+      const slice = new THREE.Mesh(new THREE.CylinderGeometry(0.098, 0.098, 0.024, 48), kiwiMat);
+      slice.position.y = 0.012;
       fruit.add(slice);
-
-      const pith = new THREE.Mesh(new THREE.TorusGeometry(0.086, 0.0045, 8, 48), material("#b7c66b", { roughness: 0.76 }));
+      const pith = new THREE.Mesh(new THREE.TorusGeometry(0.091, 0.0045, 8, 48), material("#b7c66b", { roughness: 0.76 }));
       pith.rotation.x = Math.PI / 2;
-      pith.position.y = 0.023;
+      pith.position.y = 0.026;
       fruit.add(pith);
-
-      const centre = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.024, 28), kiwiCoreMat);
-      centre.position.y = 0.022;
+      const centre = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.026, 28), kiwiCoreMat);
+      centre.position.y = 0.025;
       fruit.add(centre);
-
-      for (let seed = 0; seed < 14; seed++) {
-        const angle = seed * Math.PI * 2 / 14;
-        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.0038, 8, 6), seedMat);
-        dot.position.set(Math.cos(angle) * 0.060, 0.025, Math.sin(angle) * 0.060);
+      for (let seed = 0; seed < 16; seed++) {
+        const angle = seed * Math.PI * 2 / 16;
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(0.004, 8, 6), seedMat);
+        dot.position.set(Math.cos(angle) * 0.062, 0.029, Math.sin(angle) * 0.062);
         fruit.add(dot);
       }
     } else {
-      // Orange wheel with a pale rind and thin radial segment lines.
-      const slice = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.088, 0.022, 48), orangeMat);
-      slice.position.y = 0.011;
-      slice.castShadow = true;
-      slice.receiveShadow = true;
+      const slice = new THREE.Mesh(new THREE.CylinderGeometry(0.094, 0.094, 0.024, 48), orangeMat);
+      slice.position.y = 0.012;
       fruit.add(slice);
-
-      const rind = new THREE.Mesh(new THREE.TorusGeometry(0.083, 0.0055, 8, 48), orangePithMat);
+      const rind = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.0055, 8, 48), orangePithMat);
       rind.rotation.x = Math.PI / 2;
-      rind.position.y = 0.023;
+      rind.position.y = 0.026;
       fruit.add(rind);
-
       for (let segment = 0; segment < 10; segment++) {
         const angle = segment * Math.PI * 2 / 10;
-        const line = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.002, 0.067), orangePithMat);
-        line.position.set(Math.cos(angle) * 0.032, 0.024, Math.sin(angle) * 0.032);
+        const line = new THREE.Mesh(new THREE.BoxGeometry(0.003, 0.002, 0.070), orangePithMat);
+        line.position.set(Math.cos(angle) * 0.036, 0.027, Math.sin(angle) * 0.036);
         line.rotation.y = -angle;
         fruit.add(line);
       }
@@ -1451,40 +1534,24 @@ function addFruitFlavourFinish(parent, shape, radius, surfaceY) {
 
     fruit.position.set(point.x, surfaceY, point.z);
     fruit.rotation.y = index * 1.13;
-    fruit.traverse((child) => {
-      if (child.isMesh) {
-        child.castShadow = true;
-        child.receiveShadow = true;
-      }
+    fruit.traverse(child => {
+      if (child.isMesh) { child.castShadow = true; child.receiveShadow = true; }
     });
     parent.add(fruit);
   });
 
-  // A small, natural blueberry cluster fills the gaps without overcrowding the fruit.
-  const berryPoints = cakeTopPoints(shape, radius, 8, 0.38);
-  berryPoints.forEach((point, index) => {
-    const berry = new THREE.Group();
-    const blueberry = new THREE.Mesh(new THREE.SphereGeometry(0.043, 24, 18), blueberryMat);
-    blueberry.position.y = 0.040;
-    blueberry.scale.set(1, 0.92, 1);
-    blueberry.castShadow = true;
-    blueberry.receiveShadow = true;
-    berry.add(blueberry);
-
-    const bloom = new THREE.Mesh(new THREE.TorusGeometry(0.027, 0.003, 6, 18), blueberryBloomMat);
-    bloom.rotation.x = Math.PI / 2;
-    bloom.position.y = 0.078;
-    berry.add(bloom);
-
-    berry.position.set(point.x, surfaceY, point.z);
-    berry.rotation.y = index * 1.91;
+  const berryPoints = cakeTopPoints(shape, radius, 5, 0.43);
+  berryPoints.forEach((point) => {
+    const berry = new THREE.Mesh(new THREE.SphereGeometry(0.043, 24, 18), blueberryMat);
+    berry.position.set(point.x, surfaceY + 0.041, point.z);
+    berry.castShadow = true;
+    berry.receiveShadow = true;
     parent.add(berry);
   });
 
-  // Whipped-cream rosettes frame the fruit like a classic fresh-fruit bakery cake.
-  const rosettePoints = cakePerimeter(shape, radius * 0.82, 12);
-  rosettePoints.forEach((point, index) => {
-    addPipedDollop(parent, point.x, surfaceY + 0.002, point.z, 0.49, "#fff8ef");
+  const rosettePoints = cakePerimeter(shape, radius * 0.86, 12);
+  rosettePoints.forEach(point => {
+    addPipedDollop(parent, point.x, surfaceY + 0.002, point.z, 0.66, "#fff8ef");
   });
 }
 
@@ -1622,8 +1689,9 @@ function buildCake(design) {
   const topSurfaceY = visualTopY + 0.08;
   addToppings(group, design, visualRadius, topSurfaceY, shape);
   const hasNoExtraTopping = design.topping === "None" || design.topping === "No extra topping" || !design.topping;
-  if (flavourName.includes("fruit") && hasNoExtraTopping) {
-    addFruitFlavourFinish(group, shape, visualRadius, topSurfaceY);
+  if (flavourName.includes("fruit")) {
+    cakeTiers.forEach(tier => addFruitSideBand(group, shape, tier.radius, tier.baseY, tier.height));
+    if (hasNoExtraTopping) addFruitFlavourFinish(group, shape, visualRadius, topSurfaceY);
   }
   if(isBlackForest){
     if (design.topping === "None" || design.topping === "No extra topping") addCherryTopping(group, visualRadius, visualTopY + 0.08, 6, shape);
