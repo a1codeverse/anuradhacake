@@ -1267,7 +1267,76 @@ function addPipingBorder(parent, shape, radius, y, style, tint) {
 }
 
 function addCakeSideFinish(parent,shape,radius,baseY,height,finish,tint){if(!finish||finish==="Smooth buttercream")return;if(finish==="Vertical comb lines"){const geo=new THREE.CylinderGeometry(.012,.012,height*.88,7);cakePerimeter(shape,radius*1.004,42).forEach(p=>{const line=new THREE.Mesh(geo,material(tint,{roughness:.56}));line.position.set(p.x,baseY+height*.5,p.z);line.castShadow=true;parent.add(line);});}else if(finish==="Horizontal ridges"){[.28,.5,.72].forEach(r=>addPipingTube(parent,shape,radius*1.004,baseY+height*r,.018,tint));}}
-function addBow(parent,angle,radius,y,tint){const g=new THREE.Group(),mat=material(tint,{roughness:.28,clearcoat:.82}),loop=new THREE.TorusGeometry(.095,.028,12,28),l=new THREE.Mesh(loop,mat),r=new THREE.Mesh(loop,mat);l.scale.set(1.08,.82,.55);l.position.set(-.105,.015,.012);l.rotation.z=-.3;r.scale.set(1.08,.82,.55);r.position.set(.105,.015,.012);r.rotation.z=.3;const knot=new THREE.Mesh(new THREE.SphereGeometry(.052,18,14),mat);knot.position.z=.045;const tail=new THREE.Shape();tail.moveTo(-.035,0);tail.lineTo(.035,0);tail.lineTo(.045,-.20);tail.lineTo(0,-.15);tail.lineTo(-.045,-.20);tail.closePath();const t1=new THREE.Mesh(new THREE.ShapeGeometry(tail),mat),t2=new THREE.Mesh(new THREE.ShapeGeometry(tail),mat);t1.position.set(-.055,-.04,.025);t2.position.set(.02,-.04,.025);g.add(l,r,knot,t1,t2);g.position.set(Math.sin(angle)*radius,y,Math.cos(angle)*radius);g.rotation.y=angle;g.traverse(o=>{if(o.isMesh)o.castShadow=true;});parent.add(g);}
+function addBow(parent, point, outward, y, tint, scale = 1) {
+  const bow = new THREE.Group();
+  const satin = material(tint, { roughness: 0.38, clearcoat: 0.48 });
+  const loopGeometry = new THREE.TorusGeometry(0.078 * scale, 0.021 * scale, 14, 36);
+  const leftLoop = new THREE.Mesh(loopGeometry, satin);
+  const rightLoop = new THREE.Mesh(loopGeometry, satin);
+  leftLoop.scale.set(1.24, 0.78, 0.58);
+  leftLoop.position.set(-0.082 * scale, 0.008 * scale, 0.018 * scale);
+  leftLoop.rotation.z = -0.28;
+  rightLoop.scale.set(1.24, 0.78, 0.58);
+  rightLoop.position.set(0.082 * scale, 0.008 * scale, 0.018 * scale);
+  rightLoop.rotation.z = 0.28;
+
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.038 * scale, 22, 18), satin);
+  knot.scale.set(1, 0.88, 0.72);
+  knot.position.set(0, 0, 0.048 * scale);
+
+  const tailShape = new THREE.Shape();
+  tailShape.moveTo(-0.026 * scale, 0.018 * scale);
+  tailShape.lineTo(0.026 * scale, 0.018 * scale);
+  tailShape.lineTo(0.052 * scale, -0.145 * scale);
+  tailShape.lineTo(0.004 * scale, -0.115 * scale);
+  tailShape.lineTo(-0.050 * scale, -0.158 * scale);
+  tailShape.closePath();
+  const tailGeometry = new THREE.ShapeGeometry(tailShape);
+  const leftTail = new THREE.Mesh(tailGeometry, satin);
+  const rightTail = new THREE.Mesh(tailGeometry, satin);
+  leftTail.position.set(-0.060 * scale, -0.035 * scale, 0.025 * scale);
+  leftTail.rotation.z = 0.12;
+  rightTail.position.set(0.032 * scale, -0.035 * scale, 0.024 * scale);
+  rightTail.rotation.z = -0.16;
+
+  bow.add(leftLoop, rightLoop, knot, leftTail, rightTail);
+  bow.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), outward.clone().normalize());
+  // Sink the ribbon backing slightly into the cake wall so it cannot appear detached.
+  bow.position.set(
+    point.x + outward.x * 0.010,
+    y,
+    point.z + outward.z * 0.010
+  );
+  bow.rotateZ((point.x * 0.7 + point.z * 0.4) * 0.18);
+  bow.traverse((object) => {
+    if (object.isMesh) {
+      object.castShadow = true;
+      object.receiveShadow = true;
+    }
+  });
+  parent.add(bow);
+}
+
+function addBowsToTier(parent, shape, tier, tint, tierIndex, totalTiers, avoidPearlLine = false) {
+  const count = totalTiers > 1
+    ? Math.max(3, (shape === "Square" ? 4 : 6) - tierIndex * 2)
+    : (shape === "Square" ? 4 : 6);
+  const perimeter = cakePerimeter(shape, tier.radius * 0.994, 192);
+  const winding = getPerimeterWinding(perimeter);
+  const yFraction = avoidPearlLine ? 0.34 : 0.56;
+  const y = tier.baseY + tier.height * yFraction;
+
+  for (let i = 0; i < count; i++) {
+    const index = Math.floor(((i + 0.5) / count) * perimeter.length) % perimeter.length;
+    const point = perimeter[index];
+    const previous = perimeter[(index - 1 + perimeter.length) % perimeter.length];
+    const next = perimeter[(index + 1) % perimeter.length];
+    const tangent = next.clone().sub(previous).normalize();
+    const outward = getPerimeterOutward(point, tangent, winding);
+    const scale = Math.min(1, tier.radius / 1.1) * (1 - tierIndex * 0.08);
+    addBow(parent, point, outward, y, tint, scale);
+  }
+}
 function addCherryTopping(parent, radius, topY, count = 6, shape = "Round") {
   const red = material("#a91e35", { roughness: 0.34, clearcoat: 0.32 });
   const stemMat = material("#526d3c", { roughness: 0.72 });
@@ -1753,7 +1822,13 @@ function buildCake(design) {
     group.add(topFlakes);
   }
   const extras=Array.isArray(design.decorations)?design.decorations:[];
-  if(extras.includes("Bows")){const bowColour=accentColour==="#fff4e8"?"#d9879c":accentColour,n=design.tiers==="Two tiers"?6:5;for(let i=0;i<n;i++)addBow(group,i/n*Math.PI*2,radius*1.01,baseY+bodyHeight*.56,bowColour);}
+  if (extras.includes("Bows")) {
+    const bowColour = accentColour === "#fff4e8" ? "#d9879c" : accentColour;
+    const avoidPearlLine = extras.includes("Gold pearls");
+    cakeTiers.forEach((tier, tierIndex) => {
+      addBowsToTier(group, shape, tier, bowColour, tierIndex, cakeTiers.length, avoidPearlLine);
+    });
+  }
   if(extras.includes("Cherries") && design.topping !== "Cherry cluster") addCherryTopping(group, visualRadius, visualTopY + 0.08, 7, shape);
   if(extras.includes("Gold pearls")){
     cakePerimeter(shape,visualRadius*.82,36).forEach(p=>addPearl(group,p.x,visualTopY+.125,p.z,.040,"#d1a34f"));
