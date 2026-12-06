@@ -68,7 +68,7 @@ function cakeFlavourPalette(flavour) {
   const name = String(flavour || "").toLowerCase();
   if (name.includes("black forest")) return { sponge: "#321d18", icing: "#47251e" };
   if (name.includes("chocolate")) return { sponge: "#5b342b", icing: "#684133" };
-  if (name.includes("red velvet")) return { sponge: "#a73746", icing: "#fff0e7" };
+  if (name.includes("red velvet")) return { sponge: "#a62b3d", icing: "#fff5ec" };
   if (name.includes("butterscotch")) return { sponge: "#bf8741", icing: "#efc46d" };
   if (name.includes("fruit")) return { sponge: "#d9b876", icing: "#fff5e7" };
   if (name.includes("vanilla")) return { sponge: "#e8d7b9", icing: "#fff4e8" };
@@ -725,59 +725,51 @@ function addToppings(parent, design, radius, topY, shape = "Round") {
 
   if (topping === "Chocolate drip") {
     addChocolateDrips(parent, radius, topY, 0.6, "#4c241c", shape);
-    const truffleMat = material("#503027", { roughness: 0.3, clearcoat: 0.45 });
-    for (let i = 0; i < 5; i++) {
-      const a = i * Math.PI * 2 / 5 + 0.4;
-      const ball = new THREE.Mesh(new THREE.SphereGeometry(0.13, 22, 18), truffleMat);
-      ball.position.set(Math.cos(a) * radius * 0.48, topY + 0.19, Math.sin(a) * radius * 0.48);
-      ball.castShadow = true;
-      parent.add(ball);
-    }
+    const truffleMat = material("#503027", { roughness: 0.46, clearcoat: 0.16 });
+    cakeTopPoints(shape, radius, 4, 0.46).forEach((point) => {
+      const truffle = new THREE.Mesh(new THREE.SphereGeometry(0.086, 26, 22), truffleMat);
+      truffle.position.set(point.x, topY + 0.072, point.z);
+      truffle.castShadow = true;
+      truffle.receiveShadow = true;
+      parent.add(truffle);
+    });
     return;
   }
 
-  if (topping === "Cherry cluster") { addCherryTopping(parent,radius,topY,7); return; }
-  if (topping === "Macarons") { addMacaronTopping(parent,radius,topY); return; }
+  if (topping === "Cherry cluster") { addCherryTopping(parent, radius, topY, 7, shape); return; }
+  if (topping === "Macarons") { addMacaronTopping(parent, radius, topY, shape); return; }
   if (topping === "Fresh fruits") {
-    const fruitMat = material("#c9313d", { roughness: 0.34, clearcoat: 0.45 });
-    const berryMat = material("#59304c", { roughness: 0.28, clearcoat: 0.48 });
-    for (let i = 0; i < 5; i++) {
-      const a = i * Math.PI * 2 / 5 + 0.25;
-      const berry = new THREE.Mesh(new THREE.SphereGeometry(0.105, 20, 18), i % 2 ? berryMat : fruitMat);
-      berry.scale.set(0.82, 1.15, 0.82);
-      berry.position.set(Math.cos(a) * radius * 0.55, topY + 0.16, Math.sin(a) * radius * 0.55);
+    const fruitMat = material("#c9313d", { roughness: 0.42, clearcoat: 0.22 });
+    const berryMat = material("#59304c", { roughness: 0.43, clearcoat: 0.20 });
+    const leafMat = material("#63804c", { roughness: 0.68, clearcoat: 0.02 });
+    cakeTopPoints(shape, radius, 6, 0.60).forEach((point, index) => {
+      const fruit = new THREE.Group();
+      const berry = new THREE.Mesh(new THREE.SphereGeometry(0.078, 26, 20), index % 2 ? berryMat : fruitMat);
+      berry.scale.set(0.86, 1.08, 0.86);
+      berry.position.y = 0.004;
       berry.castShadow = true;
-      parent.add(berry);
-      if (i % 2 === 0) {
-        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), material("#63804c"));
-        leaf.scale.set(1.4, 0.25, 0.75);
-        leaf.position.copy(berry.position).add(new THREE.Vector3(0, 0.10, 0));
+      berry.receiveShadow = true;
+      fruit.add(berry);
+      if (index % 2 === 0) {
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.040, 14, 10), leafMat);
+        leaf.scale.set(1.38, 0.18, 0.62);
+        leaf.position.set(0.025, 0.082, 0.01);
+        leaf.rotation.z = -0.12;
         leaf.castShadow = true;
-        parent.add(leaf);
+        fruit.add(leaf);
       }
-    }
+      fruit.position.set(point.x, topY + 0.078, point.z);
+      fruit.rotation.y = index * 1.47;
+      parent.add(fruit);
+    });
     return;
   }
 
-  if (topping === "Sprinkles") {
-    const colours = ["#ec6381", "#e3b44c", "#6fa6b9", "#9b7eb7", "#f2d2a6"];
-    for (let i = 0; i < 48; i++) {
-      const a = i * 2.399963;
-      const r = Math.sqrt((i + 1) / 50) * radius * 0.78;
-      const sprinkle = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.018, 0.018, 0.10, 7),
-        material(colours[i % colours.length], { roughness: 0.5 })
-      );
-      sprinkle.position.set(Math.cos(a) * r, topY + 0.115 + (i % 3) * 0.008, Math.sin(a) * r);
-      sprinkle.rotation.set(0.4 + (i % 4) * 0.25, a, 0.2);
-      parent.add(sprinkle);
-    }
-    return;
-  }
+  if (topping === "Sprinkles") { addSprinkleTopping(parent, radius, topY, shape); return; }
 
-  const pearlPoints = cakeTopPoints(shape, radius, 16, 0.72);
+  const pearlPoints = cakeTopPoints(shape, radius, 14, 0.68);
   pearlPoints.forEach((point, i) => {
-    addPearl(parent, point.x, topY + 0.052, point.z, 0.048, i % 4 === 0 ? "#d8b06d" : "#fff4e7");
+    addPearl(parent, point.x, topY + 0.036, point.z, 0.044, i % 4 === 0 ? "#d8b06d" : "#fff4e7");
   });
 }
 
@@ -830,17 +822,18 @@ function isPointInsideCakeOutline(x, z, outline) {
 // This keeps cherries, shavings and pearls on heart/square cakes instead of outside their footprint.
 function cakeTopPoints(shape, radius, count, spread = 0.70) {
   const outline = cakePerimeter(shape, radius * 0.94, 180);
-  const points = [];
-  const candidates = count * 24;
+  const valid = [];
+  const candidates = Math.max(160, count * 36);
   const goldenAngle = Math.PI * (3 - Math.sqrt(5));
-  for (let i = 0; i < candidates && points.length < count; i++) {
+  for (let i = 0; i < candidates; i++) {
     const r = Math.sqrt((i + 0.5) / candidates) * radius * spread;
     const angle = i * goldenAngle;
     const x = Math.cos(angle) * r;
     const z = Math.sin(angle) * r;
-    if (isPointInsideCakeOutline(x, z, outline)) points.push(new THREE.Vector3(x, 0, z));
+    if (isPointInsideCakeOutline(x, z, outline)) valid.push(new THREE.Vector3(x, 0, z));
   }
-  return points;
+  if (!valid.length) return [];
+  return Array.from({ length: count }, (_, i) => valid[Math.min(valid.length - 1, Math.floor((i + 0.5) * valid.length / count))]);
 }
 function addPipingTube(parent,shape,radius,y,tubeSize,tint){const mat=material(tint,{roughness:.44,clearcoat:.34});let geo;if(shape==="Round")geo=new THREE.TorusGeometry(radius,tubeSize,10,120);else{const pts=cakePerimeter(shape,radius,96).map(p=>new THREE.Vector3(p.x,y,p.z));geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,true),180,tubeSize,8,true);}const mesh=new THREE.Mesh(geo,mat);if(shape==="Round"){mesh.rotation.x=Math.PI/2;mesh.position.y=y;}mesh.castShadow=true;parent.add(mesh);}
 
@@ -1233,9 +1226,54 @@ function addPipingBorder(parent, shape, radius, y, style, tint) {
 
 function addCakeSideFinish(parent,shape,radius,baseY,height,finish,tint){if(!finish||finish==="Smooth buttercream")return;if(finish==="Vertical comb lines"){const geo=new THREE.CylinderGeometry(.012,.012,height*.88,7);cakePerimeter(shape,radius*1.004,42).forEach(p=>{const line=new THREE.Mesh(geo,material(tint,{roughness:.56}));line.position.set(p.x,baseY+height*.5,p.z);line.castShadow=true;parent.add(line);});}else if(finish==="Horizontal ridges"){[.28,.5,.72].forEach(r=>addPipingTube(parent,shape,radius*1.004,baseY+height*r,.018,tint));}}
 function addBow(parent,angle,radius,y,tint){const g=new THREE.Group(),mat=material(tint,{roughness:.28,clearcoat:.82}),loop=new THREE.TorusGeometry(.095,.028,12,28),l=new THREE.Mesh(loop,mat),r=new THREE.Mesh(loop,mat);l.scale.set(1.08,.82,.55);l.position.set(-.105,.015,.012);l.rotation.z=-.3;r.scale.set(1.08,.82,.55);r.position.set(.105,.015,.012);r.rotation.z=.3;const knot=new THREE.Mesh(new THREE.SphereGeometry(.052,18,14),mat);knot.position.z=.045;const tail=new THREE.Shape();tail.moveTo(-.035,0);tail.lineTo(.035,0);tail.lineTo(.045,-.20);tail.lineTo(0,-.15);tail.lineTo(-.045,-.20);tail.closePath();const t1=new THREE.Mesh(new THREE.ShapeGeometry(tail),mat),t2=new THREE.Mesh(new THREE.ShapeGeometry(tail),mat);t1.position.set(-.055,-.04,.025);t2.position.set(.02,-.04,.025);g.add(l,r,knot,t1,t2);g.position.set(Math.sin(angle)*radius,y,Math.cos(angle)*radius);g.rotation.y=angle;g.traverse(o=>{if(o.isMesh)o.castShadow=true;});parent.add(g);}
-function addCherryTopping(parent,radius,topY,count=6){const red=material("#a91e35",{roughness:.23,clearcoat:.72}),stemMat=material("#526d3c",{roughness:.68}),leafMat=material("#6b9250",{roughness:.52}),pts=[[0,0],[-.23,.05],[.23,.04],[-.1,.22],[.13,.24],[-.34,-.16],[.34,-.15],[0,-.23]];for(let i=0;i<Math.min(count,pts.length);i++){const [x,z]=pts[i],g=new THREE.Group(),fruit=new THREE.Mesh(new THREE.SphereGeometry(.092,24,20),red);fruit.scale.set(.91,1.08,.91);fruit.position.y=.025;fruit.castShadow=true;const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,.085,0),new THREE.Vector3(.025,.17,0),new THREE.Vector3(.07,.205,.01)]),stem=new THREE.Mesh(new THREE.TubeGeometry(curve,8,.009,6,false),stemMat),leaf=new THREE.Mesh(new THREE.SphereGeometry(.055,12,10),leafMat);leaf.scale.set(1.5,.24,.66);leaf.position.set(.09,.16,.015);g.add(fruit,stem,leaf);g.position.set(x*radius,topY+.035,z*radius);parent.add(g);}}
-function addMacaronTopping(parent,radius,topY){const colours=["#e9a6b9","#d8b9e7","#a6cbdc","#f1c998"];for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4,g=new THREE.Group(),shell=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.075,28),material(colours[i],{roughness:.46})),cream=new THREE.Mesh(new THREE.TorusGeometry(.115,.018,6,24),material("#fff1e8",{roughness:.55}));cream.rotation.x=Math.PI/2;g.add(shell,cream);g.position.set(Math.cos(a)*radius*.48,topY+.039,Math.sin(a)*radius*.48);g.rotation.z=i%2?-.12:.12;parent.add(g);}}
-function addSprinkleTopping(parent,radius,topY){const colours=["#ec6381","#e3b44c","#6fa6b9","#9b7eb7","#f2d2a6","#5f986e"];for(let i=0;i<54;i++){const a=i*2.399963,r=Math.sqrt((i+1)/56)*radius*.78,s=new THREE.Mesh(new THREE.CapsuleGeometry(.013,.055,3,6),material(colours[i%colours.length],{roughness:.48}));s.position.set(Math.cos(a)*r,topY+.040+(i%3)*.002,Math.sin(a)*r);s.rotation.set(.35+(i%4)*.2,a,.18);parent.add(s);}}
+function addCherryTopping(parent, radius, topY, count = 6, shape = "Round") {
+  const red = material("#a91e35", { roughness: 0.34, clearcoat: 0.32 });
+  const stemMat = material("#526d3c", { roughness: 0.72 });
+  const leafMat = material("#6b9250", { roughness: 0.62 });
+  cakeTopPoints(shape, radius, count, 0.56).forEach((point, index) => {
+    const cherry = new THREE.Group();
+    const fruit = new THREE.Mesh(new THREE.SphereGeometry(0.078, 28, 22), red);
+    fruit.scale.set(0.92, 1.06, 0.92);
+    fruit.position.y = 0.004;
+    fruit.castShadow = true;
+    fruit.receiveShadow = true;
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.060, 0),
+      new THREE.Vector3(0.014, 0.104, 0),
+      new THREE.Vector3(0.035, 0.132, 0.006)
+    ]);
+    const stem = new THREE.Mesh(new THREE.TubeGeometry(curve, 10, 0.006, 6, false), stemMat);
+    const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.038, 14, 10), leafMat);
+    leaf.scale.set(1.35, 0.20, 0.62);
+    leaf.position.set(0.045, 0.104, 0.01);
+    cherry.add(fruit, stem, leaf);
+    cherry.position.set(point.x, topY + 0.078, point.z);
+    cherry.rotation.y = index * 1.71;
+    parent.add(cherry);
+  });
+}
+function addMacaronTopping(parent, radius, topY, shape = "Round") {
+  const colours = ["#e9a6b9", "#d8b9e7", "#a6cbdc", "#f1c998"];
+  cakeTopPoints(shape, radius, 4, 0.48).forEach((point, index) => {
+    const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.105, 0.062, 32), material(colours[index], { roughness: 0.62, clearcoat: 0.08 }));
+    const filling = new THREE.Mesh(new THREE.TorusGeometry(0.091, 0.012, 7, 28), material("#fff1e8", { roughness: 0.66, clearcoat: 0.05 }));
+    filling.rotation.x = Math.PI / 2;
+    const macaron = new THREE.Group();
+    macaron.add(shell, filling);
+    macaron.position.set(point.x, topY + 0.032, point.z);
+    macaron.rotation.y = index * 0.8;
+    parent.add(macaron);
+  });
+}
+function addSprinkleTopping(parent, radius, topY, shape = "Round") {
+  const colours = ["#ec6381", "#e3b44c", "#6fa6b9", "#9b7eb7", "#f2d2a6", "#5f986e"];
+  cakeTopPoints(shape, radius, 30, 0.78).forEach((point, index) => {
+    const sprinkle = new THREE.Mesh(new THREE.CapsuleGeometry(0.010, 0.038, 3, 7), material(colours[index % colours.length], { roughness: 0.68, clearcoat: 0.02 }));
+    sprinkle.position.set(point.x, topY + 0.011, point.z);
+    sprinkle.rotation.set(Math.PI / 2, index * 2.399963, 0.03 * ((index % 3) - 1));
+    parent.add(sprinkle);
+  });
+}
 
 function addCakeMessage(parent, message, frontZ, y) {
   if (!message || !String(message).trim()) return;
@@ -1278,6 +1316,44 @@ function addCakeMessage(parent, message, frontZ, y) {
   parent.add(plaque);
 }
 
+function addRedVelvetSpongeBands(parent, shape, radius, baseY, height) {
+  const perimeter = cakePerimeter(shape, radius * 1.018, 180);
+  const winding = getPerimeterWinding(perimeter);
+  const crumb = material("#a72e40", { roughness: 0.88, clearcoat: 0.02, texture: "sponge", bumpScale: 0.012 });
+  crumb.side = THREE.DoubleSide;
+  const bandHeight = Math.min(0.056, height * 0.072);
+  [0.32, 0.66].forEach((fraction, bandIndex) => {
+    const positions = [], uvs = [], indices = [];
+    for (let i = 0; i <= perimeter.length; i++) {
+      const point = perimeter[i % perimeter.length];
+      const previous = perimeter[(i - 1 + perimeter.length) % perimeter.length];
+      const next = perimeter[(i + 1) % perimeter.length];
+      const tangent = next.clone().sub(previous).normalize();
+      const outward = getPerimeterOutward(point, tangent, winding);
+      const phase = (i / perimeter.length) * Math.PI * 2 * 7 + bandIndex * 0.8;
+      const edgeWave = Math.sin(phase) * 0.0025 + Math.sin(phase * 1.9) * 0.001;
+      const centreY = baseY + height * fraction;
+      const centre = point.clone().addScaledVector(outward, 0.003);
+      positions.push(centre.x, centreY + edgeWave, centre.z);
+      positions.push(centre.x, centreY + bandHeight + edgeWave, centre.z);
+      uvs.push(i / perimeter.length * 5, 0, i / perimeter.length * 5, 1);
+    }
+    for (let i = 0; i < perimeter.length; i++) {
+      const a = i * 2, b = a + 1, c = a + 2, d = a + 3;
+      indices.push(a, c, b, b, c, d);
+    }
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+    geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+    geometry.setIndex(indices);
+    geometry.computeVertexNormals();
+    const band = new THREE.Mesh(geometry, crumb);
+    band.castShadow = true;
+    band.receiveShadow = true;
+    parent.add(band);
+  });
+}
+
 function buildCake(design) {
   const group = new THREE.Group();
   const shape = design.shape || "Round";
@@ -1289,8 +1365,10 @@ function buildCake(design) {
     "3 kg or more": 1.22,
     "Need guidance": 0.92
   }[design.weight] || 0.92;
+  const tierCount = design.tiers === "Two tiers" ? 2 : (String(design.tiers || "").startsWith("3+") ? 3 : 1);
   const radius = 1.22 * weightScale;
-  const bodyHeight = 1.15 * Math.min(1.16, weightScale + 0.12);
+  const standardBodyHeight = 1.15 * Math.min(1.16, weightScale + 0.12);
+  const bodyHeight = standardBodyHeight * (tierCount === 3 ? 0.78 : 1);
   const baseY = 0.10;
   const topY = baseY + bodyHeight;
   const flavourName = String(design.flavour || "").toLowerCase();
@@ -1352,27 +1430,56 @@ function buildCake(design) {
   top.position.y = topY + 0.015;
   top.castShadow = true;
   group.add(top);
-  const cakeTiers=[{radius,baseY,height:bodyHeight,topY}];let visualRadius=radius,visualTopY=topY;
-  if(design.tiers==="Two tiers"){
-    const upperRadius=radius*.63,upperHeight=bodyHeight*.68,upperBaseY=topY+.075,upperTopY=upperBaseY+upperHeight;
-    const upperGeo=shape==="Round"?new THREE.CylinderGeometry(upperRadius,upperRadius*.985,upperHeight,80,1):makeFootprintGeometry(shape,upperRadius,upperHeight);
-    const upperBody=new THREE.Mesh(upperGeo,cakeMat);upperBody.position.y=upperBaseY+upperHeight/2;upperBody.castShadow=true;upperBody.receiveShadow=true;group.add(upperBody);
-    const upperIcing=new THREE.Mesh(makeFootprintGeometry(shape,upperRadius*1.014,upperHeight*.996),icingMat);upperIcing.position.copy(upperBody.position);upperIcing.castShadow=true;upperIcing.receiveShadow=true;group.add(upperIcing);
-    const upperCap=new THREE.Mesh(makeFootprintGeometry(shape,upperRadius*1.016,.12),icingMat);upperCap.position.y=upperTopY+.015;upperCap.castShadow=true;group.add(upperCap);
-    cakeTiers.push({radius:upperRadius,baseY:upperBaseY,height:upperHeight,topY:upperTopY});visualRadius=upperRadius;visualTopY=upperTopY;
+  const cakeTiers = [{ radius, baseY, height: bodyHeight, topY }];
+  let visualRadius = radius, visualTopY = topY;
+  if (tierCount > 1) {
+    let previousTopY = topY;
+    for (let level = 1; level < tierCount; level++) {
+      const upperRadius = radius * (tierCount === 3 ? (level === 1 ? 0.68 : 0.44) : 0.63);
+      const upperHeight = standardBodyHeight * (tierCount === 3 ? (level === 1 ? 0.47 : 0.40) : 0.68);
+      const upperBaseY = previousTopY + 0.055;
+      const upperTopY = upperBaseY + upperHeight;
+      const upperGeo = shape === "Round"
+        ? new THREE.CylinderGeometry(upperRadius, upperRadius * 0.985, upperHeight, 96, 1)
+        : makeFootprintGeometry(shape, upperRadius, upperHeight);
+      const upperBody = new THREE.Mesh(upperGeo, cakeMat);
+      upperBody.position.y = upperBaseY + upperHeight / 2;
+      upperBody.castShadow = true;
+      upperBody.receiveShadow = true;
+      group.add(upperBody);
+      const upperIcing = new THREE.Mesh(makeFootprintGeometry(shape, upperRadius * 1.014, upperHeight * 0.996), icingMat);
+      upperIcing.position.copy(upperBody.position);
+      upperIcing.castShadow = true;
+      upperIcing.receiveShadow = true;
+      group.add(upperIcing);
+      const upperCap = new THREE.Mesh(makeFootprintGeometry(shape, upperRadius * 1.016, 0.12), icingMat);
+      upperCap.position.y = upperTopY + 0.015;
+      upperCap.castShadow = true;
+      upperCap.receiveShadow = true;
+      group.add(upperCap);
+      cakeTiers.push({ radius: upperRadius, baseY: upperBaseY, height: upperHeight, topY: upperTopY });
+      previousTopY = upperTopY;
+      visualRadius = upperRadius;
+      visualTopY = upperTopY;
+    }
   }
-  const accentColour=design.accentColour||"#fff4e8";
-  cakeTiers.forEach((tier,index)=>{addCakeSideFinish(group,shape,tier.radius,tier.baseY,tier.height,design.sideFinish,accentColour);addPipingBorder(group,shape,tier.radius*1.004,tier.baseY+.08,design.sideBorder,accentColour);if(index===0&&design.tiers==="Two tiers")addPipingBorder(group,shape,tier.radius*1.004,tier.topY+.055,design.topBorder,accentColour);});
-  addPipingBorder(group,shape,visualRadius*1.004,visualTopY+.09,design.topBorder,accentColour);
+  const accentColour = design.accentColour || "#fff4e8";
+  cakeTiers.forEach((tier, index) => {
+    addCakeSideFinish(group, shape, tier.radius, tier.baseY, tier.height, design.sideFinish, accentColour);
+    addPipingBorder(group, shape, tier.radius * 1.004, tier.baseY + 0.08, design.sideBorder, accentColour);
+    if (index < cakeTiers.length - 1) addPipingBorder(group, shape, tier.radius * 1.004, tier.topY + 0.055, design.topBorder, accentColour);
+    if (flavourName.includes("red velvet")) addRedVelvetSpongeBands(group, shape, tier.radius, tier.baseY, tier.height);
+  });
+  addPipingBorder(group, shape, visualRadius * 1.004, visualTopY + 0.09, design.topBorder, accentColour);
 
   addPipingTube(group, shape, radius * 1.005, baseY + 0.035, 0.032, accentColour);
 
   const rimColour = design.finish === "Chocolate ganache" ? "#45251e" : "#fff8ee";
-  addPipingTube(group, shape, radius * 0.96, topY + 0.095, 0.045, rimColour);
+  addPipingTube(group, shape, visualRadius * 0.96, visualTopY + 0.095, 0.045, rimColour);
 
-  addToppings(group,design,visualRadius,visualTopY+.08,shape);
+  addToppings(group, design, visualRadius, visualTopY + 0.08, shape);
   if(isBlackForest){
-    addCherryTopping(group,visualRadius,visualTopY,6);
+    if (design.topping === "None" || design.topping === "No extra topping") addCherryTopping(group, visualRadius, visualTopY + 0.08, 6, shape);
     const flakeMat=material("#3a211d",{roughness:.48,clearcoat:.08});
     const sideFlakeCount=112;
     const sideFlakeGeo=new THREE.BoxGeometry(.046,.070,.008);
@@ -1422,7 +1529,7 @@ function buildCake(design) {
   }
   const extras=Array.isArray(design.decorations)?design.decorations:[];
   if(extras.includes("Bows")){const bowColour=accentColour==="#fff4e8"?"#d9879c":accentColour,n=design.tiers==="Two tiers"?6:5;for(let i=0;i<n;i++)addBow(group,i/n*Math.PI*2,radius*1.01,baseY+bodyHeight*.56,bowColour);}
-  if(extras.includes("Cherries")&&design.topping!=="Cherry cluster")addCherryTopping(group,visualRadius,visualTopY,7);
+  if(extras.includes("Cherries") && design.topping !== "Cherry cluster") addCherryTopping(group, visualRadius, visualTopY + 0.08, 7, shape);
   if(extras.includes("Gold pearls")){
     cakePerimeter(shape,visualRadius*.82,36).forEach(p=>addPearl(group,p.x,visualTopY+.125,p.z,.040,"#d1a34f"));
     cakeTiers.forEach(tier=>{
@@ -1436,7 +1543,7 @@ function buildCake(design) {
       });
     });
   }
-  if(extras.includes("Sprinkles")&&design.topping!=="Sprinkles")addSprinkleTopping(group,visualRadius,visualTopY+.08);
+  if(extras.includes("Sprinkles") && design.topping !== "Sprinkles") addSprinkleTopping(group, visualRadius, visualTopY + 0.08, shape);
   if(extras.includes("Buttercream Roses")) addRoseArrangement(group, visualRadius * 0.92, visualTopY, shape);
   if(extras.includes("Chocolate drip")&&design.topping!=="Chocolate drip")addChocolateDrips(group,visualRadius,visualTopY+.08,.6,"#4c241c",shape);
   addCakeMessage(group, design.message, radius * 0.99, baseY + bodyHeight * 0.56);
