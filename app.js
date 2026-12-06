@@ -258,6 +258,8 @@
   }
   function updatePreview(){
     const d=formData();
+    const multiTierPanel=$('#multiTierContact');
+    if(multiTierPanel) multiTierPanel.hidden=!String(d.tiers||'').startsWith('3+');
     d.referenceName=$('#referenceImage').files[0]?.name || '';
     lastCustomBrief=buildBrief(d);
 
@@ -370,6 +372,24 @@
   });
   $('#customCakeForm').addEventListener('input', updatePreview);
   $('#customCakeForm').addEventListener('change', updatePreview);
+  const tierSelector=$('#customCakeForm select[name="tiers"]');
+  const multiTierPanel=$('#multiTierContact');
+  if(multiTierPanel) multiTierPanel.hidden=!String(tierSelector?.value||'').startsWith('3+');
+  $('#multiTierWhatsApp').addEventListener('click',()=>{
+    const d=formData();
+    d.tiers='3+ tiers — custom design (please discuss with the bakery)';
+    d.referenceName=$('#referenceImage').files[0]?.name||'';
+    const message=[
+      'Hello '+(config.brandName||"Anuradha's Cakes")+'! I would like to discuss a custom cake with 3 or more tiers.',
+      'Customer name: '+(d.customerName||'Not provided'),
+      'Contact number: '+(d.customerPhone||'Not provided'),
+      '',
+      buildBrief(d),
+      '',
+      'Please contact me to plan the tier sizes, internal support, design and delivery.'
+    ].join('\\n');
+    openWhatsApp(message);
+  });
   async function sendCustomCakeEnquiry(triggerButton){
     const form=$('#customCakeForm');
     if(!form.reportValidity()) return;

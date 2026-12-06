@@ -1261,3 +1261,20 @@ header.site-header{
  .offer-card-description{font-size:9px}.offer-card-validity{font-size:7px}.offer-card-cta{font-size:8px;padding:10px}
  .offers-footer{flex-direction:column;font-size:7px;line-height:1.5}
 }
+
+/* Custom multi-tier cake enquiry panel */
+.multi-tier-contact[hidden]{display:none!important}
+.multi-tier-contact{
+  display:flex;align-items:center;justify-content:space-between;gap:18px;
+  margin:0 0 18px;padding:18px 20px;
+  background:linear-gradient(120deg,#fff8f2,#f2e2d8);
+  border:1px solid #e4cfc2;border-left:3px solid #8b1b2b;
+}
+.multi-tier-contact-copy{display:grid;gap:6px}
+.multi-tier-contact-copy strong{font:600 17px/1.2 var(--serif);color:#4b2b27}
+.multi-tier-contact-copy span{font-size:10px;line-height:1.6;color:#816e65}
+#multiTierWhatsApp{white-space:nowrap;min-height:43px;font-size:9px}
+@media(max-width:600px){
+  .multi-tier-contact{align-items:stretch;flex-direction:column;padding:15px;gap:12px}
+  #multiTierWhatsApp{width:100%;white-space:normal}
+}
