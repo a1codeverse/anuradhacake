@@ -1834,7 +1834,7 @@ function CakePreview3D({ variant = "live" }) {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.08;
+      renderer.toneMappingExposure = 1.02;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       host.appendChild(renderer.domElement);
@@ -1878,23 +1878,26 @@ function CakePreview3D({ variant = "live" }) {
         };
       }
 
-      scene.add(new THREE.HemisphereLight(0xfff8ee, 0x9b7568, 1.45));
-      scene.add(new THREE.AmbientLight(0xffffff, 0.28));
+      scene.add(new THREE.HemisphereLight(0xfff8ee, 0x9b7568, 1.22));
+      scene.add(new THREE.AmbientLight(0xffffff, 0.22));
 
-      const keyLight = new THREE.DirectionalLight(0xfff3e4, 2.5);
+      const keyLight = new THREE.DirectionalLight(0xfff3e4, 2.25);
       keyLight.position.set(-3.5, 6, 4.5);
       keyLight.castShadow = true;
-      keyLight.shadow.mapSize.set(1536, 1536);
+      keyLight.shadow.mapSize.set(2048, 2048);
+      keyLight.shadow.bias = -0.00012;
+      keyLight.shadow.normalBias = 0.025;
+      keyLight.shadow.radius = 3;
       keyLight.shadow.camera.left = -4;
       keyLight.shadow.camera.right = 4;
       keyLight.shadow.camera.top = 5;
       keyLight.shadow.camera.bottom = -3;
       scene.add(keyLight);
 
-      const fillLight = new THREE.DirectionalLight(0xffe1db, 0.9);
+      const fillLight = new THREE.DirectionalLight(0xffe1db, 0.72);
       fillLight.position.set(4, 3.5, -3);
       scene.add(fillLight);
-      const rimLight = new THREE.DirectionalLight(0xffffff, 1.1);
+      const rimLight = new THREE.DirectionalLight(0xffffff, 0.82);
       rimLight.position.set(-2.5, 4.5, -4.5);
       scene.add(rimLight);
 
