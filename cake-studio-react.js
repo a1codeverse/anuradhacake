@@ -1481,8 +1481,8 @@ function buildCake(design) {
   if(isBlackForest){
     if (design.topping === "None" || design.topping === "No extra topping") addCherryTopping(group, visualRadius, visualTopY + 0.08, 6, shape);
     const flakeMat=material("#3a211d",{roughness:.48,clearcoat:.08});
-    const sideFlakeCount=112;
-    const sideFlakeGeo=new THREE.BoxGeometry(.046,.070,.008);
+    const sideFlakeCount=78;
+    const sideFlakeGeo=new THREE.BoxGeometry(.030,.052,.004);
     const sideFlakes=new THREE.InstancedMesh(sideFlakeGeo,flakeMat,sideFlakeCount);
     const flakeDummy=new THREE.Object3D();
     const sideOutline=cakePerimeter(shape,radius*1.014,180);
@@ -1509,8 +1509,8 @@ function buildCake(design) {
 
     // Fine chocolate shavings lie flat against the top cream rather than hovering as spikes.
     const topSurfaceY=visualTopY+.08;
-    const topFlakeCount=24;
-    const topFlakeGeo=new THREE.BoxGeometry(.044,.006,.024);
+    const topFlakeCount=18;
+    const topFlakeGeo=new THREE.BoxGeometry(.052,.004,.015);
     const topFlakes=new THREE.InstancedMesh(topFlakeGeo,flakeMat,topFlakeCount);
     const topDummy=new THREE.Object3D();
     const topPoints=cakeTopPoints(shape,visualRadius,topFlakeCount,.64);
