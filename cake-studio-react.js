@@ -90,15 +90,25 @@ function makeFootprintGeometry(shape, radius, thickness) {
     return new RoundedBoxGeometry(radius * 2, thickness, radius * 2, 9, Math.min(0.13, thickness * 0.46));
   }
   if (shape === "Heart") {
+    // Keep the geometry origin identical to cakePerimeter(): X = shape X,
+    // Z = -shape Y and the extrusion thickness is centred on local Y.
+    // geometry.center() must NOT be used here: the heart's bounding-box
+    // centre is offset from (0, 0), which shifts the body away from piping.
+    const bevel = Math.min(0.028, radius * 0.022, thickness * 0.20);
     const geometry = new THREE.ExtrudeGeometry(makeHeartShape(), {
-      depth: thickness, bevelEnabled: true, bevelSegments: 7, steps: 1,
-      bevelSize: Math.min(0.065, thickness * 0.38),
-      bevelThickness: Math.min(0.065, thickness * 0.38), curveSegments: 36
+      depth: thickness,
+      bevelEnabled: true,
+      bevelSegments: 5,
+      steps: 1,
+      bevelSize: bevel,
+      bevelThickness: bevel,
+      curveSegments: 56
     });
-    geometry.center();
+    geometry.translate(0, 0, -thickness / 2);
     geometry.rotateX(-Math.PI / 2);
     geometry.scale(radius / 1.28, 1, radius / 1.28);
     geometry.computeVertexNormals();
+    geometry.computeBoundingSphere();
     return geometry;
   }
   const half = Math.max(0.008, thickness * 0.5);
