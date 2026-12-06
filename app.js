@@ -270,7 +270,7 @@
         finish:d.finish || 'Whipped cream',
         occasion:d.occasion || 'Birthday',
         colour:d.colour || '',
-        topping:d.topping || 'Elegant pearls',
+        topping:d.topping || 'None',
         accentColour:d.accentColour || '#fff4e8',
         tiers:d.tiers || 'Single tier',
         topBorder:d.topBorder || 'Classic shell piping',
@@ -285,7 +285,7 @@
       '#liveCakeFlavour':d.flavour || 'Choose flavour',
       '#liveCakeFinish':d.finish || 'Choose finish',
       '#liveCakeShape':d.shape || 'Round',
-      '#liveCakeTopping':d.topping || 'Choose topping'
+      '#liveCakeTopping':d.topping || 'No extra topping'
     };
     Object.entries(labels).forEach(([selector,value])=>{
       const node=$(selector);
