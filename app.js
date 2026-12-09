@@ -46,7 +46,7 @@
     { name:'Almond Tea Cake', image:'dry-fruit-tea-cake.jpeg' }
   ];
   const defaultSlides = [
-    { eyebrow:'FRESHLY BAKED  •  CUSTOMISED  •  HEART MADE', title:'A little sweetness<br><em>for every celebration.</em>', copy:'Beautiful cakes, custom creations and delicious desserts for your special moments.', image:'pink-floral-cake.webp', position:'center 48%', link:'cakes.html', cta:'Explore Our Cakes' },
+    { eyebrow:'FRESHLY BAKED  •  CUSTOMISED  •  HEART MADE', title:'A Little Sweetness<br><em>for Every Celebration</em>', copy:'Beautiful cakes, custom creations and delicious desserts for your special moments.', image:'pink-floral-cake.webp', position:'center 48%', link:'cakes.html', cta:'Explore Our Cakes' },
     { eyebrow:'MADE FOR CHOCOLATE LOVERS', title:'A little chocolate<br><em>goes a long way.</em>', copy:'Rich chocolate, creamy swirls and a glossy finish for your sweetest celebrations.', image:'chocolate-drip-cake.webp', position:'center 50%', link:'cakes.html', cta:'Explore Premium Cakes' },
     { eyebrow:'SWEET MOMENTS TO SHARE', title:'Make a wish.<br><em>we will make it sweeter.</em>', copy:'Fresh cream, thoughtful details and a cake made for your special moment.', image:'white-cherry-cake.jpeg', position:'center 48%', link:'custom-cake.html', cta:'Design Your Cake' }
   ];
@@ -120,7 +120,7 @@
     const heroLink=String(s.link||'#cakes').trim();
     const routeMap={'#cakes':'cakes.html','#studio':'custom-cake.html','#desserts':'desserts.html','#blogs':'journal.html','#story':'about.html','#contact':'contact.html','#locations':'locations.html'};
     $('#heroPrimary').href=routeMap[heroLink]||(heroLink.startsWith('https://')?heroLink:'cakes.html');
-    $('#heroPrimary').innerHTML = `${escapeHtml(s.cta || 'Explore the collection')} <span>↗</span>`;
+    $('#heroPrimary').innerHTML = `<span class="button-icon">♧</span> ${escapeHtml(s.cta || 'Explore the collection')} <span class="button-arrow">→</span>`;
     $('#slideCurrent').textContent = String(slideIndex+1).padStart(2,'0');
     $('#slideTotal').textContent = String(slides.length).padStart(2,'0');
     $('#heroDots').innerHTML = slides.map((_,n)=>`<button class="hero-dot ${n===slideIndex?'active':''}" aria-label="Go to slide ${n+1}" data-slide="${n}"></button>`).join('');
