@@ -88,6 +88,7 @@
     slideIndex = (i + slides.length) % slides.length;
     const s = slides[slideIndex];
     const heroPhoto = $('#heroImage');
+    if (!heroPhoto) return;
     // Assign the selected source directly so large Cloudinary uploads do not wait on a second preloader.
     const requestedImage = String(s.image || '').trim();
     const requestedSource = image(requestedImage);
@@ -119,7 +120,8 @@
     $('#heroTitle').innerHTML = s.line1 ? `${escapeHtml(s.line1)}<br><em>${escapeHtml(s.line2 || '')}</em>` : (s.seasonal ? escapeHtml(s.title) : s.title);
     $('#heroCopy').textContent = s.copy;
     const heroLink=String(s.link||'#cakes').trim();
-    $('#heroPrimary').href = ((heroLink.startsWith('#') && /^#[a-zA-Z0-9_-]+$/.test(heroLink)) || heroLink.startsWith('https://')) ? heroLink : '#cakes';
+    const routeMap={'#cakes':'cakes.html','#studio':'custom-cake.html','#desserts':'desserts.html','#blogs':'journal.html','#story':'about.html','#contact':'contact.html','#locations':'locations.html'};
+    $('#heroPrimary').href=routeMap[heroLink]||(heroLink.startsWith('https://')?heroLink:'cakes.html');
     $('#heroPrimary').innerHTML = `${escapeHtml(s.cta || 'Explore the collection')} <span>↗</span>`;
     $('#slideCurrent').textContent = String(slideIndex+1).padStart(2,'0');
     $('#slideTotal').textContent = String(slides.length).padStart(2,'0');
@@ -133,21 +135,29 @@
     slideTimer = setInterval(()=>{ if(document.visibilityState === 'visible') showSlide(slideIndex+1); },3400);
   }
   function renderProducts(category='All'){
+    const productGrid=$('#productGrid');
+    if(!productGrid)return;
     const hidden = new Set(sharedContentLoaded ? [] : (state.hidden || []));
     const extras = JSON.parse(localStorage.getItem('anuradha-cakes-extra-products') || '[]');
     const allProducts = sharedContentLoaded ? products : [...products, ...extras];
     const deleted = new Set(sharedContentLoaded ? [] : (state.deleted || []));
     const list = allProducts.filter(p => !hidden.has(p.id) && !deleted.has(p.id) && (category==='All' || p.category===category));
-    $('#productGrid').innerHTML = list.map(p=>{
+    productGrid.innerHTML = list.map(p=>{
       const edit = sharedContentLoaded ? {} : (state.productEdits?.[p.id] || {});
       const productName=edit.name || p.name;
       const productImage=edit.image || p.image;
       return `<article class="product-card"><button class="product-image" data-product="${escapeHtml(p.id)}" aria-label="Enquire about ${escapeHtml(productName)}"><img class="js-bakery-image" data-file="${escapeHtml(String(productImage).split('/').pop())}" src="${escapeHtml(image(productImage))}" alt="${escapeHtml(productName)}" loading="lazy"><span class="product-tag">${escapeHtml(edit.tag || p.tag || '')}</span><span class="product-arrow">↗</span></button><div class="product-meta"><div><p>${escapeHtml(edit.category || p.category || '')}</p><h3>${escapeHtml(productName)}</h3><span>${escapeHtml(edit.description || p.description || '')}</span></div><button class="mini-enquire" data-product="${escapeHtml(p.id)}">Enquire ↗</button></div></article>`;
     }).join('') || '<p class="empty-products">A new collection is on its way. Please check back soon.</p>';
-    attachImageFallbacks($('#productGrid'));
-    $$('[data-product]').forEach(el=>el.addEventListener('click',()=>{ const p=[...products, ...JSON.parse(localStorage.getItem('anuradha-cakes-extra-products') || '[]')].find(x=>x.id===el.dataset.product); if(!p)return; $('#customCakeForm').elements.message.value = (sharedContentLoaded ? p.name : (state.productEdits?.[p.id]?.name || p.name)); $('#studio').scrollIntoView({behavior:'smooth'}); }));
+    attachImageFallbacks(productGrid);
+    $('[data-product]').forEach(el=>el.addEventListener('click',()=>{
+      const p=[...products, ...JSON.parse(localStorage.getItem('anuradha-cakes-extra-products') || '[]')].find(x=>x.id===el.dataset.product);
+      if(!p)return;
+      const form=$('#customCakeForm');
+      if(form){form.elements.message.value=(sharedContentLoaded?p.name:(state.productEdits?.[p.id]?.name||p.name));$('#studio')?.scrollIntoView({behavior:'smooth'});}
+      else window.location.href='custom-cake.html?product='+encodeURIComponent(p.name);
+    }));
   }
-  function showToast(msg){ const t=$('#toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3400); }
+  function showToast(msg){ const t=$('#toast'); if(!t)return; t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3400); }
   function formData(){
     const f=$('#customCakeForm'),data=Object.fromEntries(new FormData(f).entries());
     data.decorations=$$('#customCakeForm input[name="decorations"]:checked').map(input=>input.value);
@@ -295,17 +305,21 @@
     });
   }
   // Mobile navigation is isolated in index.html so other page scripts cannot block it.
-  // Slider controls
-  $('#heroPrev').addEventListener('click',()=>{showSlide(slideIndex-1);resetTimer();}); $('#heroNext').addEventListener('click',()=>{showSlide(slideIndex+1);resetTimer();});
-  const heroSection = $('.hero');
-  heroSection.addEventListener('mouseenter', pauseTimer);
-  heroSection.addEventListener('mouseleave', resetTimer);
-  heroSection.addEventListener('focusin', pauseTimer);
-  heroSection.addEventListener('focusout', e=>{ if(!heroSection.contains(e.relatedTarget)) resetTimer(); });
-  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState === 'visible') resetTimer(); else pauseTimer(); });
+  // Homepage slider controls
+  const heroSection=$('.hero');
+  if(heroSection){
+    $('#heroPrev')?.addEventListener('click',()=>{showSlide(slideIndex-1);resetTimer();});
+    $('#heroNext')?.addEventListener('click',()=>{showSlide(slideIndex+1);resetTimer();});
+    heroSection.addEventListener('mouseenter',pauseTimer);
+    heroSection.addEventListener('mouseleave',resetTimer);
+    heroSection.addEventListener('focusin',pauseTimer);
+    heroSection.addEventListener('focusout',e=>{if(!heroSection.contains(e.relatedTarget))resetTimer();});
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')resetTimer();else pauseTimer();});
+  }
   // Product filter
   $$('#categoryTabs button').forEach(b=>b.addEventListener('click',()=>{$$('#categoryTabs button').forEach(x=>x.classList.remove('active'));b.classList.add('active');renderProducts(b.dataset.category);}));
   // General enquiry and bulk-order form
+  if($('#generalEnquiryForm')){
   const generalEnquiryType=$('#generalEnquiryType');
   const bulkOrderFields=$('#bulkOrderFields');
   const bulkQuantity=$('#bulkQuantity');
@@ -365,7 +379,10 @@
     },message,e.submitter);
   });
 
+  }
+
   // Custom cake form
+  if($('#customCakeForm')){
   $('#referenceImage').addEventListener('change',e=>{
     const file=e.target.files[0];
     $('#fileName').textContent=file ? 'Selected: '+file.name+' · Reference photo will be noted in your enquiry.' : 'Upload an inspiration photo from your device';
@@ -417,7 +434,8 @@
   $('#previewSend').addEventListener('click',()=>sendCustomCakeEnquiry($('#previewSend')));
   $('#previewModal').addEventListener('click',e=>{if(e.target.id==='previewModal'||e.target.dataset.close){$('#previewModal').classList.remove('open');$('#previewModal').setAttribute('aria-hidden','true');}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#previewModal').classList.remove('open');$('#previewModal').setAttribute('aria-hidden','true');}});
-  $('#whatsappButton').addEventListener('click',()=>openWhatsApp(`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about your cakes and desserts. Please share the menu and ordering details.`));
+  $('#whatsappButton')?.addEventListener('click',()=>openWhatsApp(`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about your cakes and desserts. Please share the menu and ordering details.`));
+  }
   // Route header and contact phone links to the native WhatsApp app on phones.
   $$('a[href*="wa.me/"]').forEach(link=>{
     link.addEventListener('click',e=>{
@@ -502,14 +520,16 @@
 
   async function initialisePublicPage(){
     await loadSharedSiteContent();
-    rebuildSlides();
-    renderProducts();
+    if($('#heroImage')){rebuildSlides();showSlide(0);resetTimer();}
+    if($('#productGrid'))renderProducts();
     attachImageFallbacks();
-    updatePreview();
-    showSlide(0);
-    resetTimer();
+    if($('#customCakeForm')){
+      const productName=new URLSearchParams(window.location.search).get('product');
+      if(productName)$('#customCakeForm').elements.message.value=productName;
+      updatePreview();
+    }
   }
 
-  $('#year').textContent=new Date().getFullYear();
+  const yearNode=$('#year');if(yearNode)yearNode.textContent=new Date().getFullYear();
   initialisePublicPage();
 })();

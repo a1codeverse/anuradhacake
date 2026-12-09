@@ -1,19 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#fffdf4" />
-  <meta name="description" content="Thoughtfully crafted celebration cakes, custom cakes and desserts from Anuradha's Cakes. A little sweetness for every special moment." />
-  <title>Anuradha's Cakes — A celebration of flavours</title>
-  <link rel="icon" href="/anuradhacake/anuradhas-cakes-logo.webp" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="preconnect" href="https://esm.sh">
-  <link rel="preconnect" href="https://cdn.jsdelivr.net">
-  <link rel="stylesheet" href="styles.css?v=20261203-google-reviews" />
-<style>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fffdf4"><meta name="description" content="Thoughtfully crafted celebration cakes, custom cakes and desserts from Anuradha's Cakes.">
+<title>Anuradha's Cakes — A celebration of flavours</title><link rel="icon" href="/anuradhacake/anuradhas-cakes-logo.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://esm.sh"><link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="styles.css?v=20261209-multipage"><style>
     /* Keep the original site styling; only anchor the mobile dropdown to its header. */
     @media (max-width: 820px) {
       header.site-header {
@@ -117,64 +110,57 @@
       header.site-header .menu-toggle span { transition: none; }
     }
   </style>
-  <script type="importmap">
-  {
-    "imports": {
-      "react": "https://esm.sh/react@18.3.1",
-      "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?external=react",
-      "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
-      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
-    }
-  }
-  </script>
-
-</head>
-<body>
-  <div class="announcement">Handcrafted with love · Made for your sweetest moments</div>
-  <header class="site-header" id="top">
-    <a class="brand" href="#top" aria-label="Anuradha's Cakes home">
-      <img class="js-bakery-image" data-file="anuradhas-cakes-logo.webp" src="/anuradhacake/anuradhas-cakes-logo.webp" alt="Anuradha's Cakes logo" />
-    </a>
-    <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-controls="mainNav" aria-expanded="false"><span></span><span></span><span></span></button>
-    <nav class="main-nav" id="mainNav">
-      <a href="#home">Home</a>
-      <a class="mobile-nav-only" href="#welcome">Welcome</a>
-      <a href="#cakes">Our Cakes</a>
-      <a href="#studio">Custom Cake Studio</a>
-      <a href="#desserts">Desserts</a>
-      <a href="#blogs">Our Journal</a>
-      <a class="mobile-nav-only" href="#occasions">Occasions</a>
-      <a href="#story">Our Story</a>
-      <a href="#locations">Our Locations</a>
-      <a href="#contact">Contact</a>
-      <a href="#general-enquiry-form-card">General Enquiry Form</a>
-      <a class="nav-order" href="https://wa.me/919522413550?text=Hello%20Anuradha%27s%20Cakes!%20I%27d%20like%20to%20place%20an%20order." target="_blank" rel="noopener">Order on WhatsApp <span>↗</span></a>
-    </nav>
-
-  </header>
-
-
-  <main>
-    <section class="hero" id="home" aria-label="Featured collections">
+<style>
+.inner-page-intro{padding:clamp(48px,7vw,88px) 8% clamp(26px,4vw,42px);background:linear-gradient(120deg,#fffaf5,#f4e8df);border-bottom:1px solid #eadbd2}
+.inner-page-intro>.eyebrow{margin:0 0 13px;color:#8b1b2b}
+.inner-page-intro h1{max-width:850px;margin:0 0 13px;color:#4b2b27;font:600 clamp(42px,5.5vw,70px)/.98 var(--serif);letter-spacing:-.035em}
+.inner-page-intro h1 em{color:var(--wine);font-weight:500}
+.inner-page-intro>p:last-child{max-width:600px;margin:0;color:#806b61;font-size:12px;line-height:1.85}
+.home-explore{background:#f7eee7}
+.home-explore-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.home-explore-grid a{min-height:158px;padding:22px 19px;background:#fffaf5;border:1px solid #eadbd2;display:flex;flex-direction:column;gap:10px;color:#4b2b27;text-decoration:none;transition:transform .2s,border-color .2s}
+.home-explore-grid a:hover{transform:translateY(-3px);border-color:#c99e95}
+.home-explore-grid span{font-size:8px;letter-spacing:.13em;color:#9a796c;font-weight:700}
+.home-explore-grid strong{font:600 24px/1.05 var(--serif)}
+.home-explore-grid i{margin-top:auto;font-size:9px;color:#8b1b2b;font-style:normal;font-weight:700}
+.site-header .main-nav a.active{color:#8b1b2b}
+.site-header .main-nav a.active:after{width:100%}
+@media(max-width:900px){.home-explore-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.inner-page-intro{padding:43px 6% 26px}.home-explore-grid{grid-template-columns:1fr 1fr;gap:8px}.home-explore-grid a{min-height:142px;padding:16px 13px}.home-explore-grid strong{font-size:20px}}
+</style></head><body>
+<header class="site-header" id="top">
+  <a class="brand" href="index.html" aria-label="Anuradha's Cakes home"><img class="js-bakery-image" data-file="anuradhas-cakes-logo.webp" src="/anuradhacake/anuradhas-cakes-logo.webp" alt="Anuradha's Cakes logo"></a>
+  <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-controls="mainNav" aria-expanded="false"><span></span><span></span><span></span></button>
+  <nav class="main-nav" id="mainNav">
+    <a href="index.html" data-page="index.html" class="active" aria-current="page">Home</a>
+    <a href="cakes.html" data-page="cakes.html">Our Cakes</a>
+    <a href="custom-cake.html" data-page="custom-cake.html">Custom Cake Studio</a>
+    <a href="desserts.html" data-page="desserts.html">Desserts</a>
+    <a href="offers.html" data-page="offers.html">Offers</a>
+    <a href="journal.html" data-page="journal.html">Journal</a>
+    <a href="about.html" data-page="about.html">Our Story</a>
+    <a href="locations.html" data-page="locations.html">Locations</a>
+    <a href="contact.html" data-page="contact.html">Contact</a>
+    <a class="nav-order" href="https://wa.me/919522413550?text=Hello%20Anuradha%27s%20Cakes!%20I%27d%20like%20to%20place%20an%20order." target="_blank" rel="noopener">Order on WhatsApp <span>↗</span></a>
+  </nav>
+</header><main><section class="hero" id="home" aria-label="Featured collections">
       <img class="hero-image" id="heroImage" src="/anuradhacake/floral-celebration-cake.jpeg" alt="Featured cake from Anuradha’s Cakes" fetchpriority="high" decoding="async">
       <div class="hero-wash"></div>
       <div class="hero-content">
         <p class="eyebrow" id="heroEyebrow">MADE FOR YOUR MOMENTS</p>
         <h1 id="heroTitle">A little sweetness<br><em>for every celebration.</em></h1>
         <p class="hero-copy" id="heroCopy">Thoughtfully decorated cakes and handmade treats, created to make your moments feel even more special.</p>
-        <div class="hero-actions"><a class="button button-dark" id="heroPrimary" href="#cakes">Explore our cakes <span>↗</span></a><a class="text-link light-link" href="#studio">Create your own cake <span>→</span></a></div>
+        <div class="hero-actions"><a class="button button-dark" id="heroPrimary" cakes.html>Explore our cakes <span>↗</span></a><a class="text-link light-link" custom-cake.html>Create your own cake <span>→</span></a></div>
       </div>
       <div class="hero-bottom"><div class="hero-count"><span id="slideCurrent">01</span><i></i><span id="slideTotal">05</span></div><div class="hero-dots" id="heroDots"></div><div class="hero-controls"><button id="heroPrev" aria-label="Previous slide">←</button><button id="heroNext" aria-label="Next slide">→</button></div></div>
       <div class="hero-note">ANURADHA'S CAKES <span>·</span> A CELEBRATION OF FLAVOURS</div>
-    </section>
-
-    <section class="intro-section section-pad" id="welcome">
+    </section><section class="intro-section section-pad" id="welcome">
       <div class="intro-content">
         <div class="intro-kicker">A SWEET HELLO FROM OUR KITCHEN</div>
         <div class="intro-copy">
           <h2>Every cake has a story.<br><em>Let's make yours delicious.</em></h2>
           <p>From intimate moments to once-in-a-lifetime celebrations, we make cakes that feel personal, look beautiful and bring everyone a little closer.</p>
-          <a href="#story" class="text-link">Get to know us <span>→</span></a>
+          <a about.html#story class="text-link">Get to know us <span>→</span></a>
         </div>
         <div class="intro-sweet-doodles" aria-hidden="true"><span>🧁</span><span>🍪</span><span>🍰</span><span>🍓</span><span>🍩</span></div>
       </div>
@@ -185,292 +171,19 @@
         <img class="intro-hero-fruit" src="/anuradhacake/intro-fruit.png" alt="" loading="lazy" decoding="async">
         <div class="intro-stamp"><span>BAKED</span><strong>with<br>love</strong><span>ALWAYS</span><b>✳</b></div>
       </div>
-    </section>
-
-    <section class="offers-section section-pad" id="offers" hidden aria-label="Special offers">
-      <div class="offers-shell">
-        <div class="offers-topline"><span>THE SWEETEST DEALS</span><span class="offers-live-mark"><i></i> LIMITED-TIME SPECIALS</span></div>
-        <div class="offers-heading">
-          <div><p class="eyebrow">A LITTLE SOMETHING EXTRA</p><h2>Sweeten the moment.<br><em>Save a little more.</em></h2></div>
-          <p>Thoughtful treats, lovely surprises and special prices — available for a limited time.</p>
-        </div>
-        <div class="offers-grid" id="offersGrid"></div>
-        <div class="offers-footer"><span>MADE WITH LOVE, SHARED WITH JOY.</span><span>Offers subject to availability · Please confirm while ordering</span></div>
-      </div>
-    </section>
-
-    <section class="collection-section section-pad" id="cakes">
-      <div class="section-heading"><div><p class="eyebrow">THE CAKE EDIT</p><h2>Find your <em>favourite.</em></h2></div><p>Made for milestones, big and small.<br>Choose a little inspiration and make it yours.</p></div>
-      <div class="category-tabs" id="categoryTabs"><button class="active" data-category="All">All creations</button><button data-category="Celebration Cakes">Celebration cakes</button><button data-category="Theme Cakes">Theme cakes</button><button data-category="Premium Cakes">Premium cakes</button></div>
-      <div class="product-grid" id="productGrid"></div>
-      <div class="center-action"><a class="button button-outline" href="#studio">Have a design in mind? Let's create it <span>↗</span></a></div>
-    </section>
-
-    <section class="studio-section" id="studio">
-      <div class="studio-photo"><img class="js-bakery-image studio-photo-backdrop" data-file="floral-celebration-cake.jpeg" src="/anuradhacake/floral-celebration-cake.jpeg" alt="Custom floral celebration cake made by Anuradha's Cakes" loading="lazy"><div class="live-preview-card" aria-live="polite"><div class="live-preview-head"><div><p>LIVE CAKE PREVIEW</p><span>Live design preview</span></div><span class="live-preview-status">LIVE</span></div><div class="cake3d-root" id="liveCakeArt"><div class="cake3d-fallback"><img src="/anuradhacake/cake-preview-hq.svg" alt="Cake preview loading"><span>Loading interactive 3D cake designer…</span></div></div><div class="live-preview-meta"><span id="liveCakeFlavour">Vanilla</span><span id="liveCakeFinish">Whipped cream</span><span id="liveCakeShape">Round</span><span id="liveCakeTopping">No extra topping</span></div></div><div class="photo-caption">A CAKE THAT FEELS LIKE YOU</div></div>
-      <div class="studio-content"><p class="eyebrow">YOUR IDEA, OUR ICING</p><h2>Dream it.<br><em>We'll bake it.</em></h2><p class="studio-intro">Your celebration deserves more than an ordinary cake. Tell us what you're imagining and we'll help bring the details together.</p>
-        <form id="customCakeForm" class="custom-form">
-          <div class="form-row custom-contact-row" id="customCakeContact">
-            <label>Your name<input type="text" name="customerName" placeholder="Your full name" autocomplete="name" maxlength="80" required></label>
-            <label>Mobile number<input type="tel" name="customerPhone" placeholder="+91 mobile number" inputmode="tel" autocomplete="tel" pattern="[0-9+() -]{8,18}" title="Enter a valid contact number" required></label>
-          </div>
-          <div class="form-row"><label>Flavour<select name="flavour" required><option value="">Choose a flavour</option><option>Chocolate</option><option>Vanilla</option><option>Butterscotch</option><option>Red Velvet</option><option>Black Forest</option><option>Fruit</option><option>Other / Discuss with bakery</option></select></label><label>Weight<select name="weight" required><option value="">Select weight</option><option>0.5 kg</option><option>1 kg</option><option>1.5 kg</option><option>2 kg</option><option>3 kg or more</option><option>Need guidance</option></select></label></div>
-          <div class="form-row"><label>Shape<select name="shape"><option>Round</option><option>Heart</option><option>Square</option></select></label><label>Finish<select name="finish"><option>Whipped cream</option><option>Buttercream</option><option>Fondant</option><option>Chocolate ganache</option><option>Not sure yet</option></select></label></div>
-          <div class="form-row"><label>Occasion<select name="occasion"><option>Birthday</option><option>Anniversary</option><option>Wedding</option><option>Baby celebration</option><option>Festival</option><option>Just because</option><option>Other</option></select></label><label>Top decoration<select name="topping"><option value="None" selected>No extra topping</option><option>Elegant pearls</option><option>Piped rosettes</option><option>Cherry cluster</option><option>Fresh fruits</option><option>Macarons</option><option>Sprinkles</option><option>Chocolate drip</option></select></label></div>
-<fieldset class="cake-option-panel"><legend>Choose your icing colour</legend><p>24 bakery-inspired shades — choose the colour you want on your cake.</p><div class="cake-colour-swatches"><label class="cake-colour-swatch"><input type="radio" name="colour" value="#fff7eb" data-label="Vanilla white" ><i style="--swatch:#fff7eb"></i><span>Vanilla white</span></label>
-<label class="cake-colour-swatch cake-colour-auto"><input type="radio" name="colour" value="" data-label="Flavour-matched colour" checked><i style="--swatch:linear-gradient(135deg,#fff4e8 0%,#bf8741 34%,#a73746 68%,#5b342b 100%)"></i><span>Auto (flavour)</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#f2b8ca" data-label="Light pink"><i style="--swatch:#f2b8ca"></i><span>Light pink</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#e7a0b4" data-label="Pink" ><i style="--swatch:#e7a0b4"></i><span>Pink</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#d94e86" data-label="Dark pink" ><i style="--swatch:#d94e86"></i><span>Dark pink</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#f3c3a8" data-label="Peach" ><i style="--swatch:#f3c3a8"></i><span>Peach</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#ef8e80" data-label="Coral" ><i style="--swatch:#ef8e80"></i><span>Coral</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#b7a0c7" data-label="Lavender" ><i style="--swatch:#b7a0c7"></i><span>Lavender</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#8e45b6" data-label="Purple" ><i style="--swatch:#8e45b6"></i><span>Purple</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#a5dce9" data-label="Light blue" ><i style="--swatch:#a5dce9"></i><span>Light blue</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#78c7e6" data-label="Sky blue" ><i style="--swatch:#78c7e6"></i><span>Sky blue</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#50b9ad" data-label="Teal" ><i style="--swatch:#50b9ad"></i><span>Teal</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#1f3f70" data-label="Navy" ><i style="--swatch:#1f3f70"></i><span>Navy</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#a7d8bf" data-label="Mint green" ><i style="--swatch:#a7d8bf"></i><span>Mint green</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#4ca66c" data-label="Green" ><i style="--swatch:#4ca66c"></i><span>Green</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#176a3b" data-label="Dark green" ><i style="--swatch:#176a3b"></i><span>Dark green</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#f0d75b" data-label="Yellow" ><i style="--swatch:#f0d75b"></i><span>Yellow</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#eabf38" data-label="Golden yellow" ><i style="--swatch:#eabf38"></i><span>Golden yellow</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#e7a15b" data-label="Orange" ><i style="--swatch:#e7a15b"></i><span>Orange</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#b8434d" data-label="Red" ><i style="--swatch:#b8434d"></i><span>Red</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#741d37" data-label="Wine red" ><i style="--swatch:#741d37"></i><span>Wine red</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#81513d" data-label="Brown" ><i style="--swatch:#81513d"></i><span>Brown</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#d8c4aa" data-label="Beige" ><i style="--swatch:#d8c4aa"></i><span>Beige</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#8b8c91" data-label="Grey" ><i style="--swatch:#8b8c91"></i><span>Grey</span></label>
-<label class="cake-colour-swatch"><input type="radio" name="colour" value="#252326" data-label="Black" ><i style="--swatch:#252326"></i><span>Black</span></label></div></fieldset>
-<div class="form-row"><label>Accent / piping colour<select name="accentColour"><option value="#fff4e8">Cream white</option><option value="#d4ad66">Golden yellow</option><option value="#e7a0b4">Pink</option><option value="#9b1c2d">Red</option><option value="#563024">Chocolate</option></select></label><label>Tier style<select name="tiers"><option value="Single tier">Single tier</option><option value="Two tiers">Two tiers</option><option value="3+ tiers — custom contact">3+ tiers · Custom (contact bakery)</option></select></label></div>
-<div class="multi-tier-contact" id="multiTierContact" hidden>
-  <div class="multi-tier-contact-copy"><strong>Planning a cake with 3 or more tiers?</strong><span>Our team will help plan the tier sizes, support, finishing and delivery personally.</span></div>
-  <button type="button" class="button button-dark" id="multiTierWhatsApp">Discuss custom multi-tier cake <span>↗</span></button>
-</div>
-<div class="form-row"><label>Top border style<select name="topBorder"><option>Classic shell piping</option><option>Rosette border</option><option>Drop flower border</option><option>Star border</option><option>Leaf border</option><option>Pearl border</option><option>Wave border</option><option>Ribbon border</option><option>Rope border</option><option>Basket weave border</option><option>Grass border</option><option>Double piping</option><option>No border</option></select></label><label>Side border style<select name="sideBorder"><option>Classic shell piping</option><option>Pearl border</option><option>Rope piping</option><option>Rosette piping</option><option>Drop flower border</option><option>Star border</option><option>Leaf border</option><option>Wave border</option><option>Ribbon border</option><option>Basket weave border</option><option>Grass border</option><option>Double piping</option><option>No border</option></select></label></div>
-<label>Side finish<select name="sideFinish"><option>Smooth buttercream</option><option>Vertical comb lines</option><option>Horizontal ridges</option><option>Scalloped swags</option></select></label>
-<fieldset class="cake-option-panel"><legend>Add extra cake decorations</legend><p>Mix and match details. Add a small cluster of piped roses when selected.</p><div class="cake-extra-grid">
-<label><input type="checkbox" name="decorations" value="Bows"><span>🎀 Satin bows</span></label>
-<label><input type="checkbox" name="decorations" value="Cherries"><span>🍒 Cherries</span></label>
-<label><input type="checkbox" name="decorations" value="Gold pearls"><span>✨ Gold pearls</span></label>
-<label><input type="checkbox" name="decorations" value="Sprinkles"><span>🌈 Sprinkles</span></label>
-<label><input type="checkbox" name="decorations" value="Buttercream Roses"><span>🌹 Buttercream Roses</span></label>
-<label><input type="checkbox" name="decorations" value="Chocolate drip"><span>🍫 Chocolate drip</span></label>
-</div></fieldset>
-<div class="form-row"><label>Message on cake<input name="message" type="text" maxlength="70" placeholder="What should we write on it?"></label></div>
-          <label>Additional details<textarea name="notes" rows="3" placeholder="Theme, decoration ideas, size details... "></textarea></label>
-          <div class="form-row"><label>Preferred branch<select name="branch"><option>Indore</option><option>Jabalpur</option></select></label><label>Required date<input name="date" type="date"></label></div><div class="form-row"><label>Delivery time<input name="time" type="time" required aria-required="true"></label></div>
-          <label class="upload-field">Reference photo <span>(optional)</span><input id="referenceImage" name="referenceImage" type="file" accept="image/*"><small id="fileName">Your reference photo will be noted in the enquiry. Download your customised cake design separately.</small></label>
-          <div class="studio-actions"><button class="button button-dark" type="submit">Send my cake brief <span>↗</span></button><button class="button button-soft" type="button" id="previewButton">Preview my concept</button><button class="button button-soft" type="button" id="downloadCakeDesign">Download my cake design <span>↓</span></button></div>
-          <p class="form-footnote">Choose your preferred date and time. The bakery will confirm availability and final pricing.</p>
-        </form>
-      </div>
-    </section>
-
-    <section class="dessert-section section-pad" id="desserts">
-      <div class="section-heading"><div><p class="eyebrow">BEYOND THE CAKE</p><h2>Little bites of <em>happiness.</em></h2></div><p>For gifting, sharing or keeping all to yourself.<br>There's always room for one more treat.</p></div>
-      <div class="dessert-grid">
-        <article class="dessert-card dessert-large"><img class="js-bakery-image" data-file="chocolate-brownies.jpeg" src="/anuradhacake/chocolate-brownies.jpeg" alt="Rich chocolate brownies" loading="lazy"><div><span>01 / BROWNIES</span><h3>Rich, fudgy<br>little squares.</h3><a href="#contact">Enquire now ↗</a></div></article>
-        <article class="dessert-card"><img class="js-bakery-image" data-file="chocolate-donuts.webp" src="/anuradhacake/chocolate-donuts.webp" alt="Chocolate glazed donuts" loading="lazy"><div><span>02 / DONUTS</span><h3>A little joy<br>in every bite.</h3><a href="#contact">Enquire now ↗</a></div></article>
-        <article class="dessert-card"><img class="js-bakery-image" data-file="dry-fruit-bites.jpeg" src="/anuradhacake/dry-fruit-bites.jpeg" alt="Dry fruit bites" loading="lazy"><div><span>03 / DRY FRUIT BITES</span><h3>Thoughtful<br>and delicious.</h3><a href="#contact">Enquire now ↗</a></div></article>
-        <article class="dessert-card"><img class="js-bakery-image" data-file="celebration-hamper.jpeg" src="/anuradhacake/celebration-hamper.jpeg" alt="Celebration gift hamper with flowers and chocolates" loading="lazy"><div><span>04 / GIFT HAMPERS</span><h3>Make gifting<br>feel special.</h3><a href="#contact">Enquire now ↗</a></div></article>
-        <article class="dessert-card"><img class="js-bakery-image" data-file="fruit-tea-cake.jpeg" src="/anuradhacake/fruit-tea-cake.jpeg" alt="Fruit tea cake" loading="lazy"><div><span>05 / TEA CAKES</span><h3>A homely<br>little favourite.</h3><a href="#contact">Enquire now ↗</a></div></article>
-        <article class="dessert-card"><img class="js-bakery-image" data-file="dry-fruit-tea-cake.jpeg" src="/anuradhacake/dry-fruit-tea-cake.jpeg" alt="Almond dry fruit tea cake" loading="lazy"><div><span>06 / ALMOND TEA CAKE</span><h3>Made for<br>slow afternoons.</h3><a href="#contact">Enquire now ↗</a></div></article>
-      </div>
-    </section>
-
-    <section class="blog-section section-pad" id="blogs">
-      <div class="section-heading blog-section-heading">
-        <div><p class="eyebrow">NOTES FROM OUR KITCHEN</p><h2>Freshly baked <em>stories.</em></h2></div>
-        <p>Little ideas, celebration inspiration and behind-the-scenes moments from Anuradha's Cakes.</p>
-      </div>
-      <div id="blogGrid" class="blog-grid" aria-live="polite"><div class="blog-empty"><span>🍰</span><strong>New stories are in the oven.</strong><p>Visit us again for fresh baking notes and celebration inspiration.</p></div></div>
-    </section>
-    <section class="occasion-strip" id="occasions"><div class="occasion-mark">✳</div><div><p class="eyebrow">THE OCCASION COLLECTION</p><h2>For the days you'll <em>always remember.</em></h2><p>Birthdays · Anniversaries · Weddings · Festivals · Just because</p></div><a class="button button-light" href="#studio">Plan something sweet <span>↗</span></a></section>
-
-    <section class="story-section section-pad" id="story"><div class="story-image"><img class="js-bakery-image" data-file="vanilla-rosette-cake.jpeg" src="/anuradhacake/vanilla-rosette-cake.jpeg" alt="Hand-decorated vanilla cake with piped rosettes" loading="lazy"><span class="image-side-note">MADE BY HAND. MADE WITH HEART.</span></div><div class="story-copy"><p class="eyebrow">A LITTLE ABOUT US</p><h2>Good things take time.<br><em>Great cakes take love.</em></h2><p>Anuradha's Cakes is all about the joy of making celebrations sweeter. Each creation is prepared with care, finished with thoughtful details and made to be part of your special memories.</p><p>Whether you arrive with a full sketch or just a tiny idea, we're here to help you find the cake that feels just right.</p><a href="#contact" class="text-link">Let's create something together <span>→</span></a></div></section>
-
-    <section class="reviews-section section-pad" id="reviews">
-      <div class="section-heading reviews-heading">
-        <div>
-          <p class="eyebrow">A LITTLE LOVE FROM OUR CUSTOMERS</p>
-          <h2>Kind words.<br><em>Sweet memories.</em></h2>
-        </div>
-        <div class="reviews-heading-note">
-          <p>Real feedback shared by customers on Google.</p>
-          <a class="text-link" href="https://share.google/mSkyqZdzP22bnLEiA" target="_blank" rel="noopener noreferrer">Read Google reviews <span>↗</span></a>
-        </div>
-      </div>
-
-      <div class="reviews-grid">
-        <article class="review-card">
-          <div class="review-card-top"><span class="review-google-mark" aria-hidden="true">G</span><span>GOOGLE REVIEW</span></div>
-          <blockquote>“Everything is perfect alright and bhot acha cake bana ti hai ye didi ji.”</blockquote>
-          <div class="review-card-author"><strong>Mummy P</strong><span>Customer review</span></div>
-        </article>
-
-        <article class="review-card">
-          <div class="review-card-top"><span class="review-google-mark" aria-hidden="true">G</span><span>GOOGLE REVIEW</span></div>
-          <blockquote>“The owner was very kind and supportive. Cake was very fresh and tasty. Had very amazing experience.”</blockquote>
-          <div class="review-card-author"><strong>Nilesh P</strong><span>Customer review</span></div>
-        </article>
-
-        <article class="review-card">
-          <div class="review-card-top"><span class="review-google-mark" aria-hidden="true">G</span><span>GOOGLE REVIEW</span></div>
-          <blockquote>“I had an idea &amp; she brought it to life — LOOKED GORGEOUS &amp; tasted delicious.”</blockquote>
-          <div class="review-card-author"><strong>Ud</strong><span>Customer review</span></div>
-        </article>
-
-        <article class="review-card">
-          <div class="review-card-top"><span class="review-google-mark" aria-hidden="true">G</span><span>GOOGLE REVIEW</span></div>
-          <blockquote>“The rasmalai and red velvet cakes were both delicious and beautifully made. You will not regret it.”</blockquote>
-          <div class="review-card-author"><strong>Manjiri I</strong><span>Customer review</span></div>
-        </article>
-
-        <article class="review-card">
-          <div class="review-card-top"><span class="review-google-mark" aria-hidden="true">G</span><span>GOOGLE REVIEW</span></div>
-          <blockquote>“The cake's flavour was new to us and very tasty... Overall the taste was very good.”</blockquote>
-          <div class="review-card-author"><strong>Ashvendra P</strong><span>Customer review</span></div>
-        </article>
-
-        <article class="review-card">
-          <div class="review-card-top"><span class="review-google-mark" aria-hidden="true">G</span><span>GOOGLE REVIEW</span></div>
-          <blockquote>“This black currant flavour was literally good in taste; people love the fondant work on cake.”</blockquote>
-          <div class="review-card-author"><strong>Pooja N</strong><span>Customer review</span></div>
-        </article>
-
-        <article class="review-card">
-          <div class="review-card-top"><span class="review-google-mark" aria-hidden="true">G</span><span>GOOGLE REVIEW</span></div>
-          <blockquote>“They have really yummy collection of cakes. They have everything fresh and delicious. Nice experience.”</blockquote>
-          <div class="review-card-author"><strong>Utkarsh B</strong><span>Customer review</span></div>
-        </article>
-
-        <article class="review-card review-card-balanced">
-          <div class="review-card-top"><span class="review-google-mark" aria-hidden="true">G</span><span>GOOGLE REVIEW</span></div>
-          <blockquote>“Both products were extremely liked by my family... I recommend Anuradha's Cakes for timely, quality service.”</blockquote>
-          <p class="review-card-note">The reviewer also suggested improving the packaging for extra chocolates.</p>
-          <div class="review-card-author"><strong>Riza</strong><span>Customer review</span></div>
-        </article>
-      </div>
-
-      <p class="reviews-footnote">Short excerpts from publicly visible Google reviews. Reviewer names are shown as listed publicly; one review includes its packaging feedback for context.</p>
-    </section>
-
-    <section class="locations-section section-pad" id="locations"><div class="section-heading"><div><p class="eyebrow">COME SAY HELLO</p><h2>Two cities.<br><em>One sweet feeling.</em></h2></div><p>Choose your preferred branch for enquiries<br>and collection discussions.</p></div><div class="location-grid">
-      <article class="location-card"><span class="location-number">01</span><p class="eyebrow">OUR BRANCH</p><h3>Indore</h3><p class="address-placeholder">Address to be updated by the bakery</p><a href="#contact" class="text-link">Enquire for Indore <span>→</span></a></article>
-      <article class="location-card location-featured"><span class="location-number">02</span><p class="eyebrow">OUR BRANCH</p><h3>Jabalpur</h3><p>1880, Prem Nagar, Near Madan Mahal,<br>Shakti Nagar, Jabalpur, Madhya Pradesh.</p><a href="https://www.google.com/maps/search/?api=1&query=1880%20Prem%20Nagar%20Near%20Madan%20Mahal%20Shakti%20Nagar%20Jabalpur%20Madhya%20Pradesh" target="_blank" rel="noopener" class="text-link">Get directions <span>↗</span></a></article>
-    </div></section>
-
-    <section class="contact-section section-pad" id="contact"><div class="contact-heading"><p class="eyebrow">LET'S MAKE IT OFFICIAL</p><h2>Something sweet<br>starts <em>right here.</em></h2><p>Have a date, a design or just a craving in mind? Tell us a little about it. We'll take it from there.</p></div><div class="contact-panel"><div class="contact-line"><span>01</span><div><small>FOR CAKE ORDERS & ENQUIRIES</small><h3>Let's talk cake.</h3></div></div><button class="button button-dark full-button" id="whatsappButton">Chat on WhatsApp <span>↗</span></button><p class="contact-small">WhatsApp: <a href="https://wa.me/919522413550" target="_blank" rel="noopener">+91 95224 13550</a> · Custom cake enquiries welcome.</p><div class="contact-divider"></div><div class="contact-line"><span>02</span><div><small>FOR CUSTOM CREATIONS</small><h3>Start in the Cake Studio.</h3></div></div><a class="button button-outline full-button" href="#studio">Build your cake brief <span>↗</span></a>
-  <div class="contact-socials">
-    <div class="contact-social-heading"><small>FOLLOW & FIND US</small><h3>Stay connected.</h3></div>
-    <div class="contact-social-grid">
-      <a class="contact-social-link" href="https://www.instagram.com/anuradhascakes04?dmpr=bHpxcHlpZzRleXJ1" target="_blank" rel="noopener noreferrer" aria-label="Open Instagram profile @anuradhascakes04">
-        <span class="contact-social-icon instagram-icon" aria-hidden="true">◎</span>
-        <span class="contact-social-copy"><small>INSTAGRAM</small><strong>@anuradhascakes04</strong></span>
-        <span class="contact-social-arrow" aria-hidden="true">↗</span>
-      </a>
-      <a class="contact-social-link" href="https://www.instagram.com/anuradhascakes?evlk=MWF2cjN3a3kyenR2NQ==" target="_blank" rel="noopener noreferrer" aria-label="Open Instagram profile @anuradhascakes">
-        <span class="contact-social-icon instagram-icon" aria-hidden="true">◎</span>
-        <span class="contact-social-copy"><small>INSTAGRAM</small><strong>@anuradhascakes</strong></span>
-        <span class="contact-social-arrow" aria-hidden="true">↗</span>
-      </a>
-      <a class="contact-social-link google-social-link" href="https://share.google/mSkyqZdzP22bnLEiA" target="_blank" rel="noopener noreferrer" aria-label="Open the shared Google link">
-        <span class="contact-social-icon google-icon" aria-hidden="true">G</span>
-        <span class="contact-social-copy"><small>GOOGLE</small><strong>Open our Google link</strong></span>
-        <span class="contact-social-arrow" aria-hidden="true">↗</span>
-      </a>
-    </div>
-  </div>
-</div></section>
-
-    <section class="general-enquiry-section section-pad" id="general-enquiry">
-      <div class="general-enquiry-copy">
-        <p class="eyebrow">LET'S PLAN SOMETHING SWEET</p>
-        <h2>Questions, celebrations or <em>big orders.</em></h2>
-        <p>Use this form for menu and pricing questions, event enquiries, party orders, corporate gifting or bulk cake and dessert requirements.</p>
-        <div class="general-enquiry-points">
-          <div><span>01</span><p><strong>General enquiry</strong><small>Ask about flavours, availability, pricing or our menu.</small></p></div>
-          <div><span>02</span><p><strong>Bulk & event orders</strong><small>Share your quantity, event date and preferred branch.</small></p></div>
-          <div><span>03</span><p><strong>Direct WhatsApp response</strong><small>Your filled details open in the bakery's WhatsApp chat.</small></p></div>
-        </div>
-      </div>
-      <div class="general-enquiry-card" id="general-enquiry-form-card">
-        <div class="general-enquiry-card-head">
-          <div><p class="eyebrow">GENERAL ENQUIRY / BULK ORDER</p><h3>Tell us what you need.</h3></div>
-          <span class="enquiry-card-mark">✳</span>
-        </div>
-        <form id="generalEnquiryForm" class="general-enquiry-form">
-          <div class="general-form-row">
-            <label>Full name<input type="text" name="customerName" placeholder="Your name" autocomplete="name" required></label>
-            <label>Mobile number<input type="tel" name="customerPhone" placeholder="+91 mobile number" inputmode="tel" autocomplete="tel" pattern="[0-9+() -]{8,18}" title="Enter a valid contact number" required></label>
-          </div>
-          <label>Email address <span class="field-optional">(optional)</span><input type="email" name="customerEmail" placeholder="you@example.com" autocomplete="email"></label>
-          <div class="general-form-row">
-            <label>Enquiry type<select name="enquiryType" id="generalEnquiryType" required><option value="General enquiry">General enquiry</option><option value="Bulk order">Bulk order / Event order</option></select></label>
-            <label>Interested in<select name="productInterest" required><option value="">Choose one</option><option>Cakes</option><option>Customised cakes</option><option>Cupcakes</option><option>Desserts & brownies</option><option>Gift hampers</option><option>Mixed order</option><option>Other</option></select></label>
-          </div>
-          <div class="bulk-order-fields" id="bulkOrderFields" hidden>
-            <div class="general-form-row">
-              <label>Approx. quantity<input type="number" name="bulkQuantity" id="bulkQuantity" min="1" step="1" placeholder="e.g. 50"></label>
-              <label>Event / required date<input type="date" name="eventDate" id="bulkEventDate"></label>
-            </div>
-            <label>Event or occasion<input type="text" name="eventName" placeholder="e.g. Birthday party, wedding, office event"></label>
-          </div>
-          <div class="general-form-row">
-            <label>Preferred branch<select name="preferredBranch" required><option>Indore</option><option>Jabalpur</option></select></label>
-            <label>Preferred contact time<select name="contactTime"><option value="Any time">Any time</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></label>
-          </div>
-          <label>How can we help?<textarea name="enquiryMessage" rows="4" placeholder="Share your question, order requirements, delivery area or any details..." required></textarea></label>
-          <button class="button button-dark general-enquiry-submit" type="submit">Send enquiry on WhatsApp <span>↗</span></button>
-          <p class="general-enquiry-footnote">This is an enquiry only. Your order is confirmed after the bakery responds.</p>
-        </form>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer"><div class="footer-brand"><img class="js-bakery-image" data-file="anuradhas-cakes-logo.webp" src="/anuradhacake/anuradhas-cakes-logo.webp" alt="Anuradha's Cakes logo"><p>A celebration of flavours.</p></div><div class="footer-links"><a href="#cakes">Our Cakes</a><a href="#studio">Custom Cake Studio</a><a href="#desserts">Desserts</a><a href="#blogs">Our Journal</a><a href="#locations">Locations</a><a href="#general-enquiry">Bulk / Enquiry</a></div><div class="footer-end"><span>MADE WITH LOVE, IN EVERY LAYER.</span><span>© <span id="year"></span> ANURADHA'S CAKES</span></div></footer>
-
-  <div class="modal-backdrop" id="previewModal" aria-hidden="true"><div class="preview-modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle"><button class="modal-close" data-close="previewModal" aria-label="Close">×</button><p class="eyebrow">YOUR CAKE CONCEPT</p><h2 id="previewTitle">A little preview of your idea</h2><div class="cake3d-root cake3d-modal-root" id="modalCakeRoot"><div class="cake3d-fallback"><img src="/anuradhacake/cake-preview-hq.svg" alt="Cake preview loading"><span>Loading interactive 3D preview…</span></div></div><p class="preview-disclaimer">Rotate the cake, change the design and see your selections update instantly.</p><button class="button button-dark" id="previewSend">Send this brief to the bakery ↗</button></div></div>
-
-  <div class="blog-read-modal" id="blogReadModal" hidden><div class="blog-read-backdrop" data-blog-close></div><article class="blog-read-dialog" role="dialog" aria-modal="true" aria-labelledby="blogReadTitle"><button class="blog-read-close" type="button" aria-label="Close article" data-blog-close>×</button><img id="blogReadImage" class="blog-read-image" src="" alt=""><div class="blog-read-body"><p class="eyebrow" id="blogReadMeta"></p><h2 id="blogReadTitle"></h2><p class="blog-read-excerpt" id="blogReadExcerpt"></p><div class="blog-read-copy" id="blogReadCopy"></div></div></article></div>
-  <div class="toast" id="toast" role="status"></div>
-  <script src="config.js?v=20261203-cloud-orders"></script><script src="app.js?v=20261206-surface-tiers-redvelvet"></script>
-  <script src="blog.js?v=20261204-offers"></script>
-  <script type="module" src="cake-studio-react.js?v=20261206-bows-attached"></script>
-
-  <script>
-    // Standalone mobile menu controller: independent of the cake studio and carousel scripts.
-    (() => {
-      const button = document.getElementById('menuToggle');
-      const menu = document.getElementById('mainNav');
-      const header = document.querySelector('.site-header');
-      if (!button || !menu || !header || button.dataset.menuControllerReady === '1') return;
-      button.dataset.menuControllerReady = '1';
-      const closeMenu = () => {
-        menu.classList.remove('open');
-        button.setAttribute('aria-expanded', 'false');
-        button.setAttribute('aria-label', 'Open navigation');
-      };
-      const openMenu = () => {
-        menu.classList.add('open');
-        button.setAttribute('aria-expanded', 'true');
-        button.setAttribute('aria-label', 'Close navigation');
-      };
-      button.addEventListener('click', (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        if (menu.classList.contains('open')) closeMenu();
-        else openMenu();
-      });
-      menu.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
-      document.addEventListener('click', (event) => {
-        if (!header.contains(event.target)) closeMenu();
-      });
-      document.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape') closeMenu();
-      });
-    })();
-  </script>
-</body>
-</html>
+    </section><section class="home-explore section-pad">
+<div class="section-heading"><div><p class="eyebrow">EXPLORE THE BAKERY</p><h2>A little something<br><em>for every occasion.</em></h2></div><p>Find your favourite cakes, explore custom designs or discover something sweet for sharing.</p></div>
+<div class="home-explore-grid">
+<a href="cakes.html"><span>01 / THE COLLECTION</span><strong>Our Cakes</strong><i>Explore the cake edit ↗</i></a>
+<a href="custom-cake.html"><span>02 / MADE YOUR WAY</span><strong>Custom Cake Studio</strong><i>Design your own cake ↗</i></a>
+<a href="desserts.html"><span>03 / LITTLE TREATS</span><strong>Desserts & More</strong><i>Discover the menu ↗</i></a>
+<a href="offers.html"><span>04 / SOMETHING EXTRA</span><strong>Special Offers</strong><i>See current offers ↗</i></a>
+</div></section></main><footer class="site-footer">
+  <div class="footer-brand"><img class="js-bakery-image" data-file="anuradhas-cakes-logo.webp" src="/anuradhacake/anuradhas-cakes-logo.webp" alt="Anuradha's Cakes logo"><p>A celebration of flavours.</p></div>
+  <div class="footer-links"><a href="cakes.html">Our Cakes</a><a href="custom-cake.html">Custom Cake Studio</a><a href="desserts.html">Desserts</a><a href="offers.html">Offers</a><a href="journal.html">Our Journal</a><a href="about.html">Our Story</a><a href="locations.html">Locations</a><a href="contact.html">Contact / Enquiry</a></div>
+  <div class="footer-end"><span>MADE WITH LOVE, IN EVERY LAYER.</span><span>© <span id="year"></span> ANURADHA'S CAKES</span></div>
+</footer><div class="toast" id="toast" role="status"></div>
+<script src="config.js?v=20261203-cloud-orders"></script><script src="app.js?v=20261209-multipage"></script>
+<script>
+(()=>{const button=document.getElementById('menuToggle'),menu=document.getElementById('mainNav'),header=document.querySelector('.site-header');if(!button||!menu||!header)return;const close=()=>{menu.classList.remove('open');button.setAttribute('aria-expanded','false');button.setAttribute('aria-label','Open navigation');};button.addEventListener('click',event=>{event.preventDefault();const open=!menu.classList.contains('open');menu.classList.toggle('open',open);button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Close navigation':'Open navigation');});menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',close));document.addEventListener('click',event=>{if(!header.contains(event.target))close();});document.addEventListener('keydown',event=>{if(event.key==='Escape')close();});})();
+</script></body></html>
