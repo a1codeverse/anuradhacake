@@ -308,3 +308,72 @@ body.home-reference{margin:0;background:#f8e3e9;color:var(--ink);font:14px/1.55 
     transform:translateY(5px);
   }
 }
+
+
+/* Elegant experience cards + cleaner carousel controls */
+.home-reference .ref-benefits{
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:13px;
+  padding:22px clamp(24px,6vw,86px);
+  background:linear-gradient(180deg,#fff9f5 0%,#fff4f2 100%);
+  border-bottom:1px solid #f0dce1;
+}
+.home-reference .ref-benefit{
+  min-height:120px;
+  padding:14px 10px 13px;
+  gap:5px;
+  border:1px solid #efdae1;
+  border-radius:15px;
+  background:rgba(255,253,250,.96);
+  box-shadow:0 7px 18px rgba(107,38,55,.055);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+}
+.home-reference .ref-benefit:hover{
+  transform:translateY(-3px);
+  border-color:#e8bdca;
+  box-shadow:0 12px 24px rgba(107,38,55,.09);
+}
+.home-reference .ref-benefit svg{
+  width:44px;
+  height:44px;
+  box-sizing:border-box;
+  padding:10px;
+  margin-bottom:5px;
+  border:1px solid #f0d6df;
+  border-radius:50%;
+  background:linear-gradient(145deg,#fff0f3,#f9e3e9);
+  color:var(--berry);
+}
+.home-reference .ref-benefit:nth-child(2) svg{background:linear-gradient(145deg,#fff7e9,#f8eddc);border-color:#efe2c9}
+.home-reference .ref-benefit:nth-child(3) svg{background:linear-gradient(145deg,#fff0f3,#f7e3eb)}
+.home-reference .ref-benefit:nth-child(4) svg{background:linear-gradient(145deg,#f2f6f1,#e8f0e9);border-color:#dce8dc}
+.home-reference .ref-benefit strong{font-size:11px;font-weight:700;color:#3d2c30}
+.home-reference .ref-benefit small{font-size:9px;color:#7e6968}
+.home-reference .ref-hero-meta .ref-counter{display:none!important}
+.home-reference .ref-hero-meta{gap:0}
+@media(max-width:900px){
+  .home-reference .ref-benefits{gap:10px;padding:17px 5%}
+  .home-reference .ref-benefit{min-height:108px;padding:12px 8px}
+  .home-reference .ref-benefit svg{width:42px;height:42px;margin-bottom:3px}
+  .home-reference .ref-benefit strong{font-size:10px}
+  .home-reference .ref-benefit small{font-size:8.5px}
+}
+@media(max-width:600px){
+  .home-reference .ref-benefits{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+    padding:15px 5%;
+  }
+  .home-reference .ref-benefit{
+    min-height:105px;
+    padding:11px 7px 10px;
+    border:1px solid #efdae1;
+    border-radius:13px;
+  }
+  .home-reference .ref-benefit:nth-child(2){border-right:1px solid #efdae1}
+  .home-reference .ref-benefit:nth-child(-n+2){border-bottom:1px solid #efdae1}
+  .home-reference .ref-benefit svg{width:40px;height:40px;padding:9px}
+  .home-reference .ref-benefit strong{font-size:9px}
+  .home-reference .ref-benefit small{font-size:8px}
+  .home-reference .ref-hero-meta{gap:0}
+}
