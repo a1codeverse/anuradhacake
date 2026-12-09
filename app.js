@@ -77,8 +77,8 @@
     activeSeasonal = seasonalSource.filter(s => s.enabled !== false && (!s.start || s.start <= localDate(today)) && (!s.end || s.end >= localDate(today)));
     permanentSlides = defaultSlides.map((s,i) => ({...s, ...(state.heroSlides?.[i] || {})}));
     slides = [
-      ...activeSeasonal.map(s => ({ ...s, title:s.title || `${s.name} at Anuradha's Cakes`, eyebrow:s.eyebrow || 'SEASONAL COLLECTION', copy:s.copy || 'Celebrate the season with something sweet.', link:s.link || '#cakes', cta:s.cta || 'Explore the collection', seasonal:true })),
-      ...permanentSlides
+      ...permanentSlides,
+      ...activeSeasonal.map(s => ({ ...s, title:s.title || `${s.name} at Anuradha's Cakes`, eyebrow:s.eyebrow || 'SEASONAL COLLECTION', copy:s.copy || 'Celebrate the season with something sweet.', link:s.link || '#cakes', cta:s.cta || 'Explore the collection', seasonal:true }))
     ];
   }
   function escapeHtml(value){ return String(value ?? '').replace(/[&<>\"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch])); }
