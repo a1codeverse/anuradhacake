@@ -434,8 +434,8 @@
   $('#previewSend').addEventListener('click',()=>sendCustomCakeEnquiry($('#previewSend')));
   $('#previewModal').addEventListener('click',e=>{if(e.target.id==='previewModal'||e.target.dataset.close){$('#previewModal').classList.remove('open');$('#previewModal').setAttribute('aria-hidden','true');}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){$('#previewModal').classList.remove('open');$('#previewModal').setAttribute('aria-hidden','true');}});
-  $('#whatsappButton')?.addEventListener('click',()=>openWhatsApp(`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about your cakes and desserts. Please share the menu and ordering details.`));
   }
+  $('#whatsappButton')?.addEventListener('click',()=>openWhatsApp(`Hello ${config.brandName || "Anuradha's Cakes"}! I'd like to enquire about your cakes and desserts. Please share the menu and ordering details.`));
   // Route header and contact phone links to the native WhatsApp app on phones.
   $$('a[href*="wa.me/"]').forEach(link=>{
     link.addEventListener('click',e=>{
