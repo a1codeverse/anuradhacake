@@ -46,7 +46,7 @@
     { name:'Almond Tea Cake', image:'dry-fruit-tea-cake.jpeg' }
   ];
   const defaultSlides = [
-    { eyebrow:'FRESHLY BAKED  •  CUSTOMISED  •  HEART MADE', title:'A Little Sweetness<br><em>for Every Celebration</em>', copy:'Beautiful cakes, custom creations and delicious desserts for your special moments.', image:'pink-floral-cake.webp', position:'center 48%', link:'cakes.html', cta:'Explore Our Cakes' },
+    { eyebrow:'100% EGGLESS  •  BAKED FRESH  •  JABALPUR', title:'Fresh Eggless Cakes<br><em>in Jabalpur, Baked at Home</em>', copy:'From our home kitchen straight to your celebration. Every cake is baked fresh after you order, is 100% eggless and is decorated by hand.', image:'pink-floral-cake.webp', position:'center 48%', link:'https://wa.me/919522413550?text=Hello%20Anuradha%E2%80%99s%20Cakes!%20I%E2%80%99d%20like%20to%20place%20an%20order.', cta:'Order on WhatsApp' },
     { eyebrow:'MADE FOR CHOCOLATE LOVERS', title:'A little chocolate<br><em>goes a long way.</em>', copy:'Rich chocolate, creamy swirls and a glossy finish for your sweetest celebrations.', image:'chocolate-drip-cake.webp', position:'center 50%', link:'cakes.html', cta:'Explore Premium Cakes' },
     { eyebrow:'SWEET MOMENTS TO SHARE', title:'Make a wish.<br><em>we will make it sweeter.</em>', copy:'Fresh cream, thoughtful details and a cake made for your special moment.', image:'white-cherry-cake.jpeg', position:'center 48%', link:'#studio', cta:'Design Your Cake' }
   ];
