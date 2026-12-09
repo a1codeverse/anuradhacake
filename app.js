@@ -46,7 +46,7 @@
     { name:'Almond Tea Cake', image:'dry-fruit-tea-cake.jpeg' }
   ];
   const defaultSlides = [
-    { eyebrow:'100% EGGLESS  •  BAKED FRESH  •  JABALPUR', title:'Fresh Eggless Cakes<br><em>in Jabalpur, Baked at Home</em>', copy:'From our home kitchen straight to your celebration. Every cake is baked fresh after you order, is 100% eggless and is decorated by hand.', image:'pink-floral-cake.webp', position:'center 48%', link:'https://wa.me/919522413550?text=Hello%20Anuradha%E2%80%99s%20Cakes!%20I%E2%80%99d%20like%20to%20place%20an%20order.', cta:'Order on WhatsApp' },
+    { eyebrow:'100% EGGLESS  •  BAKED FRESH  •  JABALPUR', title:'Fresh Eggless Cakes<br><em>in Jabalpur, Baked at Home</em>', copy:'From our home kitchen straight to your celebration. Every cake is baked fresh after you order, is 100% eggless and is decorated by hand.', image:'pink-floral-cake.webp', position:'center 48%', link:'https://wa.me/918269760476?text=Hello%20Anuradha%E2%80%99s%20Cakes!%20I%E2%80%99d%20like%20to%20place%20an%20order.', cta:'Order on WhatsApp' },
     { eyebrow:'MADE FOR CHOCOLATE LOVERS', title:'A little chocolate<br><em>goes a long way.</em>', copy:'Rich chocolate, creamy swirls and a glossy finish for your sweetest celebrations.', image:'chocolate-drip-cake.webp', position:'center 50%', link:'cakes.html', cta:'Explore Premium Cakes' },
     { eyebrow:'SWEET MOMENTS TO SHARE', title:'Make a wish.<br><em>we will make it sweeter.</em>', copy:'Fresh cream, thoughtful details and a cake made for your special moment.', image:'white-cherry-cake.jpeg', position:'center 48%', link:'#studio', cta:'Design Your Cake' }
   ];
@@ -198,9 +198,9 @@
 
   function openWhatsApp(text){
     // Send only the customer's filled order details to the unsaved bakery number.
-    const num='919522413550';
+    const num='918269760476';
     const chatUrl='https://wa.me/'+num+'?text='+encodeURIComponent(text);
-    showToast('Opening WhatsApp chat for +91 95224 13550 with your cake enquiry.');
+    showToast('Opening WhatsApp chat for +91 82697 60476 with your cake enquiry.');
     window.location.href=chatUrl;
     return true;
   }
