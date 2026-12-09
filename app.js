@@ -46,11 +46,9 @@
     { name:'Almond Tea Cake', image:'dry-fruit-tea-cake.jpeg' }
   ];
   const defaultSlides = [
-    { eyebrow:'CLASSIC CELEBRATIONS', title:'A classic made<br><em>for every celebration.</em>', copy:'Elegant rosettes, soft vanilla layers and thoughtful finishing touches.', image:'vanilla-rosette-cake.jpeg', position:'center 48%', link:'#cakes', cta:'Explore celebration cakes' },
-    { eyebrow:'TWO FLAVOURS, ONE MOMENT', title:'A little choice<br><em>for every sweet tooth.</em>', copy:'Beautifully balanced flavours for the people who cannot pick just one.', image:'half-chocolate-vanilla-cake.jpeg', position:'center 48%', link:'#cakes', cta:'Find your favourite' },
-    { eyebrow:'MADE FOR CHOCOLATE LOVERS', title:'A little chocolate<br><em>goes a long way.</em>', copy:'Rich chocolate, creamy swirls and a glossy drip for the sweetest celebrations.', image:'chocolate-drip-cake.webp', position:'center 50%', link:'#cakes', cta:'Explore chocolate cakes' },
-    { eyebrow:'FLOWERS, COLOUR & JOY', title:'A little beauty<br><em>in every detail.</em>', copy:'Delicate floral touches and soft colours, made for memorable moments.', image:'pink-floral-cake.webp', position:'center 48%', link:'#studio', cta:'Create a floral cake' },
-    { eyebrow:'SWEET MOMENTS TO SHARE', title:'Make a wish.<br><em>We will make it sweeter.</em>', copy:'Fresh cream, pretty details and a cake that makes the whole table smile.', image:'white-cherry-cake.jpeg', position:'center 48%', link:'#studio', cta:'Design your cake' }
+    { eyebrow:'FRESHLY BAKED  •  CUSTOMISED  •  HEART MADE', title:'A little sweetness<br><em>for every celebration.</em>', copy:'Beautiful cakes, custom creations and delicious desserts for your special moments.', image:'pink-floral-cake.webp', position:'center 48%', link:'cakes.html', cta:'Explore Our Cakes' },
+    { eyebrow:'MADE FOR CHOCOLATE LOVERS', title:'A little chocolate<br><em>goes a long way.</em>', copy:'Rich chocolate, creamy swirls and a glossy finish for your sweetest celebrations.', image:'chocolate-drip-cake.webp', position:'center 50%', link:'cakes.html', cta:'Explore Premium Cakes' },
+    { eyebrow:'SWEET MOMENTS TO SHARE', title:'Make a wish.<br><em>we will make it sweeter.</em>', copy:'Fresh cream, thoughtful details and a cake made for your special moment.', image:'white-cherry-cake.jpeg', position:'center 48%', link:'custom-cake.html', cta:'Design Your Cake' }
   ];
   const seasonalPresets = [
     { name:'Diwali', title:'A little sparkle for Diwali', eyebrow:'FESTIVE COLLECTION', copy:'Celebrate the festival of lights with thoughtfully made treats and gifting.', image:'celebration-hamper.jpeg' },
