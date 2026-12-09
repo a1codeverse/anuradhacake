@@ -2631,7 +2631,7 @@ function PhotoCakePreview() {
         type: "button",
         className: "cake3d-rotate-toggle",
         onClick: () => document.getElementById("previewButton")?.click()
-      }, "Open interactive 3D view")
+      }, "Open larger cake preview")
     ),
     h("div", { className: "photo-preview-stage", ref: hostRef },
       h("canvas", {
@@ -2649,13 +2649,29 @@ function PhotoCakePreview() {
   );
 }
 
+function supportsWebGL2() {
+  try {
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
+    if (!context) return false;
+    // Release the probe context immediately; each visible preview creates its own renderer.
+    context.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
+  } catch (error) {
+    console.warn("WebGL2 is unavailable; using the photographic cake preview.", error);
+    return false;
+  }
+}
+
+const usePhotoPreviewFallback = !supportsWebGL2();
+
 function mountPreview(id, variant) {
   const node = document.getElementById(id);
   if (!node || node.dataset.reactMounted === "true") return;
   node.dataset.reactMounted = "true";
-  // Keep the working Three.js renderer as the primary live preview.
-  // The photographic mock-up remains in the module but is not mounted.
-  const PreviewComponent = CakePreview3D;
+  // Use the live Three.js cake when WebGL2 is available. Older/restricted
+  // mobile browsers get the working canvas/photo customizer instead of a dead preview.
+  const PreviewComponent = usePhotoPreviewFallback ? PhotoCakePreview : CakePreview3D;
   createRoot(node).render(h(PreviewComponent, { variant }));
 }
 
