@@ -48,7 +48,7 @@
   const defaultSlides = [
     { eyebrow:'FRESHLY BAKED  •  CUSTOMISED  •  HEART MADE', title:'A Little Sweetness<br><em>for Every Celebration</em>', copy:'Beautiful cakes, custom creations and delicious desserts for your special moments.', image:'pink-floral-cake.webp', position:'center 48%', link:'cakes.html', cta:'Explore Our Cakes' },
     { eyebrow:'MADE FOR CHOCOLATE LOVERS', title:'A little chocolate<br><em>goes a long way.</em>', copy:'Rich chocolate, creamy swirls and a glossy finish for your sweetest celebrations.', image:'chocolate-drip-cake.webp', position:'center 50%', link:'cakes.html', cta:'Explore Premium Cakes' },
-    { eyebrow:'SWEET MOMENTS TO SHARE', title:'Make a wish.<br><em>we will make it sweeter.</em>', copy:'Fresh cream, thoughtful details and a cake made for your special moment.', image:'white-cherry-cake.jpeg', position:'center 48%', link:'custom-cake.html', cta:'Design Your Cake' }
+    { eyebrow:'SWEET MOMENTS TO SHARE', title:'Make a wish.<br><em>we will make it sweeter.</em>', copy:'Fresh cream, thoughtful details and a cake made for your special moment.', image:'white-cherry-cake.jpeg', position:'center 48%', link:'#studio', cta:'Design Your Cake' }
   ];
   const seasonalPresets = [
     { name:'Diwali', title:'A little sparkle for Diwali', eyebrow:'FESTIVE COLLECTION', copy:'Celebrate the festival of lights with thoughtfully made treats and gifting.', image:'celebration-hamper.jpeg' },
@@ -130,7 +130,7 @@
   function resetTimer(){
     pauseTimer();
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
-    slideTimer = setInterval(()=>{ if(document.visibilityState === 'visible') showSlide(slideIndex+1); },3400);
+    slideTimer = setInterval(()=>{ if(document.visibilityState === 'visible') showSlide(slideIndex+1); },5000);
   }
   function renderProducts(category='All'){
     const productGrid=$('#productGrid');
