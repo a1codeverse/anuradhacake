@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#fffdf4"><meta name="description" content="Design your own custom cake with our interactive cake studio and share your idea with Anuradha's Cakes.">
-<title>Custom Cake Studio — Anuradha's Cakes</title><link rel="icon" href="/anuradhacake/anuradhas-cakes-logo.webp">
+<meta name="theme-color" content="#fffdf4"><meta name="description" content="Design custom eggless cakes in Jabalpur with Anuradha’s Cakes. Share your idea, choose flavours and order fresh on WhatsApp.">
+<title>Custom Cakes in Jabalpur | Anuradha’s Cakes</title><link rel="icon" href="/anuradhacake/anuradhas-cakes-logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://esm.sh"><link rel="preconnect" href="https://cdn.jsdelivr.net">
@@ -139,6 +139,7 @@
 @media(max-width:600px){.inner-page-intro{padding:43px 6% 26px}.home-explore-grid{grid-template-columns:1fr 1fr;gap:8px}.home-explore-grid a{min-height:142px;padding:16px 13px}.home-explore-grid strong{font-size:20px}}
 </style><link rel="stylesheet" href="site-refresh.css?v=20261209-brand-design">
 <link rel="stylesheet" href="reference-home-redesign.css?v=20261209-v2">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Anuradha’s Cakes","description":"100% eggless home bakery in Jabalpur. Cakes are baked fresh after ordering.","telephone":"+91 95224 13550","areaServed":{"@type":"City","name":"Jabalpur"}}</script>
 </head><body>
 <header class="site-header" id="top">
   <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-controls="mainNav" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -205,7 +206,7 @@
 </div></fieldset>
 <div class="form-row"><label>Message on cake<input name="message" type="text" maxlength="70" placeholder="What should we write on it?"></label></div>
           <label>Additional details<textarea name="notes" rows="3" placeholder="Theme, decoration ideas, size details... "></textarea></label>
-          <div class="form-row"><label>Preferred branch<select name="branch"><option>Indore</option><option>Jabalpur</option></select></label><label>Required date<input name="date" type="date"></label></div><div class="form-row"><label>Delivery time<input name="time" type="time" required aria-required="true"></label></div>
+          <div class="form-row"><label>Preferred branch<select name="branch"><option selected>Jabalpur</option><option>Indore (enquiry only)</option></select></label><label>Required date<input name="date" type="date"></label></div><div class="form-row"><label>Delivery time<input name="time" type="time" required aria-required="true"></label></div>
           <label class="upload-field">Reference photo <span>(optional)</span><input id="referenceImage" name="referenceImage" type="file" accept="image/*"><small id="fileName">Your reference photo will be noted in the enquiry. Download your customised cake design separately.</small></label>
           <div class="studio-actions"><button class="button button-dark" type="submit">Send my cake brief <span>↗</span></button><button class="button button-soft" type="button" id="previewButton">Preview my concept</button><button class="button button-soft" type="button" id="downloadCakeDesign">Download my cake design <span>↓</span></button></div>
           <p class="form-footnote">Choose your preferred date and time. The bakery will confirm availability and final pricing.</p>
@@ -213,7 +214,7 @@
       </div>
     </section></main><footer class="site-footer">
   <div class="footer-brand"><img class="js-bakery-image" data-file="anuradhas-cakes-logo.webp" src="/anuradhacake/anuradhas-cakes-logo.webp" alt="Anuradha's Cakes logo"><p>A celebration of flavours.</p></div>
-  <div class="footer-links"><a href="cakes.html">Our Cakes</a><a href="custom-cake.html">Custom Cake Studio</a><a href="desserts.html">Desserts</a><a href="journal.html">Our Journal</a><a href="about.html">Our Story</a><a href="locations.html">Locations</a><a href="contact.html">Contact / Enquiry</a></div>
+  <div class="footer-links"><a href="delivery-and-ordering.html">How to Order &amp; Delivery</a><a href="cakes.html">Our Cakes</a><a href="custom-cake.html">Custom Cake Studio</a><a href="desserts.html">Desserts</a><a href="journal.html">Our Journal</a><a href="about.html">Our Story</a><a href="locations.html">Locations</a><a href="contact.html">Contact / Enquiry</a></div>
   <div class="footer-end"><span>MADE WITH LOVE, IN EVERY LAYER.</span><span>© <span id="year"></span> ANURADHA'S CAKES</span></div>
 </footer><div class="modal-backdrop" id="previewModal" aria-hidden="true"><div class="preview-modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle"><button class="modal-close" data-close="previewModal" aria-label="Close">×</button><p class="eyebrow">YOUR CAKE CONCEPT</p><h2 id="previewTitle">A little preview of your idea</h2><div class="cake3d-root cake3d-modal-root" id="modalCakeRoot"><div class="cake3d-fallback"><img src="/anuradhacake/cake-preview-hq.svg" alt="Cake preview loading"><span>Loading interactive 3D preview…</span></div></div><p class="preview-disclaimer">Rotate the cake, change the design and see your selections update instantly.</p><button class="button button-dark" id="previewSend">Send this brief to the bakery ↗</button></div></div><div class="toast" id="toast" role="status"></div>
 <script src="config.js?v=20261203-cloud-orders"></script><script src="app.js?v=20261209-customizer-importmap-fix"></script><script type="module" src="cake-studio-react.js?v=20261209-customizer-working"></script>
