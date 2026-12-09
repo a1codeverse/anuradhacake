@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/anuradhacake/catalogue-pages.css?v=20261209-catalog1">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Anuradha’s Cakes","description":"100% eggless home bakery in Jabalpur. Cakes are baked fresh after ordering.","telephone":"+91 95224 13550","areaServed":{"@type":"City","name":"Jabalpur"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LocalBusiness","name":"Anuradha’s Cakes","description":"100% eggless home bakery in Jabalpur. Cakes are baked fresh after ordering.","telephone":"+91 82697 60476","areaServed":{"@type":"City","name":"Jabalpur"}}</script>
 </head>
 <body class="catalog-page">
 <header class="catalog-header">
@@ -32,7 +32,7 @@
   <div class="catalog-order-box">
     <h2>Make this cake part of your celebration.</h2>
     <p>Send us your required date, time, cake message and whether you need delivery or pickup. Please order at least 5 to 6 hours in advance.</p>
-    <a class="catalog-order-btn" id="productWhatsApp" href="https://wa.me/919522413550" target="_blank" rel="noopener">Order this cake on WhatsApp ↗</a>
+    <a class="catalog-order-btn" id="productWhatsApp" href="https://wa.me/918269760476" target="_blank" rel="noopener">Order this cake on WhatsApp ↗</a>
   </div>
   <div class="catalog-note">100% eggless · Baked fresh · Please order 5 to 6 hours ahead · Delivery across Jabalpur (₹50 up to 3 km, then ₹20 per km).</div>
   <section class="catalog-related">
@@ -78,7 +78,7 @@
  if(p.price1===null&&p.price500!==null)prices.push('<div class="catalog-note" style="grid-column:1/-1">1 kg price: Please confirm on WhatsApp.</div>');
  if(p.priceNote)prices.push('<div class="catalog-note" style="grid-column:1/-1">'+escapeHtml(p.priceNote)+'</div>');
  document.getElementById('productPrices').innerHTML=prices.join('');
- document.getElementById('productWhatsApp').href='https://wa.me/919522413550?text='+encodeURIComponent('Hello Anuradha’s Cakes! I’d like to order the '+p.name+'.');
+ document.getElementById('productWhatsApp').href='https://wa.me/918269760476?text='+encodeURIComponent('Hello Anuradha’s Cakes! I’d like to order the '+p.name+'.');
  const related=data.filter(x=>x.category===p.category&&x.slug!==p.slug).slice(0,3);
  document.getElementById('relatedProducts').innerHTML=related.map(x=>'<a class="catalog-family-card" href="/anuradhacake/cake-product.html?slug='+encodeURIComponent(x.slug)+'"><strong>'+escapeHtml(x.name)+'</strong><span>'+escapeHtml(x.description.slice(0,112))+(x.description.length>112?'…':'')+'</span><i>View cake →</i></a>').join('');
  const productSchema={"@context":"https://schema.org","@type":"Product","name":p.name,"description":p.description,"brand":{"@type":"Brand","name":"Anuradha’s Cakes"},"category":categories[p.category],"offers":[]};
