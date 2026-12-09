@@ -149,7 +149,7 @@
       return `<article class="product-card"><button class="product-image" data-product="${escapeHtml(p.id)}" aria-label="Enquire about ${escapeHtml(productName)}"><img class="js-bakery-image" data-file="${escapeHtml(String(productImage).split('/').pop())}" src="${escapeHtml(image(productImage))}" alt="${escapeHtml(productName)}" loading="lazy"><span class="product-tag">${escapeHtml(edit.tag || p.tag || '')}</span><span class="product-arrow">↗</span></button><div class="product-meta"><div><p>${escapeHtml(edit.category || p.category || '')}</p><h3>${escapeHtml(productName)}</h3><span>${escapeHtml(edit.description || p.description || '')}</span></div><button class="mini-enquire" data-product="${escapeHtml(p.id)}">Enquire ↗</button></div></article>`;
     }).join('') || '<p class="empty-products">A new collection is on its way. Please check back soon.</p>';
     attachImageFallbacks(productGrid);
-    $('[data-product]').forEach(el=>el.addEventListener('click',()=>{
+    $$('[data-product]').forEach(el=>el.addEventListener('click',()=>{
       const p=[...products, ...JSON.parse(localStorage.getItem('anuradha-cakes-extra-products') || '[]')].find(x=>x.id===el.dataset.product);
       if(!p)return;
       const form=$('#customCakeForm');
