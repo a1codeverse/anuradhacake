@@ -1,0 +1,67 @@
+
+/* Jabalpur-first cake catalogue and product detail pages */
+.catalog-page{min-height:100vh;background:#fffaf6;color:#382326;font-family:'DM Sans',Arial,sans-serif}
+.catalog-header{display:flex;align-items:center;justify-content:space-between;gap:18px;width:min(1180px,calc(100% - 36px));margin:12px auto 0;padding:9px 18px;border:1px solid #efdce1;border-radius:15px;background:#fffdf9;box-shadow:0 7px 22px rgba(91,35,49,.07)}
+.catalog-brand{display:flex;align-items:center;gap:10px;color:#79172a;text-decoration:none;font-weight:800;font-size:12px}
+.catalog-brand img{width:70px;height:58px;object-fit:contain}
+.catalog-nav{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.catalog-nav a{color:#5e484b;text-decoration:none;font-size:10px;font-weight:700}
+.catalog-nav a:hover{color:#a53d5b}
+.catalog-container{width:min(1120px,calc(100% - 40px));margin:0 auto}
+.catalog-hero{padding:65px 0 37px;background:linear-gradient(112deg,#fff1f2,#f8e2e9 58%,#fff7f3);border-bottom:1px solid #efd9e0}
+.catalog-eyebrow{margin:0 0 11px;color:#8b1d35;font-size:9px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+.catalog-hero h1{max-width:850px;margin:0 0 12px;color:#79172a;font:700 clamp(39px,5.8vw,65px)/.98 'Cormorant Garamond',Georgia,serif;letter-spacing:-.03em}
+.catalog-hero h1 em{color:#df527d;font-style:italic}
+.catalog-hero p:last-child{max-width:690px;margin:0;color:#765f61;font-size:12px;line-height:1.8}
+.catalog-content{padding:34px 0 52px}
+.catalog-section-title{margin:0 0 8px;color:#79172a;font:700 clamp(27px,3.5vw,38px)/1 'Cormorant Garamond',Georgia,serif}
+.catalog-intro{max-width:820px;margin:0 0 24px;color:#765f61;font-size:11px;line-height:1.8}
+.catalog-family-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:23px 0 32px}
+.catalog-family-card{min-height:155px;padding:18px;border:1px solid #efd8e0;border-radius:14px;background:#fffdfb;box-shadow:0 7px 18px rgba(99,40,56,.05);text-decoration:none;color:#5d464a}
+.catalog-family-card strong{display:block;margin-bottom:7px;color:#79172a;font:700 24px/1 'Cormorant Garamond',Georgia,serif}
+.catalog-family-card span{display:block;font-size:9px;line-height:1.6;color:#806b68}
+.catalog-family-card i{display:inline-block;margin-top:12px;color:#a23b59;font-size:8px;font-style:normal;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.catalog-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.catalog-product-card{padding:15px;border:1px solid #efdae1;border-radius:12px;background:#fffdfb;box-shadow:0 4px 14px rgba(99,40,56,.035)}
+.catalog-product-card h3{margin:0 0 6px;color:#79172a;font:700 21px/1 'Cormorant Garamond',Georgia,serif}
+.catalog-product-card p{min-height:45px;margin:0;color:#806b68;font-size:9px;line-height:1.55}
+.catalog-product-card a{display:inline-block;margin-top:10px;color:#9c3453;text-decoration:none;font-size:8px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
+.catalog-note{padding:15px 17px;border:1px solid #efd8e0;border-radius:12px;background:#fff4f3;color:#735d5d;font-size:10px;line-height:1.7}
+.catalog-price-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:24px 0 17px}
+.catalog-price{padding:18px;border:1px solid #eacbd5;border-radius:13px;background:#fffdf9;text-align:center}
+.catalog-price span{display:block;margin-bottom:6px;color:#8a7273;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.catalog-price strong{display:block;color:#79172a;font:700 32px/1 'Cormorant Garamond',Georgia,serif}
+.catalog-price small{display:block;margin-top:6px;color:#927b7d;font-size:8px}
+.catalog-order-box{margin:20px 0;padding:19px;border-radius:14px;background:#79172a;color:#fff8f3}
+.catalog-order-box h2{margin:0 0 6px;color:#fff8f3;font:700 28px/1 'Cormorant Garamond',Georgia,serif}
+.catalog-order-box p{margin:0 0 13px;color:#f3dce1;font-size:9px;line-height:1.6}
+.catalog-order-btn{display:inline-flex;align-items:center;gap:9px;padding:12px 17px;border-radius:999px;background:#fff8f3;color:#79172a;text-decoration:none;font-size:9px;font-weight:800}
+.catalog-product-meta{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0}
+.catalog-product-meta span{padding:7px 9px;border:1px solid #ecd6dd;border-radius:999px;background:#fffdfb;color:#79172a;font-size:8px;font-weight:700}
+.catalog-related{margin-top:28px}
+.catalog-related h2{margin:0 0 12px;color:#79172a;font:700 28px/1 'Cormorant Garamond',Georgia,serif}
+.catalog-faq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+.catalog-faq article{padding:13px;border:1px solid #efd8df;border-radius:10px;background:#fffdfb}
+.catalog-faq strong{display:block;margin-bottom:5px;color:#79172a;font:700 17px/1 'Cormorant Garamond',Georgia,serif}
+.catalog-faq p{margin:0;color:#806b68;font-size:8px;line-height:1.6}
+.catalog-footer{padding:24px 0;background:#591423;color:#f7e5e9}
+.catalog-footer-inner{display:flex;justify-content:space-between;gap:18px;align-items:center}
+.catalog-footer a{color:#ffe9ef;text-decoration:none;font-size:9px}
+.catalog-footer small{font-size:8px;letter-spacing:.08em}
+@media(max-width:760px){
+ .catalog-family-grid{grid-template-columns:1fr 1fr}
+ .catalog-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .catalog-header{align-items:flex-start;flex-direction:column}
+ .catalog-nav{gap:11px}
+ .catalog-hero{padding:43px 0 28px}
+ .catalog-container{width:calc(100% - 32px)}
+ .catalog-faq{grid-template-columns:1fr}
+}
+@media(max-width:460px){
+ .catalog-family-grid{grid-template-columns:1fr}
+ .catalog-product-grid{grid-template-columns:1fr}
+ .catalog-product-card p{min-height:0}
+ .catalog-product-grid .catalog-product-card{padding:13px}
+ .catalog-price strong{font-size:28px}
+ .catalog-footer-inner{flex-direction:column;align-items:flex-start}
+}
