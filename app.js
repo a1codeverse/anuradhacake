@@ -128,9 +128,10 @@
   }
   function pauseTimer(){ clearInterval(slideTimer); slideTimer = undefined; }
   function resetTimer(){
+    // The reference design is a deliberate, composed landing hero.
+    // Keep its first slide visible; visitors can still use the arrows and dots manually.
     pauseTimer();
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches) return;
-    slideTimer = setInterval(()=>{ if(document.visibilityState === 'visible') showSlide(slideIndex+1); },5000);
+    return;
   }
   function renderProducts(category='All'){
     const productGrid=$('#productGrid');
@@ -499,10 +500,14 @@
         products.splice(0,products.length,...data.products.map(item=>({...item,image:image(item.image)})));
       }
       if(Array.isArray(data.heroBanners) && data.heroBanners.length){
-        defaultSlides.splice(0,defaultSlides.length,...data.heroBanners.map(item=>({
+        // Keep the first, reference-approved homepage hero fixed. Owner-managed banners
+        // remain available after it for manual browsing, without replacing the landing view.
+        const referenceHero = defaultSlides[0];
+        const managedSlides = data.heroBanners.slice(1).map(item=>({
           ...item,image:image(item.image),title:item.title||'',link:item.link||'#cakes',
           cta:item.cta||'Explore the collection'
-        })));
+        }));
+        defaultSlides.splice(0,defaultSlides.length,referenceHero,...managedSlides);
       }
       cmsSeasonalBanners=Array.isArray(data.seasonalBanners)?data.seasonalBanners.map(item=>({...item,image:image(item.image)})):[];
       sharedContentLoaded=true;
