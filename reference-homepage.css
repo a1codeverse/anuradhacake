@@ -251,3 +251,60 @@ body.home-reference{margin:0;background:#f8e3e9;color:var(--ink);font:14px/1.55 
   .home-reference .ref-studio-copy h2{font-size:22px}
 }
 @media(prefers-reduced-motion:reduce){.home-reference *, .home-reference *::before,.home-reference *::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+
+/* Final reference-match fixes based on the actual mobile screenshots */
+.home-reference .site-header{
+  position:relative!important;
+  top:auto!important;
+  margin:12px auto 0!important;
+}
+.home-reference .ref-button-light{
+  background:#fffaf6!important;
+  color:var(--berry)!important;
+  border-color:#fffaf6!important;
+  box-shadow:0 7px 18px rgba(43,15,24,.10);
+}
+.home-reference .ref-mascot-wrap{
+  align-items:flex-end;
+  overflow:hidden;
+}
+.home-reference .ref-mascot-wrap img{
+  width:160px;
+  height:160px;
+  max-width:none;
+  object-fit:contain;
+  object-position:center top;
+  clip-path:inset(0 0 39% 0);
+  transform:translateY(9px);
+}
+@media(max-width:900px){
+  .home-reference .site-header{
+    position:relative!important;
+    top:auto!important;
+    margin:9px auto 0!important;
+  }
+  .home-reference .ref-mascot-wrap img{
+    width:118px;
+    height:130px;
+    clip-path:inset(0 0 38% 0);
+    transform:translateY(7px);
+  }
+}
+@media(max-width:600px){
+  .home-reference .site-header{
+    position:relative!important;
+    top:auto!important;
+    margin:7px auto 0!important;
+  }
+  .home-reference .ref-mascot-wrap{
+    height:82px;
+    align-items:flex-end;
+  }
+  .home-reference .ref-mascot-wrap img{
+    width:98px;
+    height:112px;
+    clip-path:inset(0 0 37% 0);
+    transform:translateY(5px);
+  }
+}
