@@ -6,6 +6,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://esm.sh"><link rel="preconnect" href="https://cdn.jsdelivr.net">
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?external=react",
+    "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  }
+}
+</script>
 <link rel="stylesheet" href="styles.css?v=20261209-multipage"><style>
     /* Keep the original site styling; only anchor the mobile dropdown to its header. */
     @media (max-width: 820px) {
@@ -206,7 +216,7 @@
   <div class="footer-links"><a href="cakes.html">Our Cakes</a><a href="custom-cake.html">Custom Cake Studio</a><a href="desserts.html">Desserts</a><a href="journal.html">Our Journal</a><a href="about.html">Our Story</a><a href="locations.html">Locations</a><a href="contact.html">Contact / Enquiry</a></div>
   <div class="footer-end"><span>MADE WITH LOVE, IN EVERY LAYER.</span><span>© <span id="year"></span> ANURADHA'S CAKES</span></div>
 </footer><div class="modal-backdrop" id="previewModal" aria-hidden="true"><div class="preview-modal" role="dialog" aria-modal="true" aria-labelledby="previewTitle"><button class="modal-close" data-close="previewModal" aria-label="Close">×</button><p class="eyebrow">YOUR CAKE CONCEPT</p><h2 id="previewTitle">A little preview of your idea</h2><div class="cake3d-root cake3d-modal-root" id="modalCakeRoot"><div class="cake3d-fallback"><img src="/anuradhacake/cake-preview-hq.svg" alt="Cake preview loading"><span>Loading interactive 3D preview…</span></div></div><p class="preview-disclaimer">Rotate the cake, change the design and see your selections update instantly.</p><button class="button button-dark" id="previewSend">Send this brief to the bakery ↗</button></div></div><div class="toast" id="toast" role="status"></div>
-<script src="config.js?v=20261203-cloud-orders"></script><script src="app.js?v=20261209-multipage"></script><script type="module" src="cake-studio-react.js?v=20261206-bows-attached"></script>
+<script src="config.js?v=20261203-cloud-orders"></script><script src="app.js?v=20261209-customizer-importmap-fix"></script><script type="module" src="cake-studio-react.js?v=20261209-importmap-fix"></script>
 <script>
 (()=>{const button=document.getElementById('menuToggle'),menu=document.getElementById('mainNav'),header=document.querySelector('.site-header');if(!button||!menu||!header)return;const close=()=>{menu.classList.remove('open');button.setAttribute('aria-expanded','false');button.setAttribute('aria-label','Open navigation');};button.addEventListener('click',event=>{event.preventDefault();const open=!menu.classList.contains('open');menu.classList.toggle('open',open);button.setAttribute('aria-expanded',String(open));button.setAttribute('aria-label',open?'Close navigation':'Open navigation');});menu.querySelectorAll('a').forEach(link=>link.addEventListener('click',close));document.addEventListener('click',event=>{if(!header.contains(event.target))close();});document.addEventListener('keydown',event=>{if(event.key==='Escape')close();});})();
 </script></body></html>
