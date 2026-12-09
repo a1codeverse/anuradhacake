@@ -1,6 +1,6 @@
 /* Update these values before publishing. Use country code, e.g. 919876543210. */
 window.BAKERY_CONFIG = {
-  whatsappNumber: "919522413550",
+  whatsappNumber: "918269760476",
   brandName: "Anuradha's Cakes",
   apiBaseUrl: "https://anuradhacake.agrawalanuj1a.workers.dev",
   ownerEmail: "",
