@@ -19,6 +19,7 @@
 .catalog-family-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:23px 0 32px}
 .catalog-family-card{min-height:155px;padding:18px;border:1px solid #efd8e0;border-radius:14px;background:#fffdfb;box-shadow:0 7px 18px rgba(99,40,56,.05);text-decoration:none;color:#5d464a}
 .catalog-family-card strong{display:block;margin-bottom:7px;color:#79172a;font:700 24px/1 'Cormorant Garamond',Georgia,serif}
+.catalog-family-card__image{display:block;width:100%;height:132px;object-fit:cover;object-position:center;border-radius:9px;margin:0 0 12px;background:#faedf1}
 .catalog-family-card span{display:block;font-size:9px;line-height:1.6;color:#806b68}
 .catalog-family-card i{display:inline-block;margin-top:12px;color:#a23b59;font-size:8px;font-style:normal;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
 .catalog-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
@@ -82,4 +83,5 @@
 .customer-cake-gallery__note{margin:18px 0 0;text-align:center;color:#806d62;font-size:.85rem;}
 .customer-cake-product-photo{max-width:520px;margin:20px auto 26px;padding:8px;border:1px solid rgba(137,97,75,.2);border-radius:18px;background:#fff;box-shadow:0 8px 24px rgba(66,43,34,.08);}
 .customer-cake-product-photo img{display:block;width:100%;max-height:560px;object-fit:contain;border-radius:12px;background:#fcf8f4;}
-@media(max-width:600px){.customer-cake-gallery{padding:19px 13px;margin:26px auto}.customer-cake-gallery__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.customer-cake-gallery__card-copy{padding:10px}.customer-cake-gallery__card h3{font-size:.92rem}.customer-cake-gallery__card p{font-size:.8rem}}
+@media(max-width:600px){
+.catalog-family-card__image{height:112px}.customer-cake-gallery{padding:19px 13px;margin:26px auto}.customer-cake-gallery__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.customer-cake-gallery__card-copy{padding:10px}.customer-cake-gallery__card h3{font-size:.92rem}.customer-cake-gallery__card p{font-size:.8rem}}
