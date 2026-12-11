@@ -24,7 +24,7 @@
 .catalog-family-card i{display:inline-block;margin-top:12px;color:#a23b59;font-size:8px;font-style:normal;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
 .catalog-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
 .catalog-product-card{padding:15px;border:1px solid #efdae1;border-radius:12px;background:#fffdfb;box-shadow:0 4px 14px rgba(99,40,56,.035)}
-.catalog-product-card__image{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;object-position:center;border-radius:9px;margin:0 0 12px;background:#fffaf6}
+.catalog-product-card__image{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;object-position:center;border-radius:9px;margin:0 0 12px;background:#fffaf6;image-rendering:auto}
 .catalog-product-card h3{margin:0 0 6px;color:#79172a;font:700 21px/1 'Cormorant Garamond',Georgia,serif}
 .catalog-product-card p{min-height:45px;margin:0;color:#806b68;font-size:9px;line-height:1.55}
 .catalog-product-card a{display:inline-block;margin-top:10px;color:#9c3453;text-decoration:none;font-size:8px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
@@ -87,4 +87,4 @@
 .catalog-family-card__image{height:190px}.customer-cake-gallery{padding:19px 13px;margin:26px auto}.customer-cake-gallery__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.customer-cake-gallery__card-copy{padding:10px}.customer-cake-gallery__card h3{font-size:.92rem}.customer-cake-gallery__card p{font-size:.8rem}}
 
 /* Generated cake-photo sprite: one individual tile per missing product. */
-.catalog-product-card__image--sprite{background-image:url('/anuradhacake/cake-photo-sprite600.webp');background-size:500% 500%;background-repeat:no-repeat;background-color:#fffaf6;object-fit:cover;}
+.catalog-product-card__image--sprite{background-image:url('/anuradhacake/cake-photo-sprite600.webp?v=20261211-hq2');background-size:500% 500%;background-repeat:no-repeat;background-color:#fffaf6;object-fit:cover;}
