@@ -85,3 +85,6 @@
 .customer-cake-product-photo img{display:block;width:100%;max-height:560px;object-fit:contain;border-radius:12px;background:#fcf8f4;}
 @media(max-width:600px){
 .catalog-family-card__image{height:190px}.customer-cake-gallery{padding:19px 13px;margin:26px auto}.customer-cake-gallery__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.customer-cake-gallery__card-copy{padding:10px}.customer-cake-gallery__card h3{font-size:.92rem}.customer-cake-gallery__card p{font-size:.8rem}}
+
+/* Generated cake-photo sprite: one individual tile per missing product. */
+.catalog-product-card__image--sprite{background-image:url('/anuradhacake/cake-photo-sprite600.webp');background-size:500% 500%;background-repeat:no-repeat;background-color:#fffaf6;object-fit:cover;}
