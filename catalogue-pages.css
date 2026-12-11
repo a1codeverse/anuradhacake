@@ -24,7 +24,7 @@
 .catalog-family-card i{display:inline-block;margin-top:12px;color:#a23b59;font-size:8px;font-style:normal;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
 .catalog-product-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
 .catalog-product-card{padding:15px;border:1px solid #efdae1;border-radius:12px;background:#fffdfb;box-shadow:0 4px 14px rgba(99,40,56,.035)}
-.catalog-product-card__image{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;object-position:center;border-radius:9px;margin:0 0 12px;background:#fffaf6;image-rendering:auto}
+.catalog-product-card__image{display:block;width:100%;height:auto;min-height:210px;aspect-ratio:4/3;object-fit:cover;object-position:center;border-radius:9px;margin:0 0 12px;background:#fffaf6;image-rendering:auto}
 .catalog-product-card h3{margin:0 0 6px;color:#79172a;font:700 21px/1 'Cormorant Garamond',Georgia,serif}
 .catalog-product-card p{min-height:45px;margin:0;color:#806b68;font-size:9px;line-height:1.55}
 .catalog-product-card a{display:inline-block;margin-top:10px;color:#9c3453;text-decoration:none;font-size:8px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
@@ -88,3 +88,12 @@
 
 /* Generated cake-photo sprite: one individual tile per missing product. */
 .catalog-product-card__image--sprite{background-image:url('/anuradhacake/cake-photo-sprite600.webp?v=20261211-hq2');background-size:500% 500%;background-repeat:no-repeat;background-color:#fffaf6;object-fit:cover;}
+
+/* Product detail photos and related-card thumbnails */
+.catalog-detail-photo{width:min(100%,560px);margin:18px auto 28px;padding:8px;border:1px solid #efd8e0;border-radius:16px;background:#fffdfb;box-shadow:0 8px 22px rgba(99,40,56,.06)}
+.catalog-detail-photo__img{display:block;width:100%;max-height:520px;aspect-ratio:4/3;object-fit:contain;object-position:center;border-radius:10px;background:#fffaf6}
+.catalog-detail-photo__sprite{width:100%;aspect-ratio:4/3;border-radius:10px;background-image:url('/anuradhacake/cake-photo-sprite600.webp?v=20261211-product-photos3');background-size:500% 500%;background-repeat:no-repeat;background-color:#fffaf6}
+.catalog-family-card{display:block}
+.catalog-family-card__image{display:block;width:100%;height:145px;object-fit:cover;object-position:center;border-radius:9px;margin:0 0 12px;background:#fffaf6}
+.catalog-family-card__sprite{display:block;width:100%;height:145px;border-radius:9px;margin:0 0 12px;background-image:url('/anuradhacake/cake-photo-sprite600.webp?v=20261211-product-photos3');background-size:500% 500%;background-repeat:no-repeat;background-color:#fffaf6}
+@media(max-width:600px){.catalog-detail-photo{margin:14px auto 22px}.catalog-detail-photo__img{max-height:420px}.catalog-family-card__image,.catalog-family-card__sprite{height:130px}}
