@@ -158,3 +158,38 @@
  .catalog-product-grid,.catalog-family-grid{grid-template-columns:1fr}
  .catalog-product-card__image,.catalog-family-card__image{aspect-ratio:4/3}
 }
+
+
+/* Final responsive photo rules — laptop, tablet and phone */
+.catalog-page .catalog-product-card,
+.catalog-page .catalog-family-card{min-width:0;overflow:hidden}
+.catalog-page .catalog-product-card__image,
+.catalog-page .catalog-family-card__image,
+.catalog-page .catalog-detail-photo__img{
+  display:block;width:100%;height:auto;min-height:0;
+  aspect-ratio:4/3;object-fit:contain;object-position:center;
+  background:#fffaf6;border-radius:10px;image-rendering:auto;
+}
+.catalog-page .catalog-product-card__image{max-height:300px;margin:0 0 12px}
+.catalog-page .catalog-family-card__image{max-height:240px;margin:0 0 12px}
+.catalog-page .catalog-detail-photo{width:min(100%,640px);max-width:100%}
+.catalog-page .catalog-detail-photo__img{max-height:min(72vh,620px)}
+.catalog-page img{max-width:100%}
+@media(min-width:1000px){
+  .catalog-page .catalog-product-grid,.catalog-page .catalog-family-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:601px) and (max-width:999px){
+  .catalog-page .catalog-product-grid,.catalog-page .catalog-family-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .catalog-page .catalog-product-card__image,.catalog-page .catalog-family-card__image{max-height:260px}
+}
+@media(max-width:600px){
+  .catalog-page .catalog-product-grid,.catalog-page .catalog-family-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .catalog-page .catalog-product-card,.catalog-page .catalog-family-card{padding:10px}
+  .catalog-page .catalog-product-card__image,.catalog-page .catalog-family-card__image{aspect-ratio:1/1;max-height:none}
+  .catalog-page .catalog-detail-photo{width:100%;padding:6px}
+  .catalog-page .catalog-detail-photo__img{aspect-ratio:4/3;max-height:58vh}
+}
+@media(max-width:380px){
+  .catalog-page .catalog-product-grid,.catalog-page .catalog-family-grid{grid-template-columns:1fr}
+  .catalog-page .catalog-product-card__image,.catalog-page .catalog-family-card__image{aspect-ratio:4/3}
+}
