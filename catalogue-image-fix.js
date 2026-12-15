@@ -12,6 +12,8 @@
   }
 
   function wireFallback(image, product) {
+    if (image.dataset.fallbackBound === "1") return image;
+    image.dataset.fallbackBound = "1";
     image.addEventListener("error", () => {
       if (image.dataset.fallbackApplied === "1") return;
       image.dataset.fallbackApplied = "1";
