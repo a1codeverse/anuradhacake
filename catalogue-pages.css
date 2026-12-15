@@ -124,3 +124,37 @@
  .catalog-price-panel{grid-template-columns:1fr 1fr}
  .catalog-order-box h2{font-size:25px}
 }
+
+/* Responsive high-resolution product photos — 15 Dec 2026 */
+.catalog-page img{max-width:100%;height:auto}
+.catalog-product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.catalog-product-card{min-width:0;overflow:hidden;padding:14px}
+.catalog-product-card__image{display:block;width:100%;height:auto;min-height:0;aspect-ratio:4/3;object-fit:contain;object-position:center;background:#fffaf6;border-radius:10px}
+.catalog-family-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.catalog-family-card{min-width:0;overflow:hidden;padding:14px}
+.catalog-family-card__image{display:block;width:100%;height:auto;aspect-ratio:4/3;max-height:250px;object-fit:contain;object-position:center;background:#fffaf6;border-radius:10px;margin:0 0 12px}
+.catalog-detail-photo{width:min(100%,620px);max-width:100%;margin:18px auto 28px;padding:8px}
+.catalog-detail-photo__img{display:block;width:100%;height:auto;max-height: min(72vh,620px);aspect-ratio:4/3;object-fit:contain;object-position:center;background:#fffaf6;border-radius:10px}
+.catalog-product-card h3,.catalog-family-card strong{overflow-wrap:anywhere}
+@media(max-width:900px){
+ .catalog-product-grid,.catalog-family-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+ .catalog-product-card__image,.catalog-family-card__image{aspect-ratio:4/3}
+}
+@media(max-width:520px){
+ .catalog-container{width:calc(100% - 24px)}
+ .catalog-product-grid,.catalog-family-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .catalog-product-card,.catalog-family-card{padding:10px}
+ .catalog-product-card__image,.catalog-family-card__image{aspect-ratio:1/1;height:auto;max-height:none}
+ .catalog-product-card h3{font-size:18px;line-height:1.05}
+ .catalog-product-card p,.catalog-family-card span{font-size:11px;line-height:1.45}
+ .catalog-family-card strong{font-size:20px}
+ .catalog-detail-photo{width:100%;margin:14px auto 22px;padding:6px}
+ .catalog-detail-photo__img{max-height:58vh;aspect-ratio:4/3}
+ .catalog-header{width:calc(100% - 20px);flex-direction:row;align-items:center;padding:8px 10px}
+ .catalog-nav{gap:8px;justify-content:flex-end}
+ .catalog-nav a{font-size:9px}
+}
+@media(max-width:360px){
+ .catalog-product-grid,.catalog-family-grid{grid-template-columns:1fr}
+ .catalog-product-card__image,.catalog-family-card__image{aspect-ratio:4/3}
+}
