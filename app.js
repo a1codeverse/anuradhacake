@@ -132,7 +132,7 @@
     if(slides.length < 2 || document.visibilityState === 'hidden') return;
     slideTimer = window.setInterval(() => {
       showSlide(slideIndex + 1);
-    }, 5000);
+    }, 2000);
   }
   function renderProducts(category='All'){
     const productGrid=$('#productGrid');
@@ -306,11 +306,13 @@
     });
   }
   // Mobile navigation is isolated in index.html so other page scripts cannot block it.
-  // Homepage slider controls
+  // Homepage slider controls — bind directly to the visible hero buttons.
   const heroSection=$('.home-hero');
+  const previousSlideButton=$('#heroPrev');
+  const nextSlideButton=$('#heroNext');
   if(heroSection){
-    $('#heroPrev')?.addEventListener('click',()=>{showSlide(slideIndex-1);resetTimer();});
-    $('#heroNext')?.addEventListener('click',()=>{showSlide(slideIndex+1);resetTimer();});
+    if(previousSlideButton) previousSlideButton.onclick=()=>{showSlide(slideIndex-1);resetTimer();};
+    if(nextSlideButton) nextSlideButton.onclick=()=>{showSlide(slideIndex+1);resetTimer();};
     heroSection.addEventListener('mouseenter',pauseTimer);
     heroSection.addEventListener('mouseleave',resetTimer);
     heroSection.addEventListener('focusin',pauseTimer);
