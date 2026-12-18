@@ -10,20 +10,7 @@
     return "fruit-tea-cake.jpeg";
   }
   function makeImage(product, isHero) {
-    if (!product) return null;
-    const hasSprite = product.spriteIndex !== undefined && product.spriteIndex !== null && product.spriteIndex !== "";
-    if (hasSprite) {
-      const index = Number(product.spriteIndex);
-      if (!Number.isInteger(index) || index < 0 || index > 24) return null;
-      const tile = document.createElement("div");
-      tile.className = isHero ? "catalog-detail-photo__sprite" : "catalog-family-card__sprite";
-      tile.setAttribute("role", "img");
-      tile.setAttribute("aria-label", product.name || "Anuradha’s Cakes cake photo");
-      tile.style.backgroundPosition = ((index % 5) * 25) + "% " + (Math.floor(index / 5) * 25) + "%";
-      tile.style.backgroundImage = "url('" + ROOT + "cake-photo-sprite-user-20261218.webp?v=" + VERSION + "')";
-      return tile;
-    }
-    if (!product.image) return null;
+    if (!product || !product.image) return null;
     const image = document.createElement("img");
     image.className = isHero ? "catalog-detail-photo__img" : "catalog-family-card__image";
     image.alt = product.name || "Anuradha’s Cakes cake photo";

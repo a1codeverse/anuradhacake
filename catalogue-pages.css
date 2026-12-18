@@ -87,15 +87,15 @@
 .catalog-family-card__image{height:190px}.customer-cake-gallery{padding:19px 13px;margin:26px auto}.customer-cake-gallery__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.customer-cake-gallery__card-copy{padding:10px}.customer-cake-gallery__card h3{font-size:.92rem}.customer-cake-gallery__card p{font-size:.8rem}}
 
 /* Generated cake-photo sprite: one individual tile per missing product. */
-.catalog-product-card__image--sprite{background-image:url('/anuradhacake/cake-photo-sprite-user-20261218.webp?v=20261218-user-photos-v1');background-size:500% 500%;background-repeat:no-repeat;background-color:#fffaf6;object-fit:cover;}
+.catalog-product-card__image--sprite{background-image:url('/anuradhacake/cake-photo-sprite600.webp?v=20261218');background-size:500% 500%;background-repeat:no-repeat;background-color:#fffaf6;object-fit:cover;}
 
 /* Product detail photos and related-card thumbnails */
 .catalog-detail-photo{width:min(100%,560px);margin:18px auto 28px;padding:8px;border:1px solid #efd8e0;border-radius:16px;background:#fffdfb;box-shadow:0 8px 22px rgba(99,40,56,.06)}
 .catalog-detail-photo__img{display:block;width:100%;max-height:520px;aspect-ratio:4/3;object-fit:contain;object-position:center;border-radius:10px;background:#fffaf6}
-.catalog-detail-photo__sprite{width:100%;aspect-ratio:4/3;border-radius:10px;background-image:url('/anuradhacake/cake-photo-sprite-user-20261218.webp?v=20261218-user-photos-v1');background-size:500% 500%;background-repeat:no-repeat;background-color:#fffaf6}
+.catalog-detail-photo__sprite{width:100%;aspect-ratio:4/3;border-radius:10px;background-image:url('/anuradhacake/cake-photo-sprite600.webp?v=20261218');background-size:500% 500%;background-repeat:no-repeat;background-color:#fffaf6}
 .catalog-family-card{display:block}
 .catalog-family-card__image{display:block;width:100%;height:145px;object-fit:cover;object-position:center;border-radius:9px;margin:0 0 12px;background:#fffaf6}
-.catalog-family-card__sprite{display:block;width:100%;height:145px;border-radius:9px;margin:0 0 12px;background-image:url('/anuradhacake/cake-photo-sprite-user-20261218.webp?v=20261218-user-photos-v1');background-size:500% 500%;background-repeat:no-repeat;background-color:#fffaf6}
+.catalog-family-card__sprite{display:block;width:100%;height:145px;border-radius:9px;margin:0 0 12px;background-image:url('/anuradhacake/cake-photo-sprite600.webp?v=20261218');background-size:500% 500%;background-repeat:no-repeat;background-color:#fffaf6}
 @media(max-width:600px){.catalog-detail-photo{margin:14px auto 22px}.catalog-detail-photo__img{max-height:420px}.catalog-family-card__image,.catalog-family-card__sprite{height:130px}}
 
 .catalog-product-card__image{height:220px;min-height:0;aspect-ratio:4/3;object-fit:contain;object-position:center;background:#fffaf6}.catalog-family-card__image{display:block;width:100%;height:170px;object-fit:contain;object-position:center;background:#fffaf6;border-radius:9px;margin:0 0 12px}.catalog-detail-photo__img{display:block;width:100%;max-height:520px;aspect-ratio:4/3;object-fit:contain;object-position:center;background:#fffaf6;border-radius:10px}@media(max-width:600px){.catalog-family-card__image{height:145px}.catalog-detail-photo__img{max-height:420px}}
@@ -195,5 +195,3 @@
 }
 
 
-/* Unique user-supplied cake photos in the 5x5 sprite atlas. */
-.customer-cake-product-photo .catalog-detail-photo__sprite{display:block;width:100%;max-height:560px;aspect-ratio:4/3;border-radius:12px;background-image:url('/anuradhacake/cake-photo-sprite-user-20261218.webp?v=20261218-user-photos-v1');background-size:500% 500%;background-repeat:no-repeat;background-color:#fffaf6}
