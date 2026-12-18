@@ -2,7 +2,7 @@
   "use strict";
 
   const ROOT = "/anuradhacake/";
-  const VERSION = "20261218-onepass-sprite-final2";
+  const VERSION = "20261218-photo-repair-final3";
   const products = Array.isArray(window.CAKE_CATALOG_DATA) ? window.CAKE_CATALOG_DATA : [];
   const bySlug = (slug) => products.find((item) => item.slug === slug);
 
@@ -43,7 +43,7 @@
 
   function makeImage(product, isHero) {
     if (!product) return null;
-    if (product.spriteIndex != null) {
+    if (!product.image && product.spriteIndex != null) {
       const sprite = document.createElement("div");
       sprite.className = isHero ? "catalog-detail-photo__sprite" : "catalog-family-card__sprite";
       sprite.setAttribute("role", "img");
