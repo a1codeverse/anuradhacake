@@ -2,7 +2,7 @@
   "use strict";
 
   const ROOT = "/anuradhacake/";
-  const VERSION = "20261218-photo-map-v2";
+  const VERSION = "20261218-onepass-final";
   const products = Array.isArray(window.CAKE_CATALOG_DATA) ? window.CAKE_CATALOG_DATA : [];
   const bySlug = (slug) => products.find((item) => item.slug === slug);
 
