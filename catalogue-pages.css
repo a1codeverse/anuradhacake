@@ -207,3 +207,14 @@
 /* Stable gallery image frames on all devices */
 .customer-cake-gallery__card img{width:100%;height:220px;aspect-ratio:auto;object-fit:contain;object-position:center;background:#fffaf6}
 @media(max-width:600px){.customer-cake-gallery__card img{height:155px;aspect-ratio:auto;object-fit:contain}}
+
+
+/* Photo correction pass — 18 Dec 2026 */
+.customer-cake-gallery__grid{grid-template-columns:repeat(auto-fit,minmax(175px,1fr));align-items:stretch}
+.customer-cake-gallery__card{display:flex;flex-direction:column;min-width:0;height:100%}
+.customer-cake-gallery__card img{display:block;width:100%;height:205px;aspect-ratio:auto;object-fit:cover;object-position:center;background:#f7eee8}
+.customer-cake-gallery__card-copy{flex:1}
+.catalog-photo-placeholder{box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;width:100%;height:220px;padding:16px;text-align:center;background:linear-gradient(145deg,#fff8f2,#f5e6df);border:1px solid #efddd3;border-radius:10px;color:#7b4a3c}
+.catalog-photo-placeholder strong{font:600 19px/1.2 Georgia,serif}
+.catalog-photo-placeholder small{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#92766b}
+@media(max-width:600px){.customer-cake-gallery__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.customer-cake-gallery__card img{height:150px}.catalog-photo-placeholder{height:150px;padding:9px}.catalog-photo-placeholder strong{font-size:15px}}
