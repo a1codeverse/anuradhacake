@@ -1,16 +1,50 @@
 (() => {
   "use strict";
+
   const ROOT = "/anuradhacake/";
-  const VERSION = "20261218-user-photos-v1";
+  const VERSION = "20261218-photo-map-v2";
   const products = Array.isArray(window.CAKE_CATALOG_DATA) ? window.CAKE_CATALOG_DATA : [];
   const bySlug = (slug) => products.find((item) => item.slug === slug);
-  function fallbackFor(product) {
-    if (product && product.category === "chocolate") return "chocolate-drip-cake.webp";
-    if (product && product.category === "specials") return "white-cherry-cake.jpeg";
-    return "fruit-tea-cake.jpeg";
+
+  function makePlaceholder(product, isHero) {
+    const wrap = document.createElement("div");
+    wrap.className = "catalog-photo-placeholder" + (isHero ? " catalog-photo-placeholder--hero" : "");
+    wrap.setAttribute("role", "img");
+    wrap.setAttribute("aria-label", (product?.name || "Cake") + " photo is being updated");
+    wrap.style.cssText = [
+      "box-sizing:border-box",
+      "width:100%",
+      "min-height:" + (isHero ? "260px" : "180px"),
+      "aspect-ratio:" + (isHero ? "4 / 3" : "1 / 1"),
+      "display:flex",
+      "flex-direction:column",
+      "align-items:center",
+      "justify-content:center",
+      "gap:10px",
+      "padding:22px",
+      "text-align:center",
+      "background:linear-gradient(145deg,#fff8f0,#f4e4d9)",
+      "color:#7b4a3c",
+      "border:1px solid #ead8ca",
+      "border-radius:14px"
+    ].join(";");
+    const icon = document.createElement("span");
+    icon.textContent = "✦";
+    icon.style.cssText = "font-size:28px;color:#b77a5d;line-height:1";
+    const title = document.createElement("strong");
+    title.textContent = product?.name || "Cake photo";
+    title.style.cssText = "font-family:Georgia,serif;font-size:18px;font-weight:600";
+    const note = document.createElement("small");
+    note.textContent = "Photo being updated";
+    note.style.cssText = "font-size:11px;letter-spacing:.08em;text-transform:uppercase";
+    wrap.append(icon, title, note);
+    return wrap;
   }
+
   function makeImage(product, isHero) {
-    if (!product || !product.image) return null;
+    if (!product) return null;
+    if (!product.image) return makePlaceholder(product, isHero);
+
     const image = document.createElement("img");
     image.className = isHero ? "catalog-detail-photo__img" : "catalog-family-card__image";
     image.alt = product.name || "Anuradha’s Cakes cake photo";
@@ -23,19 +57,22 @@
     image.style.objectPosition = "center";
     image.style.maxWidth = "100%";
     image.addEventListener("error", () => {
-      if (image.dataset.fallbackApplied === "1") return;
-      image.dataset.fallbackApplied = "1";
-      image.src = ROOT + fallbackFor(product) + "?v=" + VERSION;
+      if (image.dataset.placeholderApplied === "1") return;
+      image.dataset.placeholderApplied = "1";
+      image.replaceWith(makePlaceholder(product, isHero));
     }, { once: true });
     return image;
   }
+
   const slug = window.location.pathname.split("/").filter(Boolean).pop();
   const currentProduct = bySlug(slug);
   const hero = document.querySelector(".catalog-detail-photo__sprite, .catalog-detail-photo__img, .customer-cake-product-photo img");
+
   if (hero && currentProduct) {
     const heroPhoto = makeImage(currentProduct, true);
     if (heroPhoto) hero.replaceWith(heroPhoto);
   }
+
   document.querySelectorAll(".catalog-family-card").forEach((card) => {
     const href = card.getAttribute("href") || "";
     const relatedProduct = bySlug(href.split("/").filter(Boolean).pop());
@@ -45,5 +82,14 @@
     if (!photo) return;
     if (existing) existing.replaceWith(photo);
     else card.insertBefore(photo, card.firstChild);
+  });
+
+  document.querySelectorAll(".catalog-product-card img").forEach((image) => {
+    image.addEventListener("error", () => {
+      const product = products.find((item) => item.name === image.alt);
+      if (!product || image.dataset.placeholderApplied === "1") return;
+      image.dataset.placeholderApplied = "1";
+      image.replaceWith(makePlaceholder(product, false));
+    }, { once: true });
   });
 })();
