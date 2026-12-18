@@ -225,3 +225,22 @@
 .customer-cake-gallery__placeholder strong{font:600 18px/1.2 Georgia,serif}
 .customer-cake-gallery__placeholder small{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#987c70}
 @media(max-width:600px){.customer-cake-gallery__placeholder{height:150px;padding:9px}.customer-cake-gallery__placeholder strong{font-size:14px}}
+
+
+/* Complete layout and photo pass — 18 Dec 2026 */
+.catalog-page .catalog-product-grid{grid-auto-rows:auto;align-items:stretch}
+.catalog-page .catalog-product-card{height:auto;min-height:0;align-self:stretch;display:flex;flex-direction:column;overflow:hidden}
+.catalog-page .catalog-product-card__image{display:block;width:100%;height:220px;min-height:0;max-height:260px;aspect-ratio:auto;object-fit:contain;object-position:center;background:#fffaf6;margin:0 0 12px}
+.catalog-page .catalog-product-card__image--sprite{height:220px;min-height:0;aspect-ratio:auto}
+.catalog-page .catalog-product-card h3{margin:0 0 7px;line-height:1.14}
+.catalog-page .catalog-product-card p{min-height:0;flex:1;margin:0 0 8px;font-size:11px;line-height:1.45}
+.catalog-page .catalog-product-card a{margin-top:auto;padding-top:8px}
+.catalog-page .catalog-photo-placeholder{width:100%;height:220px;min-height:0;aspect-ratio:auto;margin:0 0 12px}
+.customer-cake-gallery__grid{grid-template-columns:repeat(auto-fit,minmax(180px,1fr));align-items:stretch;grid-auto-rows:auto}
+.customer-cake-gallery__card{height:auto;min-height:0;display:flex;flex-direction:column}
+.customer-cake-gallery__card img{display:block;width:100%;height:205px;aspect-ratio:4/3;object-fit:contain;object-position:center;background:#fffaf6}
+.customer-cake-gallery__card-copy{flex:1}
+.customer-cake-gallery--single .customer-cake-gallery__grid{grid-template-columns:minmax(0,440px);justify-content:center}
+.customer-cake-gallery--single .customer-cake-gallery__card img{height:300px;aspect-ratio:4/3;object-fit:contain}
+@media(max-width:700px){.catalog-page .catalog-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.catalog-page .catalog-product-card{padding:10px}.catalog-page .catalog-product-card__image,.catalog-page .catalog-product-card__image--sprite{height:165px;max-height:165px}.catalog-page .catalog-photo-placeholder{height:165px}.customer-cake-gallery__grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.customer-cake-gallery__card img{height:155px}.customer-cake-gallery--single .customer-cake-gallery__grid{grid-template-columns:minmax(0,1fr)}.customer-cake-gallery--single .customer-cake-gallery__card img{height:235px}}
+@media(min-width:701px) and (max-width:980px){.catalog-page .catalog-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
