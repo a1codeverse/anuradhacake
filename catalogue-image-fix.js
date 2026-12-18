@@ -43,6 +43,14 @@
 
   function makeImage(product, isHero) {
     if (!product) return null;
+    if (product.spriteIndex != null) {
+      const sprite = document.createElement("div");
+      sprite.className = isHero ? "catalog-detail-photo__sprite" : "catalog-family-card__sprite";
+      sprite.setAttribute("role", "img");
+      sprite.setAttribute("aria-label", (product.name || "Cake") + " photo");
+      sprite.style.backgroundPosition = ((product.spriteIndex % 5) * 25) + "% " + (Math.floor(product.spriteIndex / 5) * 25) + "%";
+      return sprite;
+    }
     if (!product.image) return makePlaceholder(product, isHero);
 
     const image = document.createElement("img");
