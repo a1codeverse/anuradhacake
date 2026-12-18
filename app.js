@@ -128,10 +128,11 @@
   }
   function pauseTimer(){ clearInterval(slideTimer); slideTimer = undefined; }
   function resetTimer(){
-    // The reference design is a deliberate, composed landing hero.
-    // Keep its first slide visible; visitors can still use the arrows and dots manually.
     pauseTimer();
-    return;
+    if(slides.length < 2 || document.visibilityState === 'hidden') return;
+    slideTimer = window.setInterval(() => {
+      showSlide(slideIndex + 1);
+    }, 5000);
   }
   function renderProducts(category='All'){
     const productGrid=$('#productGrid');
@@ -306,7 +307,7 @@
   }
   // Mobile navigation is isolated in index.html so other page scripts cannot block it.
   // Homepage slider controls
-  const heroSection=$('.hero');
+  const heroSection=$('.home-hero');
   if(heroSection){
     $('#heroPrev')?.addEventListener('click',()=>{showSlide(slideIndex-1);resetTimer();});
     $('#heroNext')?.addEventListener('click',()=>{showSlide(slideIndex+1);resetTimer();});
