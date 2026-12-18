@@ -84,6 +84,18 @@
     else card.insertBefore(photo, card.firstChild);
   });
 
+  document.querySelectorAll(".catalog-product-card").forEach((card) => {
+    const link = card.querySelector('a[href*="/celebration-cakes/"]');
+    const slug = link ? link.getAttribute("href").split("/").filter(Boolean).pop() : "";
+    const product = bySlug(slug);
+    if (product && !product.image && !card.querySelector("img, .catalog-photo-placeholder")) {
+      const heading = card.querySelector("h3");
+      const placeholder = makePlaceholder(product, false);
+      if (heading) card.insertBefore(placeholder, heading);
+      else card.insertBefore(placeholder, card.firstChild);
+    }
+  });
+
   document.querySelectorAll(".catalog-product-card img").forEach((image) => {
     image.addEventListener("error", () => {
       const product = products.find((item) => item.name === image.alt);
