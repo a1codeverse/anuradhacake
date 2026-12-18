@@ -2,7 +2,7 @@
   "use strict";
 
   const ROOT = "/anuradhacake/";
-  const VERSION = "20261218-photo-repair-final3";
+  const VERSION = "20261218-complete-fix4";
   const products = Array.isArray(window.CAKE_CATALOG_DATA) ? window.CAKE_CATALOG_DATA : [];
   const bySlug = (slug) => products.find((item) => item.slug === slug);
 
@@ -96,7 +96,7 @@
     const link = card.querySelector('a[href*="/celebration-cakes/"]');
     const slug = link ? link.getAttribute("href").split("/").filter(Boolean).pop() : "";
     const product = bySlug(slug);
-    if (product && !product.image && !card.querySelector("img, .catalog-photo-placeholder")) {
+    if (product && !product.image && !card.querySelector("img, .catalog-photo-placeholder, .catalog-product-card__image--sprite")) {
       const heading = card.querySelector("h3");
       const placeholder = makePlaceholder(product, false);
       if (heading) card.insertBefore(placeholder, heading);
